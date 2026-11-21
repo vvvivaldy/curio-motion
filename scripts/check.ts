@@ -1,3 +1,4 @@
+import './check-profile-walk';
 import './check-stage6';
 import './check-public-api';
 import './check-morning-delivery';

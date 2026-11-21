@@ -1,3 +1,4 @@
+import {bookbinderScene} from './bookbinder/scene';
 import {raccoonCourierScene} from './raccoon-courier/scene';
 import {morningDeliveryScene} from './morning-delivery/scene';
 import {MorningDelivery} from './morning-delivery/sound';
@@ -33,6 +34,7 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'bookbinder-trial':entry('BookbinderTrial',bookbinderScene),
  'morning-delivery':{...entry('MorningDelivery',morningDeliveryScene),Component:MorningDelivery},
  'raccoon-courier':{...entry('RaccoonCourier',raccoonCourierScene),Component:RaccoonCourier},
  'delivery-infographic':entry('DeliveryInfographic',deliveryInfographicScene),
