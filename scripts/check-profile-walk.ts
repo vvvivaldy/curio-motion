@@ -207,6 +207,34 @@ for (const direction of [1, -1] as const) {
 for (const options of [{ stepSeconds: 0 }, { startX: Infinity }, { swingLift: -1 }, ...[0, 1.5, 31, NaN, Infinity].map(regularSteps => ({regularSteps}))]) {
   assert.throws(() => createProfileWalk(options), RangeError)
 }
+
+// On a multi-step turn the advancing foot follows its arc while the loaded foot stays planted.
+for (const turnSteps of [4, 5, 31]) {
+  for (const turnSign of [-1, 1] as const) {
+    const plan = createProfileWalk({ turnSteps, turnSign, turnStepSeconds: .41 })
+    const turn = plan.passages[1]
+    const steps = plan.steps.filter(s => s.kind === 'turn')
+    assert.equal(steps.length, turnSteps)
+    close(turn.end - turn.start, turnSteps * .41)
+    for (const step of steps) {
+      const side = other(step.side)
+      const planted = plan.sample(step.liftOff).feet[side]
+      for (const t of timeGrid(step.liftOff, step.land, 12))
+        assert.deepEqual(plan.sample(t).feet[side], planted)
+      assert.ok(Math.abs(step.to.heading - step.from.heading) <= 2 * Math.PI / (turnSteps - 1) + 1e-12)
+    }
+    const final = plan.sample(turn.end)
+    close(final.heading, turnSign * Math.PI)
+    for (const side of sides) close(final.feet[side].heading, final.heading)
+    // Recover the world heading on random seeks, including both angular ramps.
+    const pick = turn.start + .37 * (turn.end - turn.start)
+    const stored = plan.sample(pick)
+    plan.sample(plan.duration)
+    assert.deepEqual(plan.sample(pick), stored)
+  }
+}
+for (const turnSteps of [2, 3.5, 32, NaN]) assert.throws(() => createProfileWalk({turnSteps}), RangeError)
+
 for (const regularSteps of [1, 30]) {
   assert.equal(createProfileWalk({ regularSteps }).steps.length, 2 * (regularSteps + 2) + 3)
 }

@@ -11,7 +11,7 @@ const poses:ArtistPose[] = [
  {view:'threeQuarter',facing:1,phase:0,walking:false},
  studioPose(0).artist,
  {view:'back',facing:1,phase:0,walking:false},
- studioPose(225/24).artist,
+ studioPose(249/24).artist,
  studioPose(44/24).artist,
  {view:'threeQuarter',facing:1,phase:0,walking:false,bend:1},
  {view:'threeQuarter',facing:1,phase:0,walking:false,reach:1}

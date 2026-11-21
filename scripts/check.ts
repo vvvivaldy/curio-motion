@@ -1,5 +1,6 @@
 import './check-relaxed-arm';
 import './check-bookbinder-floor';
+import './check-bookbinder-boots';
 import './check-walk-leg';
 import './check-profile-walk';
 import './check-stage6';

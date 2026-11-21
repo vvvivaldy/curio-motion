@@ -21,6 +21,8 @@ export interface WalkOptions {
   /** Cadence-matched travel; 'fluid' adds continuous ordinary-step foot transfer. */
   motionProfile?: 'light' | 'fluid'
   stepSeconds?: number
+  /** Alternating foot placements for the complete half-turn, including the closing foot. */
+  turnSteps?: number
   turnStepSeconds?: number
   hipHeight?: number
   halfWidth?: number
@@ -73,7 +75,7 @@ export interface WalkSample {
 
 export const walkDefaults = Object.freeze({
   startX: 0, direction: 1 as const, turnSign: 1 as const, firstSwing: 'left' as const,
-  stepLength: 27, regularSteps: 3, footLead: 0, stepSeconds: .56, turnStepSeconds: .40,
+  stepLength: 27, regularSteps: 3, footLead: 0, stepSeconds: .56, turnSteps: 3, turnStepSeconds: .40,
   hipHeight: 58, halfWidth: 10, swingLift: 9,
 })
 
@@ -91,7 +93,7 @@ const around = (x: number, side: Side, heading: number, halfWidth: number): Floo
 
 export function createProfileWalk(options: WalkOptions = {}) {
   const { startX, direction, turnSign, firstSwing, stepLength, stepSeconds,
-    turnStepSeconds, hipHeight, halfWidth, swingLift, regularSteps, footLead, motionProfile } = { ...walkDefaults, ...options }
+    turnStepSeconds, turnSteps, hipHeight, halfWidth, swingLift, regularSteps, footLead, motionProfile } = { ...walkDefaults, ...options }
   if (![startX, stepLength, stepSeconds, turnStepSeconds, hipHeight, halfWidth, swingLift, footLead].every(Number.isFinite) ||
       Math.min(stepLength, stepSeconds, turnStepSeconds, hipHeight, halfWidth, swingLift) <= 0 ||
       ![1, -1].includes(direction) || ![1, -1].includes(turnSign) || !sides.includes(firstSwing)) {
@@ -106,6 +108,10 @@ export function createProfileWalk(options: WalkOptions = {}) {
   if (footLead < 0 || footLead >= stepLength) throw new RangeError('footLead must be in [0, stepLength)')
   if (!Number.isInteger(regularSteps) || regularSteps < 1 || regularSteps > 30) {
     throw new RangeError('regularSteps must be an integer from 1 to 30')
+  }
+
+  if (!Number.isInteger(turnSteps) || turnSteps < 3 || turnSteps > 31) {
+    throw new RangeError('turnSteps must be an integer from 3 to 31')
   }
 
   const startHeading = direction === 1 ? 0 : Math.PI
@@ -155,15 +161,17 @@ export function createProfileWalk(options: WalkOptions = {}) {
   addWalk('outbound', startX, turnX, startHeading, firstSwing)
 
   const turnStart = cursor
-  // The first foot moves halfway around the pelvis. The other takes the opposite arc.
-  // Moving the first foot the rest of the way leaves both anatomical sides swapped in depth.
-  addStep('turn', 'turn', firstSwing, turnX, startHeading + turnSign * Math.PI / 2, turnStepSeconds)
-  addStep('turn', 'turn', other(firstSwing), turnX, endHeading, turnStepSeconds)
-  addStep('turn', 'turn', firstSwing, turnX, endHeading, turnStepSeconds)
+  // Advance successive footprints around the arc; the last foot closes beside the first.
+  for (let index = 0; index < turnSteps; index++) {
+    const side = index % 2 === 0 ? firstSwing : other(firstSwing)
+    const phase = Math.min(1, (index + 1) / (turnSteps - 1))
+    addStep('turn', 'turn', side, turnX, startHeading + turnSign * Math.PI * phase, turnStepSeconds)
+  }
   passages.push({ mode: 'turn', start: turnStart, end: cursor, from: turnX, to: turnX })
   cursor += settle + hold
 
-  addWalk('return', turnX, startX, endHeading, other(firstSwing))
+  const returnSwing = turnSteps % 2 === 1 ? other(firstSwing) : firstSwing
+  addWalk('return', turnX, startX, endHeading, returnSwing)
   const duration = cursor
   if (!Number.isFinite(duration) ||
       steps.some(step => !(step.start < step.liftOff && step.liftOff < step.land))) {
@@ -235,7 +243,10 @@ export function createProfileWalk(options: WalkOptions = {}) {
     let offset = 0
     let arm = 0
     if (passage?.mode === 'turn') {
-      heading = mix(startHeading, endHeading, smooth((time - passage.start) / (passage.end - passage.start)))
+      const turnProgress = turnSteps === 3
+        ? smooth((time - passage.start) / (passage.end - passage.start))
+        : sampleTravel(time, { start: passage.start, end: passage.end, ramp: turnStepSeconds }).progress
+      heading = mix(startHeading, endHeading, turnProgress)
     } else if (passage && step) {
       // A passage travels (regularSteps + .5) strides in (regularSteps + 2) slots.
       // The two half-area ramps make the steady speed exactly stepLength / stepSeconds.

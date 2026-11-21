@@ -8,6 +8,10 @@ export interface ArtistLeg {
   ankle: readonly [number, number];
   /** Radians. Positive tilts the canonical toe down. */
   angle: number;
+  /** World heading of this anatomical foot, in the same convention as yaw. */
+  footHeading?: number;
+  /** Camera depth at the foot, increasing towards the viewer. */
+  footDepth?: number;
 }
 
 export interface ArtistPose {
@@ -168,6 +172,44 @@ function boot(p: Pen, profile: number, back: number, shade: number) {
     .m(mix(-4,9,profile),mix(-10,-6,profile)).l(mix(4,5,profile),-9).line(laceColor,.97);
   const heelColor=mixRgb(leather,colors.lace,back*(1-profile));
   p.m(-5,-10).q(-3,-7,-4,-5).q(0,-3.8,4,-5).l(5,-10).line(heelColor,1.2);
+}
+
+/** At an end-on heading the boot itself is symmetric. Blend that drawing into
+ * the original profile so reflection at the side boundary cannot pop the sole. */
+function obliqueBoot(p: Pen, profile: number, back: number, shade: number) {
+  const leather = mixRgb(colors.bootFar, colors.boot, shade);
+  const v = (end: Point, side: Point) => mixPoint(end, side, profile);
+  const m = (end: Point, side: Point) => p.m(...v(end,side));
+  const l = (end: Point, side: Point) => p.l(...v(end,side));
+  const q = (control: Point, end: Point, profileControl: Point, profileEnd: Point) =>
+    p.q(...v(control,profileControl),...v(end,profileEnd));
+
+  m([-5,-12],[-11,-12]);
+  q([0,-16],[5,-12],[-4,-16],[6,-12]);
+  q([9,-12],[11,-6],[9,-8],[12,-7]);
+  q([11,-6],[11,-6],[23,-8],[25,-4]);
+  q([13,0],[10,0],[27,-1],[23,0]);
+  l([-10,0],[-10,0]);
+  q([-13,0],[-11,-6],[-15,0],[-14,-5]);
+  q([-9,-12],[-5,-12],[-14,-10],[-11,-12]).shape(ink,0);
+
+  m([-4,-11],[-9,-11]);
+  q([0,-14],[4,-11],[-3,-14],[8,-11]);
+  q([8,-10],[9,-6],[9,-7],[12,-6]);
+  q([9,-6],[9,-6],[21,-7],[23,-4]);
+  q([10,-3],[9,-3],[24,-3],[22,-3]);
+  l([-9,-3],[-9,-3]);
+  q([-10,-3],[-9,-6],[-13,-4],[-12,-6]);
+  q([-8,-10],[-4,-11],[-12,-9],[-9,-11]).shape(leather,0);
+
+  m([-8,-3],[-9,-3]);
+  q([0,-2],[8,-3],[3,-2],[20,-3]).line(colors.sole,1);
+  const laceColor=mixRgb(colors.lace,leather,back);
+  m([-5,-8],[13,-5]); l([5,-8],[8,-7]);
+  m([-4,-10],[9,-6]); l([4,-10],[5,-9]).line(laceColor,.97);
+  const heelColor=mixRgb(leather,colors.lace,back*(1-profile));
+  p.m(-5,-10).q(-3,-7,-4,-5).q(0,-3.8,4,-5)
+    .q(mix(3,4.5,profile),mix(-7,-7.5,profile),5,-10).line(heelColor,1.2);
 }
 
 type Space = (side: number, y: number, front: number) => Point;
@@ -586,22 +628,34 @@ export function drawArtist(g: Graphics, pose: ArtistPose): void {
     const ankle: Point = external ? [facing * external.ankle[0],external.ankle[1]]
       : [sole[0] + facing * 10*s,sole[1]-10*c];
     const factor = Math.abs(rig.forwardX);
+    const footHeading = external?.footHeading;
+    const signedFoot = footHeading === undefined ? rig.forwardX : Math.cos(footHeading);
+    const footProfile = Math.abs(signedFoot);
+    const footFacing = footHeading === undefined ? facing : signedFoot >= 0 ? 1 : -1;
     const shoe: Transform = (x,y) => {
-      return [ankle[0] + facing * (x*c - (y+10)*s), ankle[1] + x*s + (y+10)*c];
+      return [ankle[0] + footFacing * (x*c - (y+10)*s), ankle[1] + x*s + (y+10)*c];
     };
     const sagittal = legKnee([hip[0]*facing,hip[1]],[ankle[0]*facing,ankle[1]]);
     const knee: Point = external ? [facing * external.knee[0],external.knee[1]]
       : [mix((hip[0]+ankle[0])*.5 - rig.lateralX * side * 3,facing*sagittal[0],factor),sagittal[1]];
     const shade = Math.max(0,Math.min(1,.6 + rig.depth(side,0)*.4));
     limb(world,[hip,knee,ankle],[12,9,6.6],mixRgb(colors.trouserFar,colors.trouser,shade),1.8);
-    world.m(knee[0]+facing*4,knee[1]-4).q(knee[0]+facing*2,knee[1],knee[0]-facing*1.5,knee[1]+2)
+    const crease = footHeading === undefined ? facing : rig.forwardX;
+    world.m(knee[0]+crease*4,knee[1]-4).q(knee[0]+crease*2,knee[1],knee[0]-crease*1.5,knee[1]+2)
       .line(colors.trouserLight,1.0);
-    boot(pen(g,shoe),factor,Math.max(0,-Math.sin(rig.yaw)),shade);
+    const back = Math.max(0,-Math.sin(footHeading ?? rig.yaw));
+    const drawBoot = footHeading !== undefined && footProfile < 1 ? obliqueBoot : boot;
+    drawBoot(pen(g,shoe),footProfile,back,shade);
   };
 
   const near: Side = rig.depth(1,0)>=0 ? 1 : -1, far = -near as Side;
-  drawLeg(far);
-  drawLeg(near);
+  const nearDepth = pose.nearLeg?.footDepth;
+  const farDepth = pose.farLeg?.footDepth;
+  const frontLeg = nearDepth !== undefined && farDepth !== undefined && nearDepth !== farDepth
+    ? nearDepth > farDepth ? facing : -facing as Side
+    : near;
+  drawLeg(-frontLeg as Side);
+  drawLeg(frontLeg);
   // Give the far arm room in the deliberately posed front-quarter drawing.
   const farArmOpening = pose.view === 'threeQuarter'
     ? 2 * Math.max(0,-rig.lateralX) * Math.abs(rig.forwardX) * (1 - rig.bend)

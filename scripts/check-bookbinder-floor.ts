@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { bookbinderSettings } from '../src/examples/bookbinder/settings';
 import { route, studioPose } from '../src/examples/bookbinder/scene';
-import { benchDepth, floorPoint, laneAt, studioCamera } from '../src/examples/bookbinder/floor';
+import { benchDepth, floorPoint, studioCamera } from '../src/examples/bookbinder/floor';
 import { artistHip } from '../src/examples/bookbinder/artist';
 
 // Independent contour evaluation. The two shoe curves meet the flat sole.
@@ -17,6 +17,13 @@ function lowestPoint(angle:number) {
   }
   return bottom;
 }
+function spatialReach(pose: ReturnType<typeof studioPose>, layer: 'near'|'far') {
+  const leg=pose.artist[layer==='near'?'nearLeg':'farLeg'];
+  const groundY=layer==='near'?pose.nearGroundY:pose.farGroundY;
+  const hip=artistHip(pose.artist,layer);
+  const dz=(groundY-pose.pelvisGroundY)/(studioCamera.scale*studioCamera.elevation);
+  return Math.hypot(leg.ankle[0]-hip[0],leg.ankle[1]-hip[1]-studioCamera.elevation*dz,dz);
+}
 let supportCount=0, maxContactError=0, maxPenetration=0, maxFlatSlip=0, minimumReachReserve=Infinity;
 const lastFlat: Partial<Record<'left'|'right', readonly [number,number]>> = {};
 const gaps={front:Infinity,back:Infinity};
@@ -28,10 +35,7 @@ for(let tick=0;tick<=4*(bookbinderSettings.durationInFrames-1);tick++) {
     const side=pose.artist.facing===1 ? (layer==='near'?'right':'left') : (layer==='near'?'left':'right');
     const soleY=pose.y+(leg.ankle[1]+lowestPoint(leg.angle))*studioCamera.scale;
     const groundY=layer==='near'?pose.nearGroundY:pose.farGroundY;
-    const hip=artistHip(pose.artist,layer);
-    const centreGroundY=floorPoint(0,laneAt(pose.artist.yaw!).z)[1];
-    const dz=(groundY-centreGroundY)/(studioCamera.scale*studioCamera.elevation);
-    const reach=Math.hypot(leg.ankle[0]-hip[0],leg.ankle[1]-hip[1]-studioCamera.elevation*dz,dz);
+    const reach=spatialReach(pose,layer);
     minimumReachReserve=Math.min(minimumReachReserve,80-reach);
     maxPenetration=Math.max(maxPenetration,soleY-groundY);
     const old=lastFlat[side];
@@ -65,6 +69,34 @@ const restFlexions=[0,route.duration].map(time=>{
     return flex;
   });
 });
+const supportHeights = route.passages.filter(p=>p.mode!=='turn').map(passage => {
+  const steps=route.steps.filter(step=>step.mode===passage.mode&&step.kind==='regular').slice(1,-1);
+  const measurements=steps.map(step=>{
+    const duration=step.land-step.start;
+    const early=studioPose(step.start+.15*duration);
+    const middle=studioPose(step.start+.55*duration);
+    const support=step.side==='left'?'right':'left';
+    const nearSide=middle.artist.facing===1?'right':'left';
+    const layer=support===nearSide?'near':'far';
+    const supportLeg=middle.artist[layer==='near'?'nearLeg':'farLeg'];
+    assert.equal(supportLeg.contact,'flat');
+    const rise=((early.y-early.pelvisGroundY)-(middle.y-middle.pelvisGroundY))/studioCamera.scale;
+    const flex=2*Math.acos(spatialReach(middle,layer)/80)*180/Math.PI;
+    assert.ok(rise>1.1,`pelvis does not rise over support at ${step.start}: ${rise}`);
+    assert.ok(flex>8&&flex<24,`midstance support flexion at ${step.start}: ${flex}`);
+    return {support,rise,flex};
+  });
+  assert.ok(measurements.some(m=>m.support==='left')&&measurements.some(m=>m.support==='right'));
+  return {mode:passage.mode,measurements};
+});
+const turnaround=route.passages[1];
+let maxTurnLowering=0;
+const standingRelativeY=studioPose(0).y-studioPose(0).pelvisGroundY;
+for(let tick=0;tick<=200;tick++){
+  const turnPose=studioPose(turnaround.start+(turnaround.end-turnaround.start)*tick/200);
+  maxTurnLowering=Math.max(maxTurnLowering,(turnPose.y-turnPose.pelvisGroundY-standingRelativeY)/studioCamera.scale);
+}
+assert.ok(maxTurnLowering<2,`turn lowers the torso by ${maxTurnLowering} units`);
 // Track the rendered torso origin in screen space, including its lane change.
 let maxFrameCurvature=0, maxWalkingFrameCurvature=0,maxWalkingForwardCurvature=0;
 const atFrame=(frame:number)=>studioPose(frame/bookbinderSettings.fps);
@@ -108,7 +140,7 @@ for(const t of boundaries){
 assert.ok(maxJoinVelocity<.02,`screen pelvis join speed ${maxJoinVelocity}`);
 assert.ok(maxJoinAcceleration<4,`screen pelvis join acceleration ${maxJoinAcceleration}`);
 console.log('Bookbinder grounded poses',JSON.stringify({supportCount,maxContactError,maxPenetration,maxFlatSlip,
-  gaps,restFlexions,minimumReachReserve,maxFrameCurvature,maxWalkingFrameCurvature,maxWalkingForwardCurvature,
+  gaps,restFlexions,supportHeights,maxTurnLowering,minimumReachReserve,maxFrameCurvature,maxWalkingFrameCurvature,maxWalkingForwardCurvature,
   steadyForwardSpeed:[Math.min(...forwardSpeeds),Math.max(...forwardSpeeds)],maxJoinVelocity,maxJoinAcceleration}));
 
 // Swing and contact share a stride clock. The small pitch belongs to the upper
@@ -130,4 +162,12 @@ for (const passage of route.passages) {
   assert.ok(Math.max(...angles) - Math.min(...angles) > 2 && Math.max(...angles) < 4);
   assert.equal(studioPose(passage.start).artist.torsoPitch, 0);
   assert.equal(studioPose(passage.end).artist.torsoPitch, 0);
+}
+
+// Bound the actual view change while the figure looks back and transfers weight.
+// A separately eased neck added to a turning torso previously doubled the visible speed.
+for (let f = 1; f < bookbinderSettings.durationInFrames; f++) {
+  const previous = atFrame(f - 1).artist, current = atFrame(f).artist;
+  assert.ok(Math.abs(current.yaw! - previous.yaw!) < 5 * Math.PI / 180, 'body turn snaps at frame '+f);
+  assert.ok(Math.abs(current.headYaw! - previous.headYaw!) < 8 * Math.PI / 180, 'gaze snaps at frame '+f);
 }

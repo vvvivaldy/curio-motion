@@ -37,6 +37,8 @@ Follow the same anatomical leg for a full stride in both directions. At the oppo
 
 For a walk that reads as mechanical, compare two consecutive steps with a fixed-camera recording at normal speed and a phase-aligned sequence. Inspect how the trailing heel leaves the ground, when the knee unfolds, and where the elbow and wrist reverse relative to the opposite foot. Track the shoulder line relative to the hips. A continuous curve can still dwell at a pose or reverse several parts together. Keep a floor contact fixed and preserve the exact rest pose when retiming adjacent phases.
 
+When a walker reads as crouching, track one planted leg as the pelvis passes over it. Compare the crown and pelvis to their own floor lane at full support, before the stop, and in the final hold. Check how the hip height is set between contacts and how it changes when the other foot swings. During a turn, follow each anatomical foot through the change of depth and allow enough time for weight transfer. Inspect the back view and the neighboring frames at normal speed.
+
 For an ordinary running request use the opt-in `core/run.ts` plan with its normal defaults; crouching/stalking is a separately authored intention, not a permanent pelvis lowering to compensate for unreachable footsteps.
 
 For running backswing inspect the actual elbow against the drawn back contour, not only the wrist. The optional `core/arm-motion.ts` helper uses actual drawing dimensions and explicit motion calibration; keep the FK and hinge frame consistent.
