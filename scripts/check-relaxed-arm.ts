@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { sampleRelaxedArm, type RelaxedArmSpec } from '../src/core/relaxed-arm';
+import { sampleArmDrive, sampleRelaxedArm, type RelaxedArmSpec } from '../src/core/relaxed-arm';
 import { dot3, sub3, unit3 } from '../src/core/frame3';
 
 const guide: RelaxedArmSpec = {
@@ -36,3 +36,39 @@ assert.throws(() => sampleRelaxedArm(guide, 1.001), RangeError);
 assert.throws(() => sampleRelaxedArm(guide, NaN), RangeError);
 assert.throws(() => sampleRelaxedArm({ ...guide, upper: { ...guide.upper, length: 0 } }), RangeError);
 console.log('Relaxed arm: two proportions, fixed lengths, continuous swing, exact rest and wrist axis pass.');
+
+const period = .94;
+const source = (t: number) => .7 * Math.cos(2 * Math.PI * t / period);
+const sample = (time: number, delay: number) => sampleArmDrive(source, time - delay, .10);
+for (const spec of [guide, smaller]) {
+  assert.deepEqual(sampleRelaxedArm(spec, {upper:.5,forearm:.5,hand:.5}), sampleRelaxedArm(spec,.5));
+  assert.deepEqual(sampleRelaxedArm(spec, {upper:0,forearm:0,hand:0}), sampleRelaxedArm(spec));
+
+  const lagged = (time: number) => sampleRelaxedArm(spec, {
+    upper:sample(time,0),forearm:sample(time,.052),hand:sample(time,.078),
+  });
+  const controls = Array.from({length:361},(_,i) => {
+    const t = (i - 180) / 1000;
+    const arm = lagged(t);
+    const forearm = sub3(arm.wrist,arm.elbow);
+    near(Math.hypot(...forearm),spec.forearm.length);
+    near(Math.hypot(...arm.elbow),spec.upper.length);
+    near(Math.hypot(...arm.handDirection),1);
+    return { t, angles:[Math.atan2(arm.elbow[2],arm.elbow[1]),
+      Math.atan2(forearm[2],forearm[1]),Math.atan2(arm.handDirection[2],arm.handDirection[1])] };
+  });
+
+  const peaks = [0,1,2].map(segment =>
+    controls.reduce((a,b)=> b.angles[segment]>a.angles[segment]?b:a).t);
+  near(peaks[0],0);
+  near(peaks[1],.052);
+  near(peaks[2],.078);
+  assert.deepEqual(lagged(.032),lagged(.032),'Repeated arbitrary seek returns the same pose');
+}
+assert.equal(sampleArmDrive(()=>0,23,.1),0);
+assert.equal(sampleArmDrive(()=>1,0,.1),1);
+assert.ok(sample(0,0)<source(0));
+assert.throws(() => sampleArmDrive(()=>1.1,0,.1),RangeError);
+assert.throws(() => sampleArmDrive(()=>0,0,-1),RangeError);
+assert.throws(() => sampleRelaxedArm(guide,{upper:0,forearm:0,hand:NaN}),RangeError);
+console.log('Delayed arm drive: distinct maxima, preserved proportions, exact scalar compatibility and hold pass.');

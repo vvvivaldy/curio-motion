@@ -18,8 +18,8 @@ export interface WalkOptions {
   regularSteps?: number
   /** Extra placement ahead along travel; the light profile also tapers it into the opening step. */
   footLead?: number
-  /** Cadence-matched travel, a continuous hip wave and light foot transfer. */
-  motionProfile?: 'light'
+  /** Cadence-matched travel; 'fluid' adds continuous ordinary-step foot transfer. */
+  motionProfile?: 'light' | 'fluid'
   stepSeconds?: number
   turnStepSeconds?: number
   hipHeight?: number
@@ -98,10 +98,11 @@ export function createProfileWalk(options: WalkOptions = {}) {
     throw new RangeError('Expected finite floor coordinates, positive dimensions and valid sides')
   }
 
-  if (motionProfile !== undefined && motionProfile !== 'light') {
+  if (motionProfile !== undefined && motionProfile !== 'light' && motionProfile !== 'fluid') {
     throw new RangeError('Unknown walking motion profile')
   }
-  const light = motionProfile === 'light'
+  const light = motionProfile === 'light' || motionProfile === 'fluid'
+  const fluid = motionProfile === 'fluid'
   if (footLead < 0 || footLead >= stepLength) throw new RangeError('footLead must be in [0, stepLength)')
   if (!Number.isInteger(regularSteps) || regularSteps < 1 || regularSteps > 30) {
     throw new RangeError('regularSteps must be an integer from 1 to 30')
@@ -207,8 +208,13 @@ export function createProfileWalk(options: WalkOptions = {}) {
         const u = clamp01((time - step.liftOff) / (step.land - step.liftOff))
         const blend = smooth(u)
         const heading = mix(step.from.heading, step.to.heading, blend)
+        // Spread recovery and the later forward swing without introducing a stop between them.
+        const spread = u * (1 - u)
+        const advance = fluid && step.kind === 'regular'
+          ? mix(smooth(u + .32 * spread), smooth(u - .72 * spread), .5)
+          : blend
         const [x, z] = step.mode === 'turn' ? around(turnX, side, heading, halfWidth) : [
-          mix(step.from.point[0], step.to.point[0], blend),
+          mix(step.from.point[0], step.to.point[0], advance),
           mix(step.from.point[1], step.to.point[1], blend),
         ]
         const height = (step.mode === 'turn' ? .8 : 1) * swingLift

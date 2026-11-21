@@ -250,14 +250,14 @@ This bounded helper handles opaque planar triangles, including self occlusion, c
 
 In the 2.0 beta an author can build a profile walk from a route, their character's foot outline, and a shoulder-local arm pose. Each helper can be sampled at arbitrary times. The examples below use drawing units and seconds.
 
-The optional `motionProfile: 'light'` in `createProfileWalk` couples the speed of the pelvis to the distance and timing of consecutive footfalls during steady travel. It shapes the rise and fall over each step and the recovery of the swinging foot. Set the lengths from your own character. This is one calibrated starting point for an empty-handed walker.
+The optional `motionProfile: 'light'` in `createProfileWalk` couples the speed of the pelvis to the distance and timing of consecutive footfalls during steady travel. It shapes the rise and fall over each step and the recovery of the swinging foot. Use `motionProfile: 'fluid'` for a continuous roll from toe release through swing to heel contact during regular steps. Both profiles accept your drawing’s dimensions and step timing. Set the cadence from the speed and mood of your shot.
 
 ```ts
 import {createProfileWalk} from '../src/core/profile-walk';
 import {sampleWalkFoot} from '../src/core/walk-leg';
 
 const route = createProfileWalk({
-  motionProfile: 'light', stepLength: 26, stepSeconds: 0.52,
+  motionProfile: 'fluid', stepLength: 26, stepSeconds: 0.52,
   hipHeight: 64, halfWidth: 6, swingLift: 12, regularSteps: 4,
 });
 const seconds = 1.4;
@@ -276,7 +276,7 @@ Pass the drawn heel and toe curves and the ankle pivot to `sampleWalkFoot(route,
 For a free arm, measure upper arm and forearm lengths on the new drawing. The first component of the shoulder frame points outward from the torso for either arm, the second down, the third forward. Angles are in radians. This example uses a shorter forearm and keeps the wrist below the elbow at rest.
 
 ```ts
-import {sampleRelaxedArm} from '../src/core/relaxed-arm';
+import {sampleArmDrive, sampleRelaxedArm} from '../src/core/relaxed-arm';
 
 const arm = {
   upper:   {length: 38, pitch: -0.06, spread: 0.12},
@@ -285,8 +285,15 @@ const arm = {
   swing:   {pitch: 0.24, flexion: 0.06},
 };
 const still = sampleRelaxedArm(arm);
-const moving = sampleRelaxedArm(arm, route.sample(seconds).armDrive.right);
+const rightDrive = (t: number) => route.sample(t).armDrive.right;
+const moving = sampleRelaxedArm(arm, {
+  upper: sampleArmDrive(rightDrive, seconds, .10),
+  forearm: sampleArmDrive(rightDrive, seconds - .052, .10),
+  hand: sampleArmDrive(rightDrive, seconds - .078, .10),
+});
 ```
+
+The radius and successive delays above are seconds, tuned for this step duration. For a hold, pass zero to each segment. The original scalar drive remains available for a synchronized swing.
 
 The elbow and wrist are offsets from the same shoulder. The hand direction is a unit vector. Mirror the outward axis for the other shoulder, rotate with the body, then project all three joints and the hand into the view used for drawing. Supply each arm's anatomical drive from the route. A held object or a reach uses its own wrist target.
 

@@ -1,5 +1,6 @@
 import type { createProfileWalk, Side, Step } from './profile-walk';
 import { mix, smooth } from './time';
+import { createTrajectory } from './trajectory';
 
 type Point = readonly [x: number, y: number];
 type Route = ReturnType<typeof createProfileWalk>;
@@ -57,9 +58,7 @@ const rotate = ([x, y]: Point, angle: number): Point => [
   x * Math.sin(angle) + y * Math.cos(angle),
 ];
 
-function support(angle: number, rig: WalkFootRig): Point {
-  if (angle === 0) return [0, 0];
-  const curve = angle < 0 ? rig.heel : rig.toe;
+function rockerPoint(curve: Curve, angle: number): Point {
   const [a, b, c] = curve.map(p => rotate(p, angle)[1]);
   // Extremum of the quadratic projected onto vertical.
   const denominator = a - 2 * b + c;
@@ -69,6 +68,24 @@ function support(angle: number, rig: WalkFootRig): Point {
     (1 - u) ** 2 * curve[0][0] + 2 * u * (1 - u) * curve[1][0] + u ** 2 * curve[2][0],
     (1 - u) ** 2 * curve[0][1] + 2 * u * (1 - u) * curve[1][1] + u ** 2 * curve[2][1],
   ];
+}
+
+function support(angle: number, rig: WalkFootRig): Point {
+  if (angle === 0) return [0, 0];
+  return rockerPoint(angle < 0 ? rig.heel : rig.toe, angle);
+}
+
+function airRockerClearance(angle: number, rig: WalkFootRig, phase: number) {
+  const heelY = rotate(rockerPoint(rig.heel, angle), angle)[1];
+  const toeY = rotate(rockerPoint(rig.toe, angle), angle)[1];
+  const width = .15 * Math.abs(rig.toe[2][0] - rig.heel[0][0]);
+  const gap = Math.abs(toeY - heelY);
+  if (gap >= width) return 0;
+  // A C2 upper envelope of the two extrema removes the speed jump at flat pitch.
+  // The correction only adds clearance and fades out before either contact join.
+  const z = gap / width;
+  const clearance = width * (1 - z) ** 3 * (3 + z) / 16;
+  return clearance * smooth(phase / .14) * smooth((1 - phase) / .14);
 }
 
 function rocker(angle: number, rig: WalkFootRig) {
@@ -100,6 +117,19 @@ function rocker(angle: number, rig: WalkFootRig) {
 const heelAngle = (step: Step, light: boolean) => step.kind === 'turn' ? 0 : step.kind === 'close' ? -.16 : light ? -.20 : -.32;
 const toeAngle = (step: Step, light: boolean) => step.kind === 'turn' ? 0 : light ? .20 : .48;
 
+// Swing is normalized from toe-off (0) to heel strike (1). The same curve
+// extends through the grounded rockers so drawing and support share the pitch.
+const fluidPitch = createTrajectory([
+  { time: -.62 / .78, position: [0, 0] },
+  { time: -.06, position: [.182, 0] },
+  { time: 0, position: [.212, 0], velocity: [1.35, 0], acceleration: [2.4, 0] },
+  { time: .16, position: [.50, 0], acceleration: [-9, 0] },
+  { time: .68, position: [.03, 0], velocity: [-1.20, 0] },
+  { time: 1, position: [-.20, 0], velocity: [-.10, 0], acceleration: [3, 0] },
+  { time: 1 + .26 / .78, position: [0, 0] },
+]);
+const phaseAt = (step: Step, time: number) => (time - step.liftOff) / (step.land - step.liftOff);
+
 function kneeAt(hip: Point, ankle: Point, { thigh, shin }: WalkLegRig, bendProjection: number): Point {
   const dx = ankle[0] - hip[0];
   const dy = ankle[1] - hip[1];
@@ -116,7 +146,8 @@ function kneeAt(hip: Point, ankle: Point, { thigh, shin }: WalkLegRig, bendProje
 function footAt(route: Route, pose: ReturnType<Route['sample']>, time: number, side: Side,
   options: WalkFootOptions): WalkFootSample {
   const foot = pose.feet[side];
-  const light = route.motionProfile === 'light';
+  const fluid = route.motionProfile === 'fluid';
+  const light = route.motionProfile === 'light' || fluid;
   const facing = Math.cos(pose.heading) >= 0 ? 1 : -1;
   const neutralHipY = -route.sample(-1).pelvis[1];
   const rig = options.rig ?? defaultWalkLegRig;
@@ -131,8 +162,14 @@ function footAt(route: Route, pose: ReturnType<Route['sample']>, time: number, s
   let x = foot.position[0];
   let angle = 0;
 
-  if (swing && step.kind !== 'turn') {
-    const u = (time - step.liftOff) / (step.land - step.liftOff);
+  if (swing && step.kind === 'regular' && fluid) {
+    const u = phaseAt(step, time);
+    const liftTime = mix(step.liftOff, step.land, u + .22 * u * (1 - u));
+    lift = .20 * route.sample(liftTime).feet[side].position[1];
+    angle = fluidPitch.sample(u).position[0];
+    lift += airRockerClearance(angle, rig, u);
+  } else if (swing && step.kind !== 'turn') {
+    const u = phaseAt(step, time);
     // Recover forward after release while the rising heel keeps the ankle behind the knee.
     const forward = u + (light ? .32 : .20) * u * (1 - u);
     x = mix(step.from.point[0], step.to.point[0], smooth(forward));
@@ -162,11 +199,15 @@ function footAt(route: Route, pose: ReturnType<Route['sample']>, time: number, s
       if (s.land > time) break;
       if (s.side === side) previous = s;
     }
-    if (previous && previous.kind !== 'turn') {
+    if (fluid && previous?.kind === 'regular') {
+      angle = fluidPitch.sample(phaseAt(previous, time)).position[0];
+    } else if (previous && previous.kind !== 'turn') {
       const heelEnd = previous.land + .26 * (previous.land - previous.start);
       angle = heelAngle(previous, light) * (1 - smooth((time - previous.land) / (heelEnd - previous.land)));
     }
-    if (next && next.kind !== 'turn') {
+    if (fluid && next?.kind === 'regular') {
+      angle += fluidPitch.sample(phaseAt(next, time)).position[0];
+    } else if (next && next.kind !== 'turn') {
       const raise = Math.max(next.liftOff - (light ? .62 : .42) * (next.land - next.start),
         next.kind === 'start' ? next.start : -Infinity);
       angle += toeAngle(next, light) * smooth((time - raise) / (next.liftOff - raise));

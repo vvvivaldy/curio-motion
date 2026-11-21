@@ -110,3 +110,24 @@ assert.ok(maxJoinAcceleration<4,`screen pelvis join acceleration ${maxJoinAccele
 console.log('Bookbinder grounded poses',JSON.stringify({supportCount,maxContactError,maxPenetration,maxFlatSlip,
   gaps,restFlexions,minimumReachReserve,maxFrameCurvature,maxWalkingFrameCurvature,maxWalkingForwardCurvature,
   steadyForwardSpeed:[Math.min(...forwardSpeeds),Math.max(...forwardSpeeds)],maxJoinVelocity,maxJoinAcceleration}));
+
+// Swing and contact share a stride clock. The small pitch belongs to the upper
+// body: even at its extrema both hip anchors must stay in the same place.
+for (const passage of route.passages) {
+  if (passage.mode === 'turn') {
+    assert.equal(studioPose((passage.start + passage.end) / 2).artist.torsoPitch, 0);
+    continue;
+  }
+  const angles: number[] = [];
+  for (let frame = Math.ceil(passage.start * bookbinderSettings.fps); frame < passage.end * bookbinderSettings.fps; frame++) {
+    const {artist} = atFrame(frame);
+    assert.ok(artist.torsoPitch !== undefined);
+    angles.push(artist.torsoPitch * 180 / Math.PI);
+    for (const layer of ['near', 'far'] as const) {
+      assert.deepEqual(artistHip(artist, layer), artistHip({...artist, torsoPitch: 0}, layer));
+    }
+  }
+  assert.ok(Math.max(...angles) - Math.min(...angles) > 2 && Math.max(...angles) < 4);
+  assert.equal(studioPose(passage.start).artist.torsoPitch, 0);
+  assert.equal(studioPose(passage.end).artist.torsoPitch, 0);
+}

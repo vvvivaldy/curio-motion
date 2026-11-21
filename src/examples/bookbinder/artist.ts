@@ -1,5 +1,5 @@
 import type { Graphics } from 'pixi.js';
-import { sampleRelaxedArm, type RelaxedArmSpec } from '../../core/relaxed-arm';
+import { sampleRelaxedArm, type ArmSwingDrive, type RelaxedArmSpec } from '../../core/relaxed-arm';
 import type { Vec3 } from '../../core/spatial';
 
 type View = 'profile' | 'front' | 'threeQuarter' | 'back';
@@ -17,6 +17,10 @@ export interface ArtistPose {
   walking: boolean;
   /** Anatomical right arm forward swing in [-1,1], sampled continuously by the route. */
   armDrive?: number;
+  /** Optional delayed drives for the anatomical right arm, relative to the body. */
+  armSwing?: ArmSwingDrive;
+  /** Small turn of the shoulder girdle, in radians relative to yaw. */
+  shoulderYawOffset?: number;
   view: View;
   /** Absolute heading. Zero looks right, +pi/2 towards the viewer. */
   yaw?: number;
@@ -26,6 +30,8 @@ export interface ArtistPose {
   farLeg?: ArtistLeg;
   /** Unloaded hip hinge and knee bend. */
   bend?: number;
+  /** Forward rotation of the torso around the hips, in radians. */
+  torsoPitch?: number;
   /** Screen-Y adjustment in drawing units, full at the shoulders and zero at the hips. */
   upperBodyOffsetY?: number;
   /** Exact sole anchors in this drawing's coordinates before mirroring, with floor y=0. */
@@ -304,26 +310,31 @@ function poseSpace(pose: ArtistPose, externalLegs = false) {
   const bob = pose.walking && !external ? 1.65 - 1.65 * Math.cos(4 * Math.PI * (phase - .25)) : 0;
   const hipY = (pose.walking || external ? -83 : -87) + bob + 14 * bend;
   const hipFront = -18 * bend;
-  const pitch = bend * .51 + .11 * reach * (1-bend);
+  const pitch = bend * .51 + .11 * reach * (1-bend) + (Number.isFinite(pose.torsoPitch) ? pose.torsoPitch! : 0);
   const c = Math.cos(pitch), s = Math.sin(pitch);
   const project: Space = (side, y, front) => {
     const height = y + 83;
     return [lateralX * side + forwardX * (hipFront + front * c - height * s), hipY + height * c + front * s];
   };
   const upperBodyOffsetY = Number.isFinite(pose.upperBodyOffsetY) ? pose.upperBodyOffsetY! : 0;
-  // Rigid head and limbs use the same full shift as the top of the shirt.
-  const projectUpper: Space = upperBodyOffsetY === 0 ? project : (side, y, front) => {
+  const shoulderYaw = Number.isFinite(pose.shoulderYawOffset) ? pose.shoulderYawOffset! : 0;
+  const projectShoulders = (side: number, y: number, front: number, weight: number): Point => {
     const [x, baseY] = project(side, y, front);
-    return [x, baseY + upperBodyOffsetY];
+    const turn = weight * shoulderYaw;
+    if (turn === 0) return [x, baseY + weight * upperBodyOffsetY];
+    const heading = yaw + turn;
+    const depth = front * c - (y + 83) * s;
+    return [forwardX * hipFront + Math.cos(heading) * depth - Math.sin(heading) * side,
+      baseY + weight * upperBodyOffsetY];
   };
-  const projectSpine: Space = upperBodyOffsetY === 0 ? project : (side, y, front) => {
-    const [x, baseY] = project(side, y, front);
-    const shoulderWeight = smooth(Math.max(0, Math.min(1, (-83 - y) / 62)));
-    return [x, baseY + shoulderWeight * upperBodyOffsetY];
-  };
+  // The neck and shoulder roots use the same full turn as the top of the shirt.
+  const fixedUpper = upperBodyOffsetY === 0 && shoulderYaw === 0;
+  const projectUpper: Space = fixedUpper ? project : (side,y,front) => projectShoulders(side,y,front,1);
+  const projectSpine: Space = fixedUpper ? project : (side,y,front) =>
+    projectShoulders(side,y,front,smooth(Math.max(0, Math.min(1, (-83 - y) / 62))));
   // The parallel projection uses physical side offsets, even when near/far order exchanges.
   const hip = (side: Side): Point => project(10 * side, -83, 0);
-  return { yaw, headYaw, phase, armDrive, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
+  return { yaw, headYaw, phase, armDrive, armSwing: pose.armSwing, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
     depth: (side: number, front: number) => side * Math.cos(yaw) + front * Math.sin(yaw) };
 }
 
@@ -478,6 +489,10 @@ const bookbinderRelaxedArm: RelaxedArmSpec = {
   wrist: { pitch: .12, spread: -.07 },
   swing: { pitch: .155, flexion: .075 },
 };
+const bookbinderWalkingArm: RelaxedArmSpec = {
+  ...bookbinderRelaxedArm,
+  swing: { pitch: .31, flexion: .09 },
+};
 
 function palm(g: Graphics, wrist: Point, axis: Point, side: Side, reach: number, fill: number) {
   const acrossWrist = scaled(across(axis), -side);
@@ -495,13 +510,15 @@ function palm(g: Graphics, wrist: Point, axis: Point, side: Side, reach: number,
 }
 
 function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0) {
-  const { projectUpper: project, reach, bend, armDrive, depth } = rig;
+  const { projectUpper: project, reach, bend, armDrive, armSwing, depth } = rig;
   const p = pen(g, flat);
   const effort = side === 1 ? reach * (1 - .80 * bend) : 0;
   const drive = side * armDrive;
   const swing = drive * (1 - effort);
   const relaxation = (1 - effort) * (1 - bend);
-  const relaxed = sampleRelaxedArm(bookbinderRelaxedArm, drive);
+  const relaxed = armSwing
+    ? sampleRelaxedArm(bookbinderWalkingArm, {upper:side*armSwing.upper, forearm:side*armSwing.forearm, hand:side*armSwing.hand})
+    : sampleRelaxedArm(bookbinderRelaxedArm, drive);
   const shoulder = project(28 * side, -145, -2);
   const loose = side === -1 ? reach : 0;
 

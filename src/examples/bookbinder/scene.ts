@@ -2,21 +2,22 @@ import { Container, Graphics } from 'pixi.js';
 import type { SceneDefinition } from '../../core/stage';
 import type { Point2, Vec3 } from '../../core/spatial';
 import { solveTwoBone } from '../../core/kinematics';
-import { createProfileWalk, type Side } from '../../core/profile-walk';
+import { createProfileWalk, type Side, type Step } from '../../core/profile-walk';
 import { sampleWalkFoot } from '../../core/walk-leg';
 import { smooth } from '../../core/time';
+import { sampleArmDrive } from '../../core/relaxed-arm';
 import { createTrajectory } from '../../core/trajectory';
 import { artistHip, drawArtist, type ArtistPose } from './artist';
 import { floorPoint, laneAt, studioCamera } from './floor';
 import { bookbinderSettings } from './settings';
 import { makeBench, workshop } from './workshop';
 
-export const route = createProfileWalk({ startX:0, stepLength:36, footLead:8.5, stepSeconds:.45, motionProfile:'light',
-  turnSign:-1, turnStepSeconds:.35, regularSteps:7, hipHeight:83, halfWidth:9, swingLift:16 });
+export const route = createProfileWalk({ startX:0, stepLength:270/6.5, footLead:11, stepSeconds:.50625, motionProfile:'fluid',
+  turnSign:-1, turnStepSeconds:.35, regularSteps:6, hipHeight:83, halfWidth:9, swingLift:16 });
 const {scale,elevation} = studioCamera;
 const neutralPelvisY = route.sample(0).pelvis[1];
 const [outbound, turn, returning] = route.passages;
-const standingHeight = -89.52, walkingHeight = -86.8, turningHeight = -83;
+const standingHeight = -89.52, walkingHeight = -85.55, turningHeight = -83;
 // Height is authored on the same timebase as the supports. IK only solves joints.
 const heightPath = createTrajectory([
   {time:outbound.start, position:[0,standingHeight]},
@@ -33,6 +34,19 @@ const heightPath = createTrajectory([
   {time:returning.end, position:[0,standingHeight]},
 ]);
 
+// Small sagittal excursions measured about the mean shoulder-to-pelvis line.
+// One cycle runs from a right heel strike to the next, including both footfalls.
+function walkingTorsoPitch(step: Step | undefined, time: number) {
+  if (!step || step.mode === 'turn') return 0;
+  const pass = step.mode === 'outbound' ? outbound : returning;
+  const duration = step.land - step.start;
+  const onStep = (time - step.start) / duration;
+  const cycle = Math.PI * (onStep + (step.side === 'right' ? 1 : 0));
+  const moving = smooth((time - pass.start) / duration) * smooth((pass.end - time) / duration);
+  const excursion = .64 * Math.sin(cycle) + 1.08 * Math.cos(2 * cycle + .22);
+  return (1.7 + excursion) * Math.PI / 180 * moving;
+}
+
 export function studioPose(time:number) {
   const sample = route.sample(time);
   const yaw = sample.heading;
@@ -44,8 +58,16 @@ export function studioPose(time:number) {
   const phase = step ? ((step.side===nearSide ? .5 : 0)+fraction/2)%1 : 0;
   const glance = 1.93*smooth((time-3.75)/.51)*(1-smooth((time-4.48)/.51));
   const bob = neutralPelvisY - sample.pelvis[1];
+  const passage = sample.mode === 'outbound' ? outbound : sample.mode === 'return' ? returning : undefined;
+  const swingWeight = passage ? smooth((time-passage.start)/.19) * smooth((passage.end-time)/.19) : 0;
+  const at = (t: number) => route.sample(t).armDrive.right;
+  const drive = (delay: number) => swingWeight * sampleArmDrive(at,time-delay,.10);
+  const armSwing = passage ? { upper:drive(0), forearm:drive(.052), hand:drive(.078) } : undefined;
+  const shoulderYawOffset = passage ? -.11 * drive(-.032) : 0;
   // Let the shoulders follow half the step rise while the hips keep the full support motion.
   const actor:ArtistPose = {facing,phase,yaw,headYaw:yaw+glance,view:'profile',armDrive:sample.armDrive.right,
+    armSwing,shoulderYawOffset,
+    torsoPitch: walkingTorsoPitch(step, time),
     upperBodyOffsetY: -.5 * bob,
     walking:sample.mode==='outbound'||sample.mode==='return'};
   const leftLane = laneAt(sample.feet.left.heading);

@@ -143,6 +143,10 @@ assert.deepEqual(displaced.ankle, [base.ankle[0], base.ankle[1] + 30]);
 assert.deepEqual(displaced.contactPoint, [base.contactPoint![0], base.contactPoint![1] + 30]);
 assert.equal(displaced.contactStation, base.contactStation);
 const lightRoute = createProfileWalk({ ...scene, motionProfile: 'light' });
+const fluidRoute = createProfileWalk({ ...scene, motionProfile: 'fluid' });
+assert.deepEqual(fluidRoute.steps, lightRoute.steps);
+assert.deepEqual(fluidRoute.passages, lightRoute.passages);
+assert.equal(fluidRoute.duration, lightRoute.duration);
 for (const [i, step] of lightRoute.steps.entries()) {
   const original = route.steps[i];
   assert.deepEqual([step.start, step.liftOff, step.land, step.side, step.kind],
@@ -171,7 +175,7 @@ const markers = [
 });
 // Measure the projected film geometry, including the scene's moving pelvis and 3D knee.
 function studioLegAt(time: number, side: 'left' | 'right') {
-  const { artist, y, nearGroundY, farGroundY } = studioPose(time);
+  const { artist, x, y, nearGroundY, farGroundY } = studioPose(time);
   const near = side === (artist.facing === 1 ? 'right' : 'left');
   const { knee, ankle, angle, contact } = (near ? artist.nearLeg : artist.farLeg)!;
   const hip = artistHip(artist, near ? 'near' : 'far');
@@ -180,6 +184,8 @@ function studioLegAt(time: number, side: 'left' | 'right') {
   const [sx, sy] = [ankle[0] - knee[0], ankle[1] - knee[1]];
   return {
     time, contact, kneeX: tx, ankleFromPelvisX: ankle[0], ankleX: ankle[0] - hip[0], ankleY: (y - groundY) / studioCamera.scale + ankle[1],
+    footWorldX: artist.facing * x / studioCamera.scale + ankle[0],
+    shinAngle: deg(Math.atan2(sx, sy)),
     flexion: deg(Math.atan2(Math.abs(tx * sy - ty * sx), tx * sx + ty * sy)), angle: deg(angle),
   };
 }
@@ -221,9 +227,38 @@ const studioChecks = studioSteps.map(step => {
   assert.equal(landing.contact, 'heel');
   assert.ok(landing.ankleX - landing.kneeX > .75 && landing.angle < -10,
     `raised toe and leading ankle at heel strike ${step.side} ${step.land}`);
+  const speeds = swing.slice(1, -1).map((_, i) => ({
+    phase: (i + 1) / 100,
+    forward: (swing[i + 2].footWorldX - swing[i].footWorldX) * 50,
+    shin: (swing[i + 2].shinAngle - swing[i].shinAngle) * 50,
+  }));
+  const peakForwardPhase = speeds.reduce((a, b) => b.forward > a.forward ? b : a).phase;
+  const peakShinPhase = speeds.reduce((a, b) => b.shin > a.shin ? b : a).phase;
+  assert.ok(peakForwardPhase > .56 && peakForwardPhase < .74, `ankle speed peak at ${step.start}`);
+  assert.ok(peakShinPhase > .54 && peakShinPhase < .76, `shin extension peak at ${step.start}`);
+  for (let i = 32; i <= 83; i++)
+    assert.ok(swing[i + 1].angle - swing[i].angle < -.20, `interrupted foot pitch at ${step.start} phase ${i}`);
+
+  const h = span * 1e-4;
+  const at = (t: number) => studioLegAt(t, step.side);
+  const rate = (t: number, key: 'angle' | 'ankleY', direction: -1 | 1) =>
+    direction * (-3 * at(t)[key] + 4 * at(t + direction * h)[key] - at(t + direction * 2 * h)[key]) / (2 * h);
+  const releaseRate = rate(step.liftOff, 'angle', 1);
+  assert.ok(releaseRate > 100, `toe rocker should carry angular velocity into swing at ${step.liftOff}`);
+  for (const time of [step.liftOff, step.land])
+    assert.ok(Math.abs(rate(time, 'angle', 1) - rate(time, 'angle', -1)) < .02, `pitch rate join at ${time}`);
+  let first = step.liftOff + .60 * span, last = step.liftOff + .84 * span;
+  for (let i = 0; i < 28; i++) {
+    const middle = (first + last) / 2;
+    if (at(middle).angle > 0) first = middle;
+    else last = middle;
+  }
+  const flatTime = (first + last) / 2;
+  const flatSpeedJump = Math.abs(rate(flatTime, 'ankleY', 1) - rate(flatTime, 'ankleY', -1));
+  assert.ok(flatSpeedJump < .1, `vertical ankle speed at airborne flat pitch ${flatTime}`);
   return { side: step.side, mode: step.mode, start: step.start, landingShinX: landing.ankleX - landing.kneeX,
     landingPitch: landing.angle, releaseAnkleX: release.ankleFromPelvisX,
-    releaseKneeFromHipX: release.kneeX, maxSecondAdvance, flexPhase, flexGain, anklePhase, earlyShinX, lateShinX, lateFlex };
+    releaseKneeFromHipX: release.kneeX, peakForwardPhase, peakShinPhase, releaseRate, flatSpeedJump, maxSecondAdvance, flexPhase, flexGain, anklePhase, earlyShinX, lateShinX, lateFlex };
 
 });
 assert.ok(studioChecks.length > 0);
