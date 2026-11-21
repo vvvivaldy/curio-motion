@@ -26,6 +26,8 @@ export interface ArtistPose {
   farLeg?: ArtistLeg;
   /** Unloaded hip hinge and knee bend. */
   bend?: number;
+  /** Screen-Y adjustment in drawing units, full at the shoulders and zero at the hips. */
+  upperBodyOffsetY?: number;
   /** Exact sole anchors in this drawing's coordinates before mirroring, with floor y=0. */
   nearFoot?: readonly [number, number];
   farFoot?: readonly [number, number];
@@ -308,9 +310,20 @@ function poseSpace(pose: ArtistPose, externalLegs = false) {
     const height = y + 83;
     return [lateralX * side + forwardX * (hipFront + front * c - height * s), hipY + height * c + front * s];
   };
+  const upperBodyOffsetY = Number.isFinite(pose.upperBodyOffsetY) ? pose.upperBodyOffsetY! : 0;
+  // Rigid head and limbs use the same full shift as the top of the shirt.
+  const projectUpper: Space = upperBodyOffsetY === 0 ? project : (side, y, front) => {
+    const [x, baseY] = project(side, y, front);
+    return [x, baseY + upperBodyOffsetY];
+  };
+  const projectSpine: Space = upperBodyOffsetY === 0 ? project : (side, y, front) => {
+    const [x, baseY] = project(side, y, front);
+    const shoulderWeight = smooth(Math.max(0, Math.min(1, (-83 - y) / 62)));
+    return [x, baseY + shoulderWeight * upperBodyOffsetY];
+  };
   // The parallel projection uses physical side offsets, even when near/far order exchanges.
   const hip = (side: Side): Point => project(10 * side, -83, 0);
-  return { yaw, headYaw, phase, armDrive, reach, bend, project, hip, hipY, forwardX, lateralX, external,
+  return { yaw, headYaw, phase, armDrive, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
     depth: (side: number, front: number) => side * Math.cos(yaw) + front * Math.sin(yaw) };
 }
 
@@ -482,7 +495,7 @@ function palm(g: Graphics, wrist: Point, axis: Point, side: Side, reach: number,
 }
 
 function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0) {
-  const { project, reach, bend, armDrive, depth } = rig;
+  const { projectUpper: project, reach, bend, armDrive, depth } = rig;
   const p = pen(g, flat);
   const effort = side === 1 ? reach * (1 - .80 * bend) : 0;
   const drive = side * armDrive;
@@ -577,10 +590,10 @@ export function drawArtist(g: Graphics, pose: ArtistPose): void {
     ? 2 * Math.max(0,-rig.lateralX) * Math.abs(rig.forwardX) * (1 - rig.bend)
     : 0;
   drawArm(g,rig,far,farArmOpening);
-  const headBase = rig.project(0,-160,0);
-  const neckBase = rig.project(0,-145,-1);
+  const headBase = rig.projectUpper(0,-160,0);
+  const neckBase = rig.projectUpper(0,-145,-1);
   limb(world,[headBase,mixPoint(headBase,neckBase,.48),neckBase],[10,9,11],colors.skin,1.55);
-  drawShirt(g,rig.yaw,rig.project);
+  drawShirt(g,rig.yaw,rig.projectSpine);
   drawArm(g,rig,near);
   headArt(g,rig.headYaw,headBase);
 }

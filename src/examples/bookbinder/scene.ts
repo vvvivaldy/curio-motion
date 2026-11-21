@@ -14,6 +14,7 @@ import { makeBench, workshop } from './workshop';
 export const route = createProfileWalk({ startX:0, stepLength:36, footLead:8.5, stepSeconds:.45, motionProfile:'light',
   turnSign:-1, turnStepSeconds:.35, regularSteps:7, hipHeight:83, halfWidth:9, swingLift:16 });
 const {scale,elevation} = studioCamera;
+const neutralPelvisY = route.sample(0).pelvis[1];
 const [outbound, turn, returning] = route.passages;
 const standingHeight = -89.52, walkingHeight = -86.8, turningHeight = -83;
 // Height is authored on the same timebase as the supports. IK only solves joints.
@@ -42,7 +43,10 @@ export function studioPose(time:number) {
   const fraction = step ? (time-step.start)/(step.land-step.start) : 0;
   const phase = step ? ((step.side===nearSide ? .5 : 0)+fraction/2)%1 : 0;
   const glance = 1.93*smooth((time-3.75)/.51)*(1-smooth((time-4.48)/.51));
+  const bob = neutralPelvisY - sample.pelvis[1];
+  // Let the shoulders follow half the step rise while the hips keep the full support motion.
   const actor:ArtistPose = {facing,phase,yaw,headYaw:yaw+glance,view:'profile',armDrive:sample.armDrive.right,
+    upperBodyOffsetY: -.5 * bob,
     walking:sample.mode==='outbound'||sample.mode==='return'};
   const leftLane = laneAt(sample.feet.left.heading);
   const rightLane = laneAt(sample.feet.right.heading);
@@ -50,7 +54,6 @@ export function studioPose(time:number) {
   const bodyLane = laneAt(yaw);
   const centreX = .5 * bodyLane.x, centreZ=bodyLane.z;
   const [x,floorY] = floorPoint(sample.pelvis[0]+centreX,centreZ);
-  const bob = 83-sample.pelvis[1];
 
   function spatialLeg(side:Side, layer:'near'|'far'){
     const leg = sampleWalkFoot(route,time,side);
