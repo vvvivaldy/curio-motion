@@ -97,8 +97,8 @@ function rocker(angle: number, rig: WalkFootRig) {
   return { x, y: -pivot[1], pivot };
 }
 
-const heelAngle = (step: Step) => step.kind === 'close' ? -.16 : step.kind === 'turn' ? 0 : -.32;
-const toeAngle = (step: Step) => step.kind === 'turn' ? 0 : .48;
+const heelAngle = (step: Step, light: boolean) => step.kind === 'turn' ? 0 : step.kind === 'close' ? -.16 : light ? -.20 : -.32;
+const toeAngle = (step: Step, light: boolean) => step.kind === 'turn' ? 0 : light ? .20 : .48;
 
 function kneeAt(hip: Point, ankle: Point, { thigh, shin }: WalkLegRig, bendProjection: number): Point {
   const dx = ankle[0] - hip[0];
@@ -116,6 +116,7 @@ function kneeAt(hip: Point, ankle: Point, { thigh, shin }: WalkLegRig, bendProje
 function footAt(route: Route, pose: ReturnType<Route['sample']>, time: number, side: Side,
   options: WalkFootOptions): WalkFootSample {
   const foot = pose.feet[side];
+  const light = route.motionProfile === 'light';
   const facing = Math.cos(pose.heading) >= 0 ? 1 : -1;
   const neutralHipY = -route.sample(-1).pelvis[1];
   const rig = options.rig ?? defaultWalkLegRig;
@@ -133,19 +134,26 @@ function footAt(route: Route, pose: ReturnType<Route['sample']>, time: number, s
   if (swing && step.kind !== 'turn') {
     const u = (time - step.liftOff) / (step.land - step.liftOff);
     // Recover forward after release while the rising heel keeps the ankle behind the knee.
-    const forward = u + .20 * u * (1 - u);
+    const forward = u + (light ? .32 : .20) * u * (1 - u);
     x = mix(step.from.point[0], step.to.point[0], smooth(forward));
     const delayed = u - .26 * u * (1 - u);
-    const peakLift = route.sample((step.liftOff + step.land) / 2).feet[side].position[1];
-    lift = peakLift * .40 * 16 * delayed ** 2 * (1 - delayed) ** 2;
+    if (light) {
+      const liftTime = mix(step.liftOff, step.land, delayed);
+      lift = .40 * route.sample(liftTime).feet[side].position[1];
+    } else {
+      const peakLift = route.sample((step.liftOff + step.land) / 2).feet[side].position[1];
+      lift = peakLift * .40 * 16 * delayed ** 2 * (1 - delayed) ** 2;
+    }
 
-    const peakPitch = .65, peakAt = .17, flattenAt = .60;
+    const peakPitch = light ? .50 : .65;
+    const peakAt = light ? .24 : .17;
+    const flattenAt = .60;
     if (u < peakAt) {
-      angle = mix(toeAngle(step), peakPitch, smooth(u / peakAt));
+      angle = mix(toeAngle(step, light), peakPitch, smooth(u / peakAt));
     } else if (u < flattenAt) {
       angle = mix(peakPitch, -.045, smooth((u - peakAt) / (flattenAt - peakAt)));
     } else {
-      angle = mix(-.045, heelAngle(step), smooth((u - flattenAt) / (1 - flattenAt)));
+      angle = mix(-.045, heelAngle(step, light), smooth((u - flattenAt) / (1 - flattenAt)));
     }
   } else if (!swing) {
     const next = route.steps.find(s => s.side === side && time <= s.liftOff);
@@ -156,12 +164,12 @@ function footAt(route: Route, pose: ReturnType<Route['sample']>, time: number, s
     }
     if (previous && previous.kind !== 'turn') {
       const heelEnd = previous.land + .26 * (previous.land - previous.start);
-      angle = heelAngle(previous) * (1 - smooth((time - previous.land) / (heelEnd - previous.land)));
+      angle = heelAngle(previous, light) * (1 - smooth((time - previous.land) / (heelEnd - previous.land)));
     }
     if (next && next.kind !== 'turn') {
-      const raise = Math.max(next.liftOff - .42 * (next.land - next.start),
+      const raise = Math.max(next.liftOff - (light ? .62 : .42) * (next.land - next.start),
         next.kind === 'start' ? next.start : -Infinity);
-      angle += toeAngle(next) * smooth((time - raise) / (next.liftOff - raise));
+      angle += toeAngle(next, light) * smooth((time - raise) / (next.liftOff - raise));
     }
   }
 

@@ -245,3 +245,49 @@ This bounded helper handles opaque planar triangles, including self occlusion, c
 `src/core/run.ts` provides `createRunPlan({upper, lower, soleToAnkle, ...})` using the actual `ordinaryRunDefaults` preset for a finite flat-floor run with fixed support soles and recurring flight, sampled in forward station and world-up height; existing `gait.ts` defaults and semantics stay unchanged.
 
 `runningUpperArm(centre,drive,upperLength,backDepth,referenceSwing)` in `core/arm-motion.ts` is an optional dimension-aware rear shoulder excursion. Forward and neutral poses are preserved; the caller supplies actual drawn dimensions and explicit angular calibration, not a pixel elbow offset or universal anatomical norm. Inspect the actual elbow/back contour and solved chain.
+
+## Unloaded walking and resting arms
+
+In the 2.0 beta an author can build a profile walk from a route, their character's foot outline, and a shoulder-local arm pose. Each helper can be sampled at arbitrary times. The examples below use drawing units and seconds.
+
+The optional `motionProfile: 'light'` in `createProfileWalk` couples the speed of the pelvis to the distance and timing of consecutive footfalls during steady travel. It shapes the rise and fall over each step and the recovery of the swinging foot. Set the lengths from your own character. This is one calibrated starting point for an empty-handed walker.
+
+```ts
+import {createProfileWalk} from '../src/core/profile-walk';
+import {sampleWalkFoot} from '../src/core/walk-leg';
+
+const route = createProfileWalk({
+  motionProfile: 'light', stepLength: 26, stepSeconds: 0.52,
+  hipHeight: 64, halfWidth: 6, swingLift: 12, regularSteps: 4,
+});
+const seconds = 1.4;
+const shoe = {
+  ankleInBoot: [0, -8],
+  heel: [[-7, 0], [-11, 0], [-10, -4]],
+  toe: [[18, -3], [19, -1], [16, 0]],
+} as const;
+const foot = sampleWalkFoot(route, seconds, 'right', {rig: shoe});
+```
+
+Give a custom skeleton a smooth body-height path with room to reach both feet over the whole step. The trial uses the existing `createTrajectory` with keys in seconds at walking, turning and standing boundaries. Solve the leg joints from that path, and check world-space contacts throughout each transition. Choosing a new limiting leg and recomputing body height independently in every frame can introduce a velocity jump.
+
+Pass the drawn heel and toe curves and the ankle pivot to `sampleWalkFoot(route, seconds, side, {rig})`. It returns the ankle, sole angle and current heel/flat/toe/air state. The output uses the canonical unmirrored side view with screen Y down. Use the returned ankle and pitch for the contour as well as for the leg target. The coordinate examples for a turning figure are in [the scene adapter](../src/examples/bookbinder/scene.ts). The outline of the shoe, the floor projection and the foreground objects belong to the scene.
+
+For a free arm, measure upper arm and forearm lengths on the new drawing. The first component of the shoulder frame points outward from the torso for either arm, the second down, the third forward. Angles are in radians. This example uses a shorter forearm and keeps the wrist below the elbow at rest.
+
+```ts
+import {sampleRelaxedArm} from '../src/core/relaxed-arm';
+
+const arm = {
+  upper:   {length: 38, pitch: -0.06, spread: 0.12},
+  forearm: {length: 31, flexion: 0.27, spread: -0.03},
+  wrist:   {pitch: -0.07, spread: 0},
+  swing:   {pitch: 0.24, flexion: 0.06},
+};
+const still = sampleRelaxedArm(arm);
+const moving = sampleRelaxedArm(arm, route.sample(seconds).armDrive.right);
+```
+
+The elbow and wrist are offsets from the same shoulder. The hand direction is a unit vector. Mirror the outward axis for the other shoulder, rotate with the body, then project all three joints and the hand into the view used for drawing. Supply each arm's anatomical drive from the route. A held object or a reach uses its own wrist target.
+
+Check a full fixed-camera stride on each side. At opposite heel strike the body has passed the old supporting ankle; follow that thigh, toe release, leading knee and next heel strike through consecutive frames. Check the shoulder or crown against the background through the handover. Check both elbows and wrists at rest, in profile and in a second view. The visible result at the chosen drawing scale determines the calibration. [Gait phase reference](https://www.ouhsc.edu/bserdac/dthompso/web/gait/terms.htm)

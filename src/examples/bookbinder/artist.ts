@@ -1,4 +1,6 @@
 import type { Graphics } from 'pixi.js';
+import { sampleRelaxedArm, type RelaxedArmSpec } from '../../core/relaxed-arm';
+import type { Vec3 } from '../../core/spatial';
 
 type View = 'profile' | 'front' | 'threeQuarter' | 'back';
 export interface ArtistLeg {
@@ -457,8 +459,15 @@ function headArt(g: Graphics, yaw: number, centre: Point) {
   ear(near);
 }
 
-function palm(g: Graphics, wrist: Point, elbow: Point, facing: Side, side: Side, reach: number, fill: number) {
-  const axis = unit(sub(wrist, elbow)), acrossWrist = scaled(across(axis), -facing);
+const bookbinderRelaxedArm: RelaxedArmSpec = {
+  upper: { length: 35, pitch: -.125, spread: .285 },
+  forearm: { length: 26, flexion: .38, spread: -.115 },
+  wrist: { pitch: .12, spread: -.07 },
+  swing: { pitch: .155, flexion: .075 },
+};
+
+function palm(g: Graphics, wrist: Point, axis: Point, side: Side, reach: number, fill: number) {
+  const acrossWrist = scaled(across(axis), -side);
   const p = pen(g, (x,y) => add(wrist, add(scaled(acrossWrist,x),scaled(axis,y))));
   const tip = mix(17,24,reach), fan = 2.2 * reach;
   p.m(-4.7,-4).c(-6,-.3,-6,2,-8.4,5.3).q(-11-fan,8.8,-8.6-fan,10.5)
@@ -476,14 +485,34 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
   const { project, reach, bend, armDrive, depth } = rig;
   const p = pen(g, flat);
   const effort = side === 1 ? reach * (1 - .80 * bend) : 0;
-  const swing = side * armDrive * (1 - effort);
+  const drive = side * armDrive;
+  const swing = drive * (1 - effort);
+  const relaxation = (1 - effort) * (1 - bend);
+  const relaxed = sampleRelaxedArm(bookbinderRelaxedArm, drive);
   const shoulder = project(28 * side, -145, -2);
   const loose = side === -1 ? reach : 0;
-  const elbow = project(side * (mix(36,57,effort)+3*loose+8*bend+14*opening),
-    mix(-111,-141,effort)+5*bend, 5.5*swing + 8*effort + (6-7*side)*bend + 3*opening);
-  const wrist = project(side * (mix(34,85,effort)+7*loose+15*bend+16*opening),
-    mix(-86,-148,effort)+5*bend, 10*swing + 3*effort + (12-16*side)*bend + 2*opening);
+
+  // Apply the relaxed pose relative to the original free arm. This keeps the
+  // authored layback during a bend and preserves the fully extended reach.
+  const joint = (authored: Vec3, oldFree: Vec3, offset: Vec3): Point => project(
+    side * (authored[0] + relaxation * (28 + offset[0] - oldFree[0])),
+    authored[1] + relaxation * (-145 + offset[1] - oldFree[1]),
+    authored[2] + relaxation * (-2 + offset[2] - oldFree[2]),
+  );
+  const elbow = joint([
+    mix(36,57,effort) + 3*loose + 8*bend + 14*opening,
+    mix(-111,-141,effort) + 5*bend,
+    5.5*swing + 8*effort + (6-7*side)*bend + 3*opening,
+  ], [36,-111,5.5*drive], relaxed.elbow);
+  const wrist = joint([
+    mix(34,85,effort) + 7*loose + 15*bend + 16*opening,
+    mix(-86,-148,effort) + 5*bend,
+    10*swing + 3*effort + (12-16*side)*bend + 2*opening,
+  ], [34,-86,10*drive], relaxed.wrist);
   const a = unit(sub(elbow, shoulder)), b = unit(sub(wrist, elbow));
+  const [outward, down, forward] = relaxed.handDirection;
+  const handDirection = sub(project(side*outward,-83+down,forward), project(0,-83,0));
+  const palmAxis = relaxation === 0 ? b : unit(mixPoint(b,unit(handDirection),relaxation));
   const nearShade = Math.max(0,Math.min(1,.56 + depth(side,0)*.44));
   const fill = mixRgb(colors.skinShadow,colors.skin,nearShade);
   limb(p, [shoulder, elbow, add(wrist,scaled(b,3))], [9.2,7.1,4.8],fill,1.6);
@@ -496,7 +525,7 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
   p.m(...add(elbow,scaled(across(b),-side*2))).q(...mixPoint(elbow,wrist,.52),...add(wrist,scaled(across(b),-side)))
     .line(colors.skinLight,1);
   // Thumb belongs to the same hand throughout the turn.
-  palm(g,wrist,elbow,side,side,effort,fill);
+  palm(g,wrist,palmAxis,side,effort,fill);
 }
 
 function mixRgb(a: number, b: number, t: number) {

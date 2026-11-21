@@ -31,6 +31,10 @@ Inspect the whole reference. Separate visible facts from invented hidden views a
 
 Draw held control poses at useful views and action extremes first: whole silhouette, characteristic anatomy, continuous hands, feet, props and readable environment. Specify a visible criterion for every requested action and emotion. Review native full frames against the whole reference before transitions. Passing pose/contact reports cannot approve a poorly drawn model.
 
+For an ordinary unloaded human walk, start with the beta [walking and relaxed-arm recipe](../../../docs/API.md#unloaded-walking-and-resting-arms). Choose the limb lengths and the heel/toe contour from the drawing. Mark shoulder, elbow and wrist in a held profile and in a front view. Give the resting arm a small bend and hang the hand below the elbow. Check the projected sleeve and hand at the delivered scale. A flat front projection can hide a real elbow bend.
+
+Follow the same anatomical leg for a full stride in both directions. At the opposite heel strike, look for the body in front of the old supporting ankle and the old thigh trailing behind its hip. Follow that toe through release, then the knee through early swing and the ankle through the next heel strike. Inspect a fixed-camera sequence of consecutive frames at the normal playback speed. Track a shoulder or head landmark against the background to locate any abrupt vertical reversal. Compare its position on neighboring frames wherever the limiting leg changes. Dimension the stride and pelvis trajectory together so grounded shoes keep their contacts and the body moves continuously. A scene measured with different proportions needs its own reach and silhouette checks.
+
 For an ordinary running request use the opt-in `core/run.ts` plan with its normal defaults; crouching/stalking is a separately authored intention, not a permanent pelvis lowering to compensate for unreachable footsteps.
 
 For running backswing inspect the actual elbow against the drawn back contour, not only the wrist. The optional `core/arm-motion.ts` helper uses actual drawing dimensions and explicit motion calibration; keep the FK and hinge frame consistent.

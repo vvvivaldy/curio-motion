@@ -1,18 +1,36 @@
 import { Container, Graphics } from 'pixi.js';
 import type { SceneDefinition } from '../../core/stage';
 import type { Point2, Vec3 } from '../../core/spatial';
-import { fitVerticalShift, solveTwoBone } from '../../core/kinematics';
+import { solveTwoBone } from '../../core/kinematics';
 import { createProfileWalk, type Side } from '../../core/profile-walk';
 import { sampleWalkFoot } from '../../core/walk-leg';
 import { smooth } from '../../core/time';
+import { createTrajectory } from '../../core/trajectory';
 import { artistHip, drawArtist, type ArtistPose } from './artist';
 import { floorPoint, laneAt, studioCamera } from './floor';
 import { bookbinderSettings } from './settings';
 import { makeBench, workshop } from './workshop';
 
-export const route = createProfileWalk({ startX:0, stepLength:36, footLead:19, stepSeconds:.45,
+export const route = createProfileWalk({ startX:0, stepLength:36, footLead:8.5, stepSeconds:.45, motionProfile:'light',
   turnSign:-1, turnStepSeconds:.35, regularSteps:7, hipHeight:83, halfWidth:9, swingLift:16 });
 const {scale,elevation} = studioCamera;
+const [outbound, turn, returning] = route.passages;
+const standingHeight = -89.52, walkingHeight = -86.8, turningHeight = -83;
+// Height is authored on the same timebase as the supports. IK only solves joints.
+const heightPath = createTrajectory([
+  {time:outbound.start, position:[0,standingHeight]},
+  {time:outbound.start+.28, position:[0,walkingHeight]},
+  {time:outbound.end-.28, position:[0,walkingHeight]},
+  {time:outbound.end, position:[0,standingHeight]},
+  {time:turn.start-.34, position:[0,standingHeight]},
+  {time:turn.start, position:[0,turningHeight]},
+  {time:turn.end, position:[0,turningHeight]},
+  {time:turn.end+.34, position:[0,standingHeight]},
+  {time:returning.start, position:[0,standingHeight]},
+  {time:returning.start+.28, position:[0,walkingHeight]},
+  {time:returning.end-.28, position:[0,walkingHeight]},
+  {time:returning.end, position:[0,standingHeight]},
+]);
 
 export function studioPose(time:number) {
   const sample = route.sample(time);
@@ -28,7 +46,9 @@ export function studioPose(time:number) {
     walking:sample.mode==='outbound'||sample.mode==='return'};
   const leftLane = laneAt(sample.feet.left.heading);
   const rightLane = laneAt(sample.feet.right.heading);
-  const centreX = (leftLane.x+rightLane.x)/2, centreZ=(leftLane.z+rightLane.z)/2;
+  // Feet have their own arc timings. The torso crosses lanes only with body heading.
+  const bodyLane = laneAt(yaw);
+  const centreX = .5 * bodyLane.x, centreZ=bodyLane.z;
   const [x,floorY] = floorPoint(sample.pelvis[0]+centreX,centreZ);
   const bob = 83-sample.pelvis[1];
 
@@ -40,23 +60,18 @@ export function studioPose(time:number) {
     // the two feet occupy different lanes halfway around the end of the bench.
     const ankle:Vec3=[facing*leg.ankle[0]+lane.x-centreX,leg.ankle[1],dz];
     const hip = artistHip(actor,layer,true);
-    const hipDepth = (side==='right'?1:-1)*2.34*Math.cos(yaw);
-    const root:Vec3=[facing*hip[0],hip[1]-elevation*hipDepth,hipDepth];
+    const root:Vec3=[facing*hip[0],hip[1],0];
     return {root,ankle,leg,dz,groundY:floorY+dz*elevation*scale};
   }
   const near=spatialLeg(nearSide,'near'),far=spatialLeg(farSide,'far');
-  // An unloaded standing leg is almost extended. A small flexion reserve at
-  // full stride keeps the knee off the straight-leg singularity.
-  const standingHeight=-89.6;
-  const requestedShift=standingHeight-(near.root[1]+far.root[1])/2;
-  const bodyShift=fitVerticalShift([near,far].map(l=>({root:l.root,target:l.ankle,reach:79.78})),requestedShift);
+  const bodyShift=heightPath.sample(time).position[1]-(near.root[1]+far.root[1])/2;
   function projectLeg(l:ReturnType<typeof spatialLeg>){
     const hip:Vec3=[l.root[0],l.root[1]+bodyShift,l.root[2]];
     const knee=solveTwoBone(hip,l.ankle,40,40,[Math.cos(yaw),0,Math.sin(yaw)]);
     const local=(p:Vec3):Point2=>[facing*p[0],p[1]+elevation*p[2]-bodyShift];
     return {knee:local(knee),ankle:local(l.ankle),angle:l.leg.angle,contact:l.leg.contact};
   }
-  const artist:ArtistPose={...actor,nearLeg:projectLeg(near),farLeg:projectLeg(far)};
+  const artist = {...actor, nearLeg:projectLeg(near), farLeg:projectLeg(far)} satisfies ArtistPose;
   return {artist,x,y:floorY+(bob+bodyShift)*scale,behind:centreZ<0,sample,
     nearGroundY:near.groundY,farGroundY:far.groundY,bodyShift};
 }

@@ -1,3 +1,4 @@
+import './check-relaxed-arm';
 import './check-bookbinder-floor';
 import './check-walk-leg';
 import './check-profile-walk';

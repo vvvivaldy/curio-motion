@@ -124,3 +124,5 @@ The starter's object-shaped `input.action` declaration is enforced: `path` must 
 ### Local encoded-playback review
 
 Serve a narrow QA directory containing copies of the authored MP4s and simple review controls. Do not serve an entire authoring workspace: its local-only reference and private reports can otherwise become accessible. Keep this media inspection outside the runtime scene. Use normal browser controls for 1× and 0.5×, retain the visible completion record and representative screen evidence, then inspect actual contacts and timing. Native video-frame callback counts establish decoding/completion only; they cannot approve anatomy, emotion or motion quality. Record the examined sequences and remaining visual limits before filling review decisions. If access is denied, narrow the scope or stop for the missing access; never bypass the browser policy or mark unviewed playback as true.
+
+For an unloaded walking character, follow [the walking and relaxed-arm recipe](API.md#unloaded-walking-and-resting-arms). It covers calibrating a new drawing, trailing support, inspection of body motion, and the standing arm.

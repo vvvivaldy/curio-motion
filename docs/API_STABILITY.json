@@ -3,6 +3,10 @@
   "scope": "1.x stable source contract; publication and archive verification recorded externally",
   "unlistedSourcePaths": "internal; editable examples are templates, not stable export contracts",
   "modules": {
+    "src/core/relaxed-arm.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/walk-leg.ts": {
       "default": "experimental",
       "stable": []

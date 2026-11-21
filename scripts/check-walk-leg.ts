@@ -142,6 +142,21 @@ const displaced = sampleWalkFoot(route, 0, 'left', {
 assert.deepEqual(displaced.ankle, [base.ankle[0], base.ankle[1] + 30]);
 assert.deepEqual(displaced.contactPoint, [base.contactPoint![0], base.contactPoint![1] + 30]);
 assert.equal(displaced.contactStation, base.contactStation);
+const lightRoute = createProfileWalk({ ...scene, motionProfile: 'light' });
+for (const [i, step] of lightRoute.steps.entries()) {
+  const original = route.steps[i];
+  assert.deepEqual([step.start, step.liftOff, step.land, step.side, step.kind],
+    [original.start, original.liftOff, original.land, original.side, original.kind]);
+  if (step.kind !== 'start') assert.deepEqual(step.to, original.to);
+}
+assert.deepEqual(lightRoute.passages, route.passages);
+assert.equal(lightRoute.duration, route.duration);
+for (const passage of lightRoute.passages.filter(p => p.mode !== 'turn')) {
+  const middle = (passage.start + passage.end) / 2;
+  const advance = lightRoute.sample(middle + scene.stepSeconds / 2).pelvis[0]
+    - lightRoute.sample(middle - scene.stepSeconds / 2).pelvis[0];
+  assert.ok(Math.abs(Math.abs(advance) - scene.stepLength) < 1e-10);
+}
 const swing = route.steps[4];
 const swingSpan = swing.land - swing.liftOff;
 const markers = [
@@ -158,13 +173,13 @@ const markers = [
 function studioLegAt(time: number, side: 'left' | 'right') {
   const { artist, y, nearGroundY, farGroundY } = studioPose(time);
   const near = side === (artist.facing === 1 ? 'right' : 'left');
-  const { knee, ankle, angle } = (near ? artist.nearLeg : artist.farLeg)!;
+  const { knee, ankle, angle, contact } = (near ? artist.nearLeg : artist.farLeg)!;
   const hip = artistHip(artist, near ? 'near' : 'far');
   const groundY = near ? nearGroundY : farGroundY;
   const [tx, ty] = [knee[0] - hip[0], knee[1] - hip[1]];
   const [sx, sy] = [ankle[0] - knee[0], ankle[1] - knee[1]];
   return {
-    time, kneeX: tx, ankleX: ankle[0] - hip[0], ankleY: (y - groundY) / studioCamera.scale + ankle[1],
+    time, contact, kneeX: tx, ankleFromPelvisX: ankle[0], ankleX: ankle[0] - hip[0], ankleY: (y - groundY) / studioCamera.scale + ankle[1],
     flexion: deg(Math.atan2(Math.abs(tx * sy - ty * sx), tx * sx + ty * sy)), angle: deg(angle),
   };
 }
@@ -173,10 +188,9 @@ const studioSteps = ['outbound', 'return'].flatMap(mode =>
   studioRoute.steps.filter(step => step.mode === mode && step.kind === 'regular').slice(1, -1));
 const studioChecks = studioSteps.map(step => {
   const span = step.land - step.liftOff;
-  const stanceTail = Array.from({ length: 24 }, (_, i) =>
-    studioLegAt(step.start + (step.liftOff - step.start) * i / 24, step.side));
+  const stanceStart = studioLegAt(step.start, step.side);
   const swing = Array.from({ length: 101 }, (_, i) => studioLegAt(step.liftOff + span * i / 100, step.side));
-  const kneeX = [...stanceTail, ...swing].map(p => p.kneeX);
+  const kneeX = swing.map(p => p.kneeX);
   let peakSoFar = kneeX[0], maxSecondAdvance = 0;
   for (const [i, x] of kneeX.entries()) {
     peakSoFar = Math.max(peakSoFar, x);
@@ -192,9 +206,25 @@ const studioChecks = studioSteps.map(step => {
   assert.ok(flexPhase > .12 && flexPhase < .45 && flexGain > 4, `early swing flexion at ${step.liftOff}`);
   assert.ok(anklePhase > .10 && anklePhase < .70 && anklePeak.ankleY < swing[0].ankleY - 1,
     `ankle lift after release at ${step.liftOff}`);
-  assert.ok(swing[32].kneeX - swing[32].ankleX > 12);
-  assert.ok(swing[94].ankleX - swing[94].kneeX > 1);
-  return { start: step.start, maxSecondAdvance, flexPhase, flexGain, anklePhase };
+  const release = swing[0];
+  assert.equal(release.contact, 'toe');
+  assert.ok(release.ankleFromPelvisX < -24 && release.kneeX < -2.5
+    && release.kneeX < stanceStart.kneeX - 3.5,
+    `rear ankle and thigh at release ${step.side} ${step.start}`);
+  const earlyShinX = swing[32].ankleX - swing[32].kneeX;
+  const lateShinX = swing[94].ankleX - swing[94].kneeX;
+  const lateFlex = swing[94].flexion;
+  assert.ok(earlyShinX < -12 && lateShinX > 1 && lateShinX - earlyShinX > 19,
+    `lower leg follows the thigh at ${step.start}: ${earlyShinX} → ${lateShinX}`);
+  assert.ok(flexPeak.flexion - lateFlex > 35 && lateFlex < 30, `extension before landing at ${step.start}`);
+  const landing = swing[100];
+  assert.equal(landing.contact, 'heel');
+  assert.ok(landing.ankleX - landing.kneeX > .75 && landing.angle < -10,
+    `raised toe and leading ankle at heel strike ${step.side} ${step.land}`);
+  return { side: step.side, mode: step.mode, start: step.start, landingShinX: landing.ankleX - landing.kneeX,
+    landingPitch: landing.angle, releaseAnkleX: release.ankleFromPelvisX,
+    releaseKneeFromHipX: release.kneeX, maxSecondAdvance, flexPhase, flexGain, anklePhase, earlyShinX, lateShinX, lateFlex };
+
 });
 assert.ok(studioChecks.length > 0);
 if (process.argv.includes('--walk-leg-json')) {

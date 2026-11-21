@@ -16,8 +16,10 @@ export interface WalkOptions {
   stepLength?: number
   /** Full steps per passage, between the opening and closing steps. */
   regularSteps?: number
-  /** Extra placement ahead along travel; opening and closing stations stay fixed. */
+  /** Extra placement ahead along travel; the light profile also tapers it into the opening step. */
   footLead?: number
+  /** Cadence-matched travel, a continuous hip wave and light foot transfer. */
+  motionProfile?: 'light'
   stepSeconds?: number
   turnStepSeconds?: number
   hipHeight?: number
@@ -89,13 +91,17 @@ const around = (x: number, side: Side, heading: number, halfWidth: number): Floo
 
 export function createProfileWalk(options: WalkOptions = {}) {
   const { startX, direction, turnSign, firstSwing, stepLength, stepSeconds,
-    turnStepSeconds, hipHeight, halfWidth, swingLift, regularSteps, footLead } = { ...walkDefaults, ...options }
+    turnStepSeconds, hipHeight, halfWidth, swingLift, regularSteps, footLead, motionProfile } = { ...walkDefaults, ...options }
   if (![startX, stepLength, stepSeconds, turnStepSeconds, hipHeight, halfWidth, swingLift, footLead].every(Number.isFinite) ||
       Math.min(stepLength, stepSeconds, turnStepSeconds, hipHeight, halfWidth, swingLift) <= 0 ||
       ![1, -1].includes(direction) || ![1, -1].includes(turnSign) || !sides.includes(firstSwing)) {
     throw new RangeError('Expected finite floor coordinates, positive dimensions and valid sides')
   }
 
+  if (motionProfile !== undefined && motionProfile !== 'light') {
+    throw new RangeError('Unknown walking motion profile')
+  }
+  const light = motionProfile === 'light'
   if (footLead < 0 || footLead >= stepLength) throw new RangeError('footLead must be in [0, stepLength)')
   if (!Number.isInteger(regularSteps) || regularSteps < 1 || regularSteps > 30) {
     throw new RangeError('regularSteps must be an integer from 1 to 30')
@@ -135,7 +141,9 @@ export function createProfileWalk(options: WalkOptions = {}) {
     for (let index = 0; index <= regularSteps + 1; index++) {
       const kind = index === 0 ? 'start' : index > regularSteps ? 'close' : 'regular'
       const nominal = kind === 'close' ? to : mix(from, to, (index + .5) / passageAdvance)
-      const lead = kind === 'regular' && index < regularSteps ? Math.sign(to - from) * footLead : 0
+      const strideSign = Math.sign(to - from)
+      const lead = kind === 'regular' && index < regularSteps ? strideSign * footLead
+        : light && kind === 'start' ? .60 * strideSign * footLead : 0
       const station = nominal + lead
       addStep(mode, kind, index % 2 === 0 ? first : other(first), station, heading, stepSeconds)
     }
@@ -203,7 +211,8 @@ export function createProfileWalk(options: WalkOptions = {}) {
           mix(step.from.point[0], step.to.point[0], blend),
           mix(step.from.point[1], step.to.point[1], blend),
         ]
-        const lift = (step.mode === 'turn' ? .8 : 1) * swingLift * 16 * u ** 2 * (1 - u) ** 2
+        const height = (step.mode === 'turn' ? .8 : 1) * swingLift
+        const lift = light ? height * (4 * u * (1 - u)) ** 3 : height * 16 * u ** 2 * (1 - u) ** 2
         return { position: [x, lift, z], heading, planted: false }
       }
       const anchor = newestSteps.find(s => s.side === side && time >= s.land)?.to ?? initial[side]
@@ -222,18 +231,30 @@ export function createProfileWalk(options: WalkOptions = {}) {
     if (passage?.mode === 'turn') {
       heading = mix(startHeading, endHeading, smooth((time - passage.start) / (passage.end - passage.start)))
     } else if (passage && step) {
-      const travel = sampleTravel(time, { start: passage.start, end: passage.end, ramp: stepSeconds })
+      // A passage travels (regularSteps + .5) strides in (regularSteps + 2) slots.
+      // The two half-area ramps make the steady speed exactly stepLength / stepSeconds.
+      const duration = passage.end - passage.start
+      const ramp = light ? Math.min(1.5 * stepSeconds, duration / 2) : stepSeconds
+      const travel = sampleTravel(time, { start: passage.start, end: passage.end, ramp })
       x = mix(passage.from, passage.to, travel.progress)
-      const envelope = clamp01(travel.velocity * (passage.end - passage.start - stepSeconds))
-      const u = (time - step.start) / (step.land - step.start)
-      // Drop while accepting weight, then rise late in the same step.
-      const keys = [[0, 0], [.20, -.033], [.60, 0], [.84, .020], [1, 0]] as const
-      let segment = 0
-      while (segment < keys.length - 2 && u >= keys[segment + 1][0]) segment++
-      const [a, b] = [keys[segment], keys[segment + 1]]
-      offset = hipHeight * envelope * mix(a[1], b[1], smooth((u - a[0]) / (b[0] - a[0])))
-      const footLead = (feet.left.position[0] - feet.right.position[0]) * Math.cos(heading)
-      arm = -.7 * envelope * Math.tanh(footLead / stepLength)
+      const envelope = clamp01(travel.velocity * (duration - ramp))
+      if (light) {
+        const phase = (time - passage.start) / stepSeconds
+        // The pelvis yields slightly at heel strike and advances across the new support.
+        const transfer = Math.sin(2 * Math.PI * (phase - .085))
+        x += Math.sign(passage.to - passage.from) * .020 * stepLength * envelope ** 2 * transfer
+        offset = -.032 * hipHeight * envelope * Math.cos(2 * Math.PI * (phase - .55))
+      } else {
+        const u = (time - step.start) / (step.land - step.start)
+        // Drop while accepting weight, then rise late in the same step.
+        const keys = [[0, 0], [.20, -.033], [.60, 0], [.84, .020], [1, 0]] as const
+        let segment = 0
+        while (segment < keys.length - 2 && u >= keys[segment + 1][0]) segment++
+        const [a, b] = [keys[segment], keys[segment + 1]]
+        offset = hipHeight * envelope * mix(a[1], b[1], smooth((u - a[0]) / (b[0] - a[0])))
+      }
+      const feetSeparationX = (feet.left.position[0] - feet.right.position[0]) * Math.cos(heading)
+      arm = -.7 * envelope * Math.tanh(feetSeparationX / stepLength)
     }
     const mode = passage?.mode ?? 'hold'
     let phase: Phase = lastStep && time < lastStep.land + settle ? 'settle' : 'hold'
@@ -250,5 +271,6 @@ export function createProfileWalk(options: WalkOptions = {}) {
     }
   }
 
-  return { duration, steps: steps as readonly Step[], passages: passages as readonly Passage[], sample }
+  return { duration, steps: steps as readonly Step[], passages: passages as readonly Passage[], sample,
+    ...(light ? { motionProfile } : {}) }
 }
