@@ -1,35 +1,64 @@
 import { Container, Graphics } from 'pixi.js';
 import type { SceneDefinition } from '../../core/stage';
-import { createProfileWalk } from '../../core/profile-walk';
-import { drawArtist, type ArtistPose } from './artist';
+import type { Point2, Vec3 } from '../../core/spatial';
+import { fitVerticalShift, solveTwoBone } from '../../core/kinematics';
+import { createProfileWalk, type Side } from '../../core/profile-walk';
+import { sampleWalkFoot } from '../../core/walk-leg';
+import { smooth } from '../../core/time';
+import { artistHip, drawArtist, type ArtistPose } from './artist';
+import { floorPoint, laneAt, studioCamera } from './floor';
 import { bookbinderSettings } from './settings';
 import { makeBench, workshop } from './workshop';
 
-export const route = createProfileWalk({ startX: 0, stepLength: 36, stepSeconds: .45,
-  turnStepSeconds: .35, regularSteps: 7, hipHeight: 83, halfWidth: 9, swingLift: 16 });
-const scale = 1.44;
-const firstX = 285;
-const floor = 425;
+export const route = createProfileWalk({ startX:0, stepLength:36, footLead:19, stepSeconds:.45,
+  turnSign:-1, turnStepSeconds:.35, regularSteps:7, hipHeight:83, halfWidth:9, swingLift:16 });
+const {scale,elevation} = studioCamera;
+
 export function studioPose(time:number) {
   const sample = route.sample(time);
-  const facing:1|-1 = Math.cos(sample.heading) >= 0 ? 1 : -1;
-  const oblique = Math.abs(Math.sin(sample.heading));
-  const view:ArtistPose['view'] = oblique > .9 ? 'front' : oblique > .35 ? 'threeQuarter' : 'profile';
-  const x = sample.pelvis[0];
-  const bob = 83 - sample.pelvis[1];
-  // Orthographic shot. During the turnaround the two feet exchange near/far sides.
-  const near = facing === 1 ? sample.feet.right : sample.feet.left;
-  const far = facing === 1 ? sample.feet.left : sample.feet.right;
-  const localFoot = (foot:typeof near):readonly [number,number] => [
-    (foot.position[0]-x)*facing, -foot.position[1]-bob
-  ];
+  const yaw = sample.heading;
+  const facing:1|-1 = Math.cos(yaw) >= 0 ? 1 : -1;
+  const nearSide:Side = facing===1 ? 'right' : 'left';
+  const farSide:Side = nearSide==='left' ? 'right' : 'left';
   const step = sample.stepIndex===null ? undefined : route.steps[sample.stepIndex];
   const fraction = step ? (time-step.start)/(step.land-step.start) : 0;
-  const phase = step ? ((step.side === (facing===1?'right':'left') ? .5 : 0)+.5*fraction)%1 : 0;
-  const artist:ArtistPose = {facing,view,phase,walking:sample.mode!=='hold',
-    headView:time>=4.28 && time<4.63 ? 'threeQuarter' : view,
-    nearFoot:localFoot(near),farFoot:localFoot(far) };
-  return {artist,x:firstX+x*scale,y:floor+bob*scale,behind:time>=route.passages[1].end,sample};
+  const phase = step ? ((step.side===nearSide ? .5 : 0)+fraction/2)%1 : 0;
+  const glance = 1.93*smooth((time-3.75)/.51)*(1-smooth((time-4.48)/.51));
+  const actor:ArtistPose = {facing,phase,yaw,headYaw:yaw+glance,view:'profile',armDrive:sample.armDrive.right,
+    walking:sample.mode==='outbound'||sample.mode==='return'};
+  const leftLane = laneAt(sample.feet.left.heading);
+  const rightLane = laneAt(sample.feet.right.heading);
+  const centreX = (leftLane.x+rightLane.x)/2, centreZ=(leftLane.z+rightLane.z)/2;
+  const [x,floorY] = floorPoint(sample.pelvis[0]+centreX,centreZ);
+  const bob = 83-sample.pelvis[1];
+
+  function spatialLeg(side:Side, layer:'near'|'far'){
+    const leg = sampleWalkFoot(route,time,side);
+    const lane = side==='left' ? leftLane : rightLane;
+    const dz = lane.z-centreZ + sample.feet[side].position[2]*.26;
+    // Ankle, knee and hip share a physical floor and a single camera, even while
+    // the two feet occupy different lanes halfway around the end of the bench.
+    const ankle:Vec3=[facing*leg.ankle[0]+lane.x-centreX,leg.ankle[1],dz];
+    const hip = artistHip(actor,layer,true);
+    const hipDepth = (side==='right'?1:-1)*2.34*Math.cos(yaw);
+    const root:Vec3=[facing*hip[0],hip[1]-elevation*hipDepth,hipDepth];
+    return {root,ankle,leg,dz,groundY:floorY+dz*elevation*scale};
+  }
+  const near=spatialLeg(nearSide,'near'),far=spatialLeg(farSide,'far');
+  // An unloaded standing leg is almost extended. A small flexion reserve at
+  // full stride keeps the knee off the straight-leg singularity.
+  const standingHeight=-89.6;
+  const requestedShift=standingHeight-(near.root[1]+far.root[1])/2;
+  const bodyShift=fitVerticalShift([near,far].map(l=>({root:l.root,target:l.ankle,reach:79.78})),requestedShift);
+  function projectLeg(l:ReturnType<typeof spatialLeg>){
+    const hip:Vec3=[l.root[0],l.root[1]+bodyShift,l.root[2]];
+    const knee=solveTwoBone(hip,l.ankle,40,40,[Math.cos(yaw),0,Math.sin(yaw)]);
+    const local=(p:Vec3):Point2=>[facing*p[0],p[1]+elevation*p[2]-bodyShift];
+    return {knee:local(knee),ankle:local(l.ankle),angle:l.leg.angle,contact:l.leg.contact};
+  }
+  const artist:ArtistPose={...actor,nearLeg:projectLeg(near),farLeg:projectLeg(far)};
+  return {artist,x,y:floorY+(bob+bodyShift)*scale,behind:centreZ<0,sample,
+    nearGroundY:near.groundY,farGroundY:far.groundY,bodyShift};
 }
 
 type Variant = 'normal'|'loose-ribbon'|'studio'|'empty'|'actor'|'force-front'|'force-behind';

@@ -1,3 +1,5 @@
+import './check-bookbinder-floor';
+import './check-walk-leg';
 import './check-profile-walk';
 import './check-stage6';
 import './check-public-api';

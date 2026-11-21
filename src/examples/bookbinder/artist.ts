@@ -1,11 +1,29 @@
 import type { Graphics } from 'pixi.js';
 
+type View = 'profile' | 'front' | 'threeQuarter' | 'back';
+export interface ArtistLeg {
+  knee: readonly [number, number];
+  ankle: readonly [number, number];
+  /** Radians. Positive tilts the canonical toe down. */
+  angle: number;
+}
+
 export interface ArtistPose {
   facing: -1 | 1;
   /** Cycles, with the near foot making contact at zero. */
   phase: number;
   walking: boolean;
-  view: 'profile' | 'front' | 'threeQuarter' | 'back';
+  /** Anatomical right arm forward swing in [-1,1], sampled continuously by the route. */
+  armDrive?: number;
+  view: View;
+  /** Absolute heading. Zero looks right, +pi/2 towards the viewer. */
+  yaw?: number;
+  /** Absolute head heading in the same coordinate system as yaw. */
+  headYaw?: number;
+  nearLeg?: ArtistLeg;
+  farLeg?: ArtistLeg;
+  /** Unloaded hip hinge and knee bend. */
+  bend?: number;
   /** Exact sole anchors in this drawing's coordinates before mirroring, with floor y=0. */
   nearFoot?: readonly [number, number];
   farFoot?: readonly [number, number];
@@ -121,304 +139,423 @@ function limb(p: Pen, chain: Bend, widths: [number, number, number], fill: numbe
   p.shape(fill, outline);
 }
 
-function boot(p: Pen, broad: boolean, back: boolean, far: boolean) {
-  const leather = far ? colors.bootFar : colors.boot;
-  if (broad) {
-    p.m(-9,-12).q(0,-15,8,-12).q(8,-9,12,-6).q(15,-3,12,0)
-      .l(-11,0).q(-14,-2,-12,-5).q(-10,-9,-9,-12).shape(ink,0);
-    p.m(-8,-11).q(0,-13,7,-11).q(8,-7,11,-5).q(12,-3,10,-3)
-      .l(-10,-3).q(-11,-4,-10,-6).q(-9,-9,-8,-11).shape(leather,0);
-    if (back) p.m(-4,-10).l(-4,-5).q(0,-4,4,-5).l(4,-10).line(colors.lace,.85);
-    else {
-      p.m(-6,-5).q(0,-7,6,-5).line(colors.lace,.9);
-      p.m(-4,-9).l(4,-9).m(-4,-7).l(4,-7).line(colors.lace,.85);
+function boot(p: Pen, profile: number, back: number, shade: number) {
+  const leather = mixRgb(colors.bootFar, colors.boot, shade);
+  const toe = mix(12,23,profile), ext = mix(13,27,profile);
+  const heel = mix(-12,-10,profile);
+  p.m(mix(-9,-11,profile),-12)
+    .q(-4,-16,mix(9,6,profile),-12)
+    .q(9,-8,mix(10,12,profile),-7)
+    .q(ext-4,-8,ext-2,-4).q(ext,-1,toe,0)
+    .l(heel,0).q(-15,0,-14,-5).q(-14,-10,mix(-9,-11,profile),-12).shape(ink,0);
+  p.m(-9,-11).q(-3,-14,mix(8,5,profile),-11)
+    .q(mix(9,7,profile),-8,mix(10,12,profile),-6).q(ext-6,-7,ext-4,-4)
+    .q(ext-3,-3,toe-1,-3).l(heel+1,-3).q(-13,-4,-12,-6)
+    .q(-12,-9,-9,-11).shape(leather,0);
+  p.m(heel+1,-3).q(3,-2,toe-3,-3).line(colors.sole,1);
+  const laceColor=mixRgb(colors.lace,leather,back);
+  p.m(mix(-5,13,profile),mix(-8,-5,profile)).l(mix(5,8,profile),-7)
+    .m(mix(-4,9,profile),mix(-10,-6,profile)).l(mix(4,5,profile),-9).line(laceColor,.97);
+  const heelColor=mixRgb(leather,colors.lace,back*(1-profile));
+  p.m(-5,-10).q(-3,-7,-4,-5).q(0,-3.8,4,-5).l(5,-10).line(heelColor,1.2);
+}
+
+type Space = (side: number, y: number, front: number) => Point;
+type Ring = readonly [y: number, width: number, depth: number, front: number];
+type Interval = readonly [number, number];
+const tau = 2 * Math.PI;
+const flat: Transform = (x, y) => [x, y];
+const range = (a: number, b: number, count: number) => Array.from({ length: count + 1 }, (_, i) => mix(a, b, i / count));
+const torso: Ring[] = [
+  [-158, 12, 12, -1], [-154, 23, 16, -2], [-147, 31, 19, -2], [-138, 31, 21, 0],
+  [-121, 26, 22, 3], [-107, 25, 20, 0], [-89, 29, 18, -4], [-78, 26, 15, -4], [-74, 20, 12, -4],
+];
+const head: Ring[] = [
+  [-210, 4, 7, -4], [-208.5, 16, 16, -4], [-203, 25, 23, -4],
+  [-193, 28, 25, -4], [-182, 26, 23, -3], [-172, 24, 22, -1],
+  [-165, 22, 19, 1], [-160, 17, 16, 4], [-156, 12, 11, 6], [-154.5, 3, 6, 7],
+];
+
+function heading(view: View, facing: Side): number {
+  if (view === 'front') return Math.PI / 2;
+  if (view === 'back') return -Math.PI / 2;
+  if (view === 'profile') return facing === 1 ? 0 : Math.PI;
+  return facing === 1 ? Math.PI / 5 : 4 * Math.PI / 5;
+}
+
+function profileAt(rings: Ring[], y: number): [number, number, number] {
+  const index = rings.findIndex(ring => y <= ring[0]);
+  const b = rings[index < 0 ? rings.length - 1 : index], a = rings[Math.max(0, index - 1)] ?? b;
+  if (a === b) return [b[1], b[2], b[3]];
+  const u = Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0])));
+  return [mix(a[1], b[1], u), mix(a[2], b[2], u), mix(a[3], b[3], u)];
+}
+
+function closed(p: Pen, points: Point[], fill: number, width = 0) {
+  if (points.length < 3) return;
+  p.m(...points[0]);
+  for (const point of points.slice(1)) p.l(...point);
+  p.shape(fill, width);
+}
+
+function outline(p: Pen, points: Point[], fill: number, width: number) {
+  const mids = points.map((point, i) => mixPoint(point, points[(i + 1) % points.length], .5));
+  p.m(...mids.at(-1)!);
+  for (const [i, point] of points.entries()) p.q(...point, ...mids[i]);
+  p.shape(fill, width);
+}
+
+function curvedSurface(rings: Ring[], yaw: number, project: Space) {
+  const forward = Math.sin(yaw), side = Math.cos(yaw);
+  const point = (y: number, a: number, offset = 0): Point => {
+    const [w, d, f] = profileAt(rings, y);
+    return project((w + offset) * Math.sin(a), y, f + (d + offset) * Math.cos(a));
+  };
+  const exposed = (y: number, a: number) => {
+    const [w, d] = profileAt(rings, y);
+    return (side / w * Math.sin(a) + forward / d * Math.cos(a)) / Math.hypot(side / w, forward / d);
+  };
+  const strip = (p: Pen, ys: number[], boundaries: (y: number) => Interval, fill: number, offset = 0) => {
+    for (let revolution = -2; revolution <= 2; revolution++) {
+      let panel: Array<{ y: number; left: number; right: number }> = [];
+      const paint = () => {
+        if (panel.length < 2) { panel = []; return; }
+        const start = panel[0], end = panel.at(-1)!;
+        closed(p, [
+          ...range(start.left, start.right, 24).map(a => point(start.y, a, offset)),
+          ...panel.slice(1, -1).map(row => point(row.y, row.right, offset)),
+          ...range(end.right, end.left, 24).map(a => point(end.y, a, offset)),
+          ...panel.slice(1, -1).reverse().map(row => point(row.y, row.left, offset)),
+        ], fill);
+        panel = [];
+      };
+      for (const y of ys) {
+        const [w, d] = profileAt(rings, y);
+        const mid = Math.atan2(side / w, forward / d) + revolution * tau;
+        const [start, end] = boundaries(y);
+        const left = Math.max(start, mid - Math.PI / 2);
+        const right = Math.min(end, mid + Math.PI / 2);
+        if (right < left) { paint(); continue; }
+        panel.push({ y, left, right });
+      }
+      paint();
     }
-    return;
+  };
+  const trace = (p: Pen, values: Array<Point>, color: number, width = 1.2, offset = .5) => {
+    let from: Point | undefined;
+    let drawn = false;
+    for (const [angle, y] of values) {
+      if (exposed(y, angle) <= 0) { from = undefined; continue; }
+      const at = point(y, angle, offset);
+      if (from) { p.l(...at); drawn = true; }
+      else p.m(...at);
+      from = at;
+    }
+    if (drawn) p.line(color, width);
+  };
+  const decal = (g: Graphics, y: number, angle: number, art: (q: Pen) => void) => {
+    const visibility = exposed(y, angle);
+    if (visibility < .015) return;
+    const xScale = Math.min(1, visibility * 2.8);
+    const [w, d] = profileAt(rings, y);
+    const radius = Math.hypot(w * Math.cos(angle), d * Math.sin(angle));
+    art(pen(g, (x, v) => point(y + v, angle + x * xScale / radius, .45)));
+  };
+  const envelope = (p: Pen, fill: number, width: number) => {
+    const sides = rings.map(([y,w,d]) => {
+      const tangent = Math.atan2(-w * Math.sin(yaw), d * Math.cos(yaw));
+      return [point(y, tangent + Math.PI), point(y, tangent)] as const;
+    });
+    outline(p, [...sides.map(row => row[0]), ...sides.reverse().map(row => row[1])], fill, width);
+  };
+  const band = (p: Pen, start: number, end: number, upper: (a: number) => number,
+    lower: (a: number) => number, fill: number) => {
+    let visible: number[] = [];
+    const paint = () => {
+      if(visible.length>1) closed(p,[...visible.map(a=>point(upper(a),a,.5)),
+        ...visible.slice().reverse().map(a=>point(lower(a),a,.5))],fill);
+      visible=[];
+    };
+    for(const a of range(start,end,72)) {
+      if(exposed((upper(a)+lower(a))*.5,a)>0) visible.push(a);
+      else paint();
+    }
+    paint();
+  };
+  return { point, decal, envelope, strip, trace, band };
+}
+
+function poseSpace(pose: ArtistPose, externalLegs = false) {
+  const yaw = Number.isFinite(pose.yaw) ? pose.yaw! : heading(pose.view, pose.facing);
+  const headYaw = Number.isFinite(pose.headYaw) ? pose.headYaw!
+    : pose.headView && pose.headView !== pose.view ? heading(pose.headView, pose.facing) : yaw;
+  const forwardX = Math.cos(yaw), lateralX = -Math.sin(yaw);
+  const external = externalLegs || Boolean(pose.nearLeg || pose.farLeg || pose.nearFoot || pose.farFoot);
+  const phase = pose.walking && Number.isFinite(pose.phase) ? wrap(pose.phase) : 0;
+  const armDrive = pose.armDrive !== undefined && Number.isFinite(pose.armDrive)
+    ? Math.max(-1, Math.min(1, pose.armDrive))
+    : pose.walking ? -Math.cos(tau * phase) : 0;
+  const load = saturate(pose.load), reach = saturate(pose.reach);
+  const bend = Math.max(saturate(pose.bend), .94 * load);
+  const bob = pose.walking && !external ? 1.65 - 1.65 * Math.cos(4 * Math.PI * (phase - .25)) : 0;
+  const hipY = (pose.walking || external ? -83 : -87) + bob + 14 * bend;
+  const hipFront = -18 * bend;
+  const pitch = bend * .51 + .11 * reach * (1-bend);
+  const c = Math.cos(pitch), s = Math.sin(pitch);
+  const project: Space = (side, y, front) => {
+    const height = y + 83;
+    return [lateralX * side + forwardX * (hipFront + front * c - height * s), hipY + height * c + front * s];
+  };
+  // The parallel projection uses physical side offsets, even when near/far order exchanges.
+  const hip = (side: Side): Point => project(10 * side, -83, 0);
+  return { yaw, headYaw, phase, armDrive, reach, bend, project, hip, hipY, forwardX, lateralX, external,
+    depth: (side: number, front: number) => side * Math.cos(yaw) + front * Math.sin(yaw) };
+}
+
+/** Actual hip anchor used by drawArtist, in the same pre-mirror space as the external knee. */
+export function artistHip(pose: ArtistPose, side: 'near' | 'far', externalLegs = false): Point {
+  const [x,y] = poseSpace(pose, externalLegs).hip((pose.facing * (side === 'near' ? 1 : -1)) as Side);
+  return [x * pose.facing,y];
+}
+
+function drawShirt(g: Graphics, yaw: number, project: Space) {
+  const p = pen(g, flat), shirt = curvedSurface(torso, yaw, project);
+  shirt.envelope(p, colors.linen, 2.0);
+  shirt.strip(p, range(-152, -77, 30), () => [1.44,3.12], colors.linenDark);
+  shirt.strip(p, range(-151, -80, 30), () => [-1.36,-.88], colors.linenLight);
+
+  // The panel wraps around the hips, its bib opens between the straps.
+  const skirt: Ring[] = [
+    [-141,28,18,-1], [-132,29,22,1], [-116,28,24,3], [-106,28,23,1],
+    [-88,31,21,-2], [-73,32,19,-3], [-65,30,18,-3],
+  ];
+  const fabric = curvedSurface(skirt, yaw, project);
+  const bounds = (y: number): Interval => {
+    const t = Math.min(1, (y + 140) / 31), extent = mix(.68,1.74,smooth(t));
+    return [-extent,extent];
+  };
+  fabric.strip(p, range(-140, -65, 39), bounds, colors.apron, .35);
+  fabric.strip(p, range(-113,-106,5), () => [-1.71,1.71], colors.apronDark, .75);
+  fabric.strip(p, range(-99,-66,20), () => [1.02,1.73], colors.apronDark, .7);
+  fabric.trace(p, range(-1.72,1.72,46).map(a => [a,-66.5 - 1.3*Math.cos(a)]), colors.apronLight, 1.55);
+  for (const side of [-1,1]) {
+    shirt.trace(p, range(0,1,30).map(t => [side * mix(1.56,.56,t), mix(-155,-137,t)]),
+      colors.apronDark, 4.9, .7);
+    shirt.trace(p, range(0,1,38).map(t => [Math.PI + side * mix(1.15,-.88,t), mix(-153,-107,t)]),
+      colors.apronDark, 5.2, .65);
+    shirt.trace(p, range(0,1,32).map(t => [Math.PI + side * mix(1.15,-.88,t), mix(-153,-107,t)]),
+      colors.apronLight, .8, .95);
   }
-  p.m(-11,-12).q(-5,-16,6,-12).q(8,-8,12,-7).q(22,-8,25,-4)
-    .q(27,-1,23,0).l(-10,0).q(-15,0,-14,-5).q(-14,-10,-11,-12).shape(ink,0);
-  p.m(-10,-11).q(-3,-14,5,-11).q(7,-8,12,-6).q(20,-7,23,-4)
-    .q(24,-3,22,-3).l(-11,-3).q(-13,-4,-12,-6).q(-12,-9,-10,-11).shape(leather,0);
-  p.m(-11,-3).q(7,-2,21,-3).line(colors.sole,1.05);
-  p.m(13,-5).l(8,-7).m(9,-6).l(5,-9).line(colors.lace,.90);
-  p.m(-9,-10).q(-6,-10,-5,-6).line(colors.bootFar,1.05);
+  shirt.trace(p, range(1.50,4.79,48).map(a => [a,-105]), colors.apronDark, 7, .8);
+  shirt.trace(p, range(1.50,4.79,48).map(a => [a,-108]), colors.apronLight, .85, 1.05);
+  shirt.decal(g, -110, Math.PI, q => {
+    q.m(-1,5).q(-8,-3,-17,0).q(-19,4,-14,8).q(-8,10,-1,5)
+      .q(5,-2,14,-1).q(20,0,15,6).q(10,10,-1,5)
+      .q(-7,13,-7,22).l(-3,23).q(-3,15,0,9).q(3,14,11,18)
+      .l(14,16).q(7,11,3,5).shape(colors.apron,1.4);
+    q.oval(0,5,4.3,3.5,colors.apronDark,1.05);
+  });
+  // Pocket and folder live permanently on one side of the front panel.
+  fabric.decal(g,-88,.35,q => {
+    q.m(3,-1).l(4,-17).q(8,-24,10,-17).l(10,2).shape(colors.bone,1.25);
+    q.m(-14,-2).q(0,-.5,14,-3).l(12,12).q(7,17,-9,14)
+      .q(-12,13,-14,-2).shape(colors.pocket,1.6);
+    q.m(-11,1).q(0,3,11,0).line(colors.apronLight,1.3);
+    q.m(-8,9).l(-5,11).m(-3,11.8).l(0,12).m(3,12).l(7,11).line(colors.stitch,1.1);
+    q.oval(-10,1,1.8,1.8,colors.brass);
+  });
+  fabric.decal(g,-78,-.64,q => {
+    q.m(-1,-3).l(2,-.5).m(-1,0).l(2,2.5).m(-1,3).l(1.5,5).line(colors.stitch,1.25);
+  });
+  fabric.decal(g,-136,-.50,q => {q.oval(0,0,2.5,2.5,colors.brass,1);});
 }
 
-function hand(g: Graphics, wrist: Point, elbow: Point, facing: Side, far: boolean, curl: number) {
-  const axis = unit(sub(wrist, elbow));
-  const side: Point = [axis[1] * facing, -axis[0] * facing];
-  const p = pen(g, (x,y) => add(wrist, add(scaled(side,x),scaled(axis,y))));
-  // The fingers share an attached palm; the thumb branches from its side.
-  const tip = mix(19, 14.2, curl);
-  p.m(-4,-4).c(-7,-1,-8,2,-9,6).q(-11,10,-8,11).q(-6,12,-4,8)
-    .q(-5,14,-1,tip-1).q(1,tip+2,3,tip).q(5,tip+1,6,tip-2.4)
-    .q(8,tip-3,8.5,tip-5.8).c(10,9,9,4,6.5,1).l(4,-4)
-    .shape(far ? colors.skinShadow : colors.skin);
-  if (far) return;
-  p.m(-3,7).q(-.5,5,2,5.5).m(2,tip-1.5).q(1.6,tip-4,1.7,tip-6)
-    .m(5.8,tip-2.9).q(5.2,tip-5,5.4,tip-6.7).line(colors.skinShadow,.9);
-  p.m(-3,-.3).q(-.5,-1,1.5,.1).line(colors.skinLight,.9);
-  p.m(-6,3.2).q(-6.5,5,-7,6.1).line(colors.bone,1.4);
-}
-
-function shirtAndApron(p: Pen, view: ArtistPose['view']) {
-  const profile = view === 'profile', back = view === 'back', three = view === 'threeQuarter';
-  if (profile) {
-    p.m(-11,-158).c(-24,-154,-29,-143,-28,-127).c(-31,-108,-28,-88,-22,-78)
-      .q(-2,-68,21,-79).c(23,-96,28,-103,25,-117).c(19,-135,20,-148,7,-157)
-      .q(-1,-161,-11,-158).shape(colors.linen,2.1);
-    p.m(-24,-128).q(-26,-109,-22,-86).q(-16,-81,-9,-81)
-      .q(-16,-105,-18,-131).q(-21,-135,-24,-128).shape(colors.linenDark,0);
-    p.m(-22,-150).q(-24,-139,-12,-135).m(8,-154).q(13,-146,15,-139).line(colors.linenLight,1.4);
-    p.m(10,-143).q(16,-144,19,-139).c(20,-128,22,-121,27,-113)
-      .c(29,-96,29,-82,23,-68).q(3,-57,-19,-65).c(-20,-76,-17,-91,-13,-107)
-      .q(2,-115,10,-143).shape(colors.apron,2);
-    p.m(-15,-106).q(2,-98,24,-105).q(14,-111,-9,-112).q(-16,-111,-15,-106).shape(colors.apronDark,1.05);
-    p.m(-17,-107).q(-24,-109,-28,-106).q(-33,-99,-36,-102).q(-35,-108,-26,-111)
-      .q(-22,-114,-18,-111).shape(colors.apronDark,1.1);
-    p.m(3,-138).q(-1,-147,-3,-152).q(2,-155,5,-151).l(11,-140)
-      .q(10,-137,3,-138).shape(colors.apronDark,1.05);
-    p.m(18,-132).q(20,-120,22,-116).m(-13,-71).q(4,-65,20,-71).line(colors.apronLight,1.05);
-    drawPocket(p, 2, -91, .79);
-    return;
+function headArt(g: Graphics, yaw: number, centre: Point) {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const space: Space = (side, y, front) => [centre[0] + front * c - side * s, centre[1] + y + 160];
+  const p = pen(g, flat), face = curvedSurface(head, yaw, space);
+  function ear(side: Side) {
+    const pivot = space(26 * side,-176,-6), near = side * c;
+    const e = pen(g, (x,y) => [pivot[0] + x * (.86 + .10 * near), pivot[1] + y * .91]);
+    e.m(-4,-6).c(-9,-11,-12,-3,-8,3).q(-4,10,2,6).q(9,3,6,-4)
+      .q(2,-7,-4,-6).shape(near > 0 ? colors.skin : colors.skinShadow,1.5);
+    e.m(-5,-2).q(-2,-5,2,-1).q(4,2,1,4).line(colors.skinShadow,1.15);
+    if (side === 1) e.oval(-2,6,2.25,2.5,colors.brass,.95);
   }
-  const right = three ? 30 : 34;
-  p.m(-13,-157).c(-26,-154,-36,-149,-37,-135).c(-35,-122,-30,-100,-28,-84)
-    .q(-2,-75,right,-84).c(right+3,-102,right+5,-120,right+5,-136)
-    .c(right+3,-151,21,-154,11,-157).q(-1,-163,-13,-157).shape(colors.linen,2.1);
-  p.m(-33,-136).q(-32,-111,-25,-89).l(-17,-85).q(-24,-112,-23,-132)
-    .q(-27,-139,-33,-136).shape(colors.linenDark,0);
-  p.m(-15,-153).l(-7,-144).l(0,-150).l(9,-144).l(16,-153).line(colors.linenDark,1.25);
-  const a = three ? -17 : -21;
-  const b = three ? 23 : 22;
-  if (back) {
-    p.m(-19,-152).q(-15,-153,-12,-150).l(20,-110).l(14,-106).q(-3,-127,-19,-152).shape(colors.apron,1.05);
-    p.m(14,-152).q(18,-153,22,-150).l(-14,-107).l(-21,-109).q(1,-137,14,-152).shape(colors.apron,1.05);
-    p.m(-29,-111).q(1,-115,31,-112).l(28,-103).q(-1,-100,-28,-103).shape(colors.apronDark,1.15);
-    p.m(-28,-103).q(-32,-84,-29,-69).q(-24,-63,-18,-65).q(-20,-82,-18,-102).shape(colors.apron,1.4);
-    p.m(20,-104).q(22,-80,19,-64).q(26,-64,30,-69).l(27,-105).shape(colors.apron,1.4);
-    p.m(1,-108).q(-9,-116,-12,-111).q(-14,-104,-5,-104).l(1,-108)
-      .q(8,-115,14,-112).q(18,-106,11,-104).l(1,-108)
-      .q(0,-96,-8,-90).m(2,-106).q(7,-99,11,-95).line(colors.apronDark,2.6);
-    p.oval(1,-107,3.8,3.3,colors.apronDark,1);
-    p.m(-10,-88).q(2,-83,14,-87).line(colors.linenLight,1.3);
-    return;
+  const near: Side = c >= 0 ? 1 : -1;
+  ear(-near as Side);
+  face.envelope(p, colors.skin, 1.85);
+  face.strip(p, range(-210,-195,24), () => [-Math.PI, Math.PI], colors.hair);
+  face.strip(p, range(-199,-163,29), y => {
+    const t = Math.max(0, Math.min(1, (y + 199) / 36));
+    const edge = 1.11 + .55 * smooth(t) + .34 * t ** 6;
+    return [edge, tau - edge];
+  }, colors.hair, .35);
+  face.strip(p, range(-195,-173,30), y => {
+    const t = Math.min(1,(y+195)/22), section = Math.sin(Math.PI*t) ** .68;
+    const centre = 1.43 + .19*t;
+    return [centre - .30*section, centre + .26*section];
+  }, colors.grey, .65);
+  // Sweep the forelock across the brows on the same head surface.
+  const hairline = (a: number) => {
+    const t=(a+1.38)/2.68;
+    return -196 + 5.1*Math.sin(Math.PI*t)**1.25*Math.sin(Math.PI*t*.72)
+      + 1.5*Math.sin(tau*t)*Math.sin(Math.PI*t);
+  };
+  face.band(p,-1.38,1.30,()=>-200,hairline,colors.hair);
+  face.trace(p,range(-1.08,1.15,52).map(a=>[a,hairline(a)-2.45]),colors.hairLight,.9,.86);
+  for (const [y, start, end, fall] of [
+    [-205.7,-.62,1.79,3.3],[-202.5,-.3,1.82,3.5],[-201,1.92,4.58,6.5],[-191,2.07,4.23,5],
+  ]) {
+    face.trace(p, range(start,end,45).map(a=>{
+      const u=(a-start)/(end-start);
+      return [a,y+fall*u*u-1.6*Math.sin(Math.PI*u)];
+    }), colors.hairLight, 1.13, .35);
   }
-  p.m(a,-151).q(a+3,-153,a+7,-151).l(a+11,-132).l(a+6,-131)
-    .q(a+2,-141,a,-151).shape(colors.apronDark,1.1);
-  p.m(b-4,-151).q(b,-152,b+3,-151).l(b-3,-131).l(b-8,-130).l(b-4,-151).shape(colors.apronDark,1.1);
-  p.m(a+4,-137).q(2,-142,b-3,-137).c(b-2,-125,b,-121,right-1,-113)
-    .c(right+3,-98,right+1,-78,right+4,-68).c(17,-62,-11,-62,-27,-68)
-    .c(-28,-82,-30,-101,-26,-114).q(a+1,-125,a+4,-137).shape(colors.apron,2);
-  p.m(-26,-112).q(0,-109,right-2,-113).l(right,-106).q(3,-102,-27,-105).shape(colors.apronDark,1.1);
-  p.m(-25,-103).q(-21,-86,-25,-71).q(-17,-65,-12,-66).q(-19,-82,-18,-103)
-    .shape(colors.apronDark,0);
-  p.m(-19,-70).q(4,-66,right-2,-72).line(colors.apronLight,1);
-  p.m(a+8,-134).q(a+7,-121,a+2,-115).m(b-6,-133).q(b-5,-122,b-2,-117).line(colors.apronLight,1);
-  p.oval(a+7,-135,2.3,2.3,colors.brass,.8);
-  p.oval(b-7,-136,2.2,2.2,colors.brass,.8);
-  drawPocket(p, three ? 7 : 4, -90, three ? .9 : 1);
-  p.m(-23,-76).q(-24,-80,-22,-82).m(-19,-75).l(-18,-78).line(colors.stitch,1);
-}
-
-function drawPocket(p: Pen, x: number, y: number, width: number) {
-  const toolTip = x + 8 * width;
-  // A light bone folder, tucked into the patch pocket behind its facing.
-  p.m(toolTip-3,y+1).l(toolTip-1,y-15).q(toolTip,y-20,toolTip+3,y-19)
-    .q(toolTip+6,y-17,toolTip+5,y-14).l(toolTip+3,y+3).shape(colors.bone,1.05);
-  p.m(x-12*width,y-1).q(x,y+.5,x+14*width,y-2).l(x+12*width,y+13)
-    .q(x+4*width,y+17,x-9*width,y+15).q(x-11*width,y+11,x-12*width,y-1)
-    .shape(colors.pocket,1.25);
-  p.m(x-9*width,y+2).q(x,y+3,x+11*width,y+1).line(colors.apronLight,.95);
-  p.m(x-7*width,y+10).l(x-4*width,y+11).m(x-2*width,y+12).l(x+width,y+12)
-    .m(x+3*width,y+12).l(x+6*width,y+11).line(colors.stitch,.8);
-  p.oval(x-9*width,y+2,1.05,1.05,colors.brass);
-}
-
-function drawNeck(p: Pen, view: ArtistPose['view']) {
-  const profile = view === 'profile';
-  p.m(profile ? -15 : -12,-177).q(-2,-181,profile ? 8 : 14,-175)
-    .q(8,-161,profile ? 14 : 17,-155).q(0,-145,-15,-156)
-    .q(-12,-164,profile ? -15 : -12,-177).shape(view === 'back' ? colors.skinShadow : colors.skin,1.5);
-  if (view !== 'back') p.m(-11,-162).q(-1,-157,6,-158).line(colors.skinShadow,1.05);
-}
-
-function profileHead(p: Pen) {
-  // Swept crown, uninterrupted nose/jaw line, and a visible ear behind the spectacle.
-  p.m(-19,-184).c(-23,-198,-15,-207,-3,-208).c(7,-209,17,-205,20,-197)
-    .q(22,-193,22,-187).c(24,-185,29,-183,33,-180).q(37,-177,33,-174)
-    .q(30,-172,25,-173).q(28,-169,25,-166).q(30,-162,26,-159)
-    .c(18,-152,8,-152,2,-157).q(-5,-161,-9,-172).q(-18,-171,-19,-184).shape(colors.skin,2.1);
-  p.m(1,-177).c(5,-179,13,-177,17,-173).q(22,-169,20,-165)
-    .c(14,-162,7,-163,4,-167).q(1,-170,1,-177).shape(colors.skinLight,0);
-  p.m(-19,-176).q(-25,-185,-25,-192).c(-28,-202,-19,-210,-7,-210)
-    .c(6,-210,18,-211,22,-202).q(23,-197,20,-192)
-    .q(17,-196,14,-199).q(6,-193,-5,-194).q(-8,-186,-10,-171)
-    .q(-18,-170,-19,-176).shape(colors.hair,1.8);
-  p.m(-22,-189).q(-18,-197,-5,-197).q(-12,-195,-8,-190).l(-12,-177)
-    .q(-19,-176,-22,-189).shape(colors.grey,0);
-  p.m(-22,-199).q(-14,-206,1,-205).m(-10,-205).q(6,-210,16,-204)
-    .m(-4,-199).q(6,-201,13,-205).line(colors.hairLight,1);
-  p.m(-10,-184).c(-15,-188,-20,-183,-16,-177).q(-12,-172,-8,-176).shape(colors.skin,1.35);
-  p.m(-14,-181).q(-14,-183,-11,-181).q(-10,-179,-12,-178).line(colors.skinShadow,1);
-  p.oval(-12,-174,1.9,2.3,colors.brass,.8);
-  p.m(9,-187).q(15,-191,20,-188).line(colors.hair,1.6);
-  p.m(12,-183).q(16,-185,20,-183).line(ink,1.1);
-  p.oval(17.6,-182.0,1.25,1.7,ink);
-  p.m(6,-186).q(12,-189,22,-185).q(25,-178,19,-174)
-    .q(11,-172,7,-178).q(5,-182,6,-186).line(colors.brass,1.65);
-  p.m(6,-184).q(-3,-185,-12,-183).m(25,-177).q(29,-177,29,-175).line(ink,1.05);
-  p.m(19,-167).q(23,-165,26,-167).m(20,-161).q(23,-160,25,-161).line(colors.skinShadow,1.0);
-}
-
-function faceHead(p: Pen, three: boolean) {
-  const shift = three ? 6 : 0;
-  p.m(-23,-184).c(-25,-199,-14,-208,-2,-209).c(12,-210,24,-204,27,-191)
-    .q(28,-185,three ? 29 : 26,-179).q(three ? 36 : 29,-175,three ? 30 : 25,-172)
-    .q(28,-163,19,-158).c(11,-152,-5,-152,-15,-158).q(-24,-165,-23,-184).shape(colors.skin,2);
-  p.m(-21,-181).c(-24,-202,-16,-210,-4,-210).c(10,-210,23,-211,28,-201)
-    .q(31,-194,27,-185).q(23,-188,20,-197).q(9,-191,1,-192)
-    .q(-4,-192,-7,-194).q(-14,-189,-16,-177).q(-22,-175,-21,-181).shape(colors.hair,1.8);
-  p.m(-20,-200).q(-14,-206,0,-206).m(-9,-199).q(5,-202,14,-206)
-    .m(10,-196).q(20,-200,24,-200).line(colors.hairLight,1.1);
-  p.m(-22,-188).q(-18,-196,-12,-196).q(-12,-191,-16,-180)
-    .q(-21,-178,-22,-188).shape(colors.grey,0);
-  p.m(-17,-181).c(-24,-188,-30,-180,-25,-173).q(-21,-168,-17,-173).shape(colors.skin,1.45);
-  p.m(-24,-178).q(-23,-182,-20,-178).line(colors.skinShadow,1.05);
-  p.oval(-22,-171,1.8,2.3,colors.brass,.8);
-  if (!three) {
-    p.m(25,-183).q(33,-185,32,-178).q(31,-171,26,-172).shape(colors.skin,1.3);
-    p.m(29,-180).q(30,-179,28,-176).line(colors.skinShadow,1.05);
+  const relief = smooth(Math.max(0,Math.min(1,(s+.45)/.44)));
+  if (relief > 0) {
+    const pureProfile = Math.abs(c);
+    const bridge = space(0,-188,21), sideWall = space(-3.8,-183,22.2);
+    const wide = 3.7 * (1 - pureProfile), base = space(wide,-174,21);
+    const ridge = space(0,-183,22+7*relief), tip = space(0,-178.5,22+14*relief);
+    const low = space(2.2*(1-pureProfile),-174.2,22+9*relief);
+    const under = space(-wide,-173,23+3*relief);
+    p.m(...sideWall).q(...bridge,...ridge).q(...space(0,-181,24+12*relief),...tip)
+      .q(...space(0,-175.4,22+15*relief),...low).q(...under,...base)
+      .q(...space(-2,-177,19),...sideWall).shape(colors.skin,0);
+    p.m(...bridge).q(...ridge,...tip).q(...space(1,-174,21+16*relief),...low)
+      .line(colors.skinShadow,.65+pureProfile*.85);
   }
-  p.m(-14,-174).c(-12,-178,-3,-177,1,-173).q(1,-167,-5,-165)
-    .q(-16,-165,-14,-174).shape(colors.skinLight,0);
-  p.m(15+shift,-176).q(24,-178,26,-174).q(27,-169,22,-167)
-    .q(15,-167,15+shift,-176).shape(colors.skinLight,0);
-  p.m(-12+shift,-186).q(-7+shift,-189,-2+shift,-187)
-    .m(11+shift,-186).q(17+shift,-189,21+shift,-186).line(colors.hair,1.55);
-  p.m(-10+shift,-181).q(-6+shift,-184,-2+shift,-181)
-    .m(12+shift,-181).q(16+shift,-184,21+shift,-181).line(ink,1.05);
-  p.oval(-5+shift+(three ? 1.8 : .8),-180.5,1.2,1.65,ink);
-  p.oval(17+shift+(three ? 1.8 : .8),-180.5,1.2,1.65,ink);
-  p.m(-15+shift,-185).q(-8+shift,-188,1+shift,-184).q(4+shift,-180,0+shift,-175)
-    .q(-6+shift,-172,-12+shift,-175).q(-16+shift,-179,-15+shift,-185).line(colors.brass,1.4);
-  p.m(9+shift,-184).q(17+shift,-188,24+shift,-184).q(25+shift,-178,22+shift,-175)
-    .q(15+shift,-172,10+shift,-176).q(8+shift,-179,9+shift,-184).line(colors.brass,1.4);
-  p.m(2+shift,-183).q(5+shift,-185,9+shift,-182).m(-15+shift,-183).l(-21,-183).line(colors.brass,1.35);
-  p.m(7+shift,-182).q(7+shift,-178,three ? 19 : 11,-174).q(three ? 20 : 12,-171,5+shift,-172)
-    .line(colors.skinShadow,1.3);
-  p.m(0+shift,-164).q(7+shift,-161,16+shift,-166).m(4+shift,-159).q(9+shift,-158,14+shift,-161)
-    .line(colors.skinShadow,1.1);
+  for (const side of [-1,1]) {
+    face.decal(g,-171,side * 1.05,q => {
+      q.m(-8,-3).q(-3,-7,3,-6).q(10,-3,7,1).q(1,6,-6,3).q(-8,1,-8,-3).shape(colors.skinLight,0);
+      q.m(-4,2).l(-3,2).m(0,2.5).l(1,2.5).m(3,1.5).l(4,1.5).line(colors.skinShadow,.75);
+    });
+    face.decal(g,-184.3,side * .60,q => {
+      q.m(-7,-7).q(-1,-9.7,6,-8.3).line(colors.hair,1.5);
+      q.m(-5.8,0).q(.2,-3.6,5.6,0).q(1.2,2,-3.2,1.1).shape(colors.bone,0);
+      q.oval(1.2*c,-.1,1.6,2,ink);
+      q.oval(1.2*c+.55,-.8,.55,.6,0xf2e7d7);
+      q.m(-8.2,-2.1).q(-.5,-5.6,7.7,-2.4).q(9.5,1,6.5,4.1).q(.3,6.5,-5.7,4)
+        .q(-9,2,-8.2,-2.1).line(colors.brass,1.6);
+    });
+    face.trace(p, range(.83,1.65,24).map(a=>[a*side,-186.1+5*(a-.83)]), colors.brass,1.27,.56);
+  }
+  face.decal(g,-179,0,q => {
+    q.m(-13,-4).q(-5,-7,0,-5).q(6,-7,13,-4).line(colors.brass,1.25);
+    q.m(0,-3).q(0,1,-3,4).q(0,6,4,4).line(colors.skinShadow,1.2);
+    q.m(-7,10).q(2,12,8,8.5).m(-1,13).q(2.5,13,4.5,12.3).line(colors.skinShadow,1.18);
+  });
+  face.decal(g,-170.5,Math.PI,q => {
+    q.m(-9,-2).q(-2,-7,5,-5).q(12,-3,13,2).q(5,5,-3,4).q(-10,3,-9,-2)
+      .shape(colors.hair,1.3);
+    q.m(-5,0).q(3,1,10,-1).line(colors.hairLight,1.25);
+  });
+  // Profile lips follow the near side and disappear at the rear tangent.
+  face.decal(g,-164,.96,q=>q.m(-2,0).q(1.5,1,5,-.7).line(colors.skinShadow,1.12));
+  face.decal(g,-164,-.96,q=>q.m(-2,0).q(1.5,1,5,-.7).line(colors.skinShadow,1.12));
+  ear(near);
 }
 
-function backHead(p: Pen) {
-  p.m(-24,-180).q(-30,-186,-30,-179).q(-30,-172,-23,-171)
-    .l(23,-171).q(30,-172,30,-180).q(28,-186,24,-182).shape(colors.skinShadow,1.5);
-  p.m(-26,-181).c(-29,-198,-19,-209,-7,-210).c(6,-210,22,-211,27,-196)
-    .c(32,-187,26,-175,20,-165).q(8,-158,1,-163).q(-8,-160,-19,-165)
-    .q(-24,-171,-26,-181).shape(colors.hair,2);
-  p.m(-23,-179).q(-22,-170,-18,-168).q(-9,-164,-5,-166)
-    .q(-17,-170,-19,-183).shape(colors.grey,0);
-  p.m(-23,-193).q(-21,-204,-6,-206).m(-15,-191).q(-9,-202,4,-205)
-    .m(-5,-173).q(15,-177,21,-193).m(14,-169).q(24,-175,26,-188).line(colors.hairLight,1.2);
-  p.m(-8,-172).q(-5,-179,3,-178).q(11,-179,15,-172)
-    .q(12,-169,7,-169).q(0,-170,-8,-172).shape(colors.apronDark,1);
-  p.m(-4,-173).q(4,-172,10,-175).line(colors.apronLight,1);
+function palm(g: Graphics, wrist: Point, elbow: Point, facing: Side, side: Side, reach: number, fill: number) {
+  const axis = unit(sub(wrist, elbow)), acrossWrist = scaled(across(axis), -facing);
+  const p = pen(g, (x,y) => add(wrist, add(scaled(acrossWrist,x),scaled(axis,y))));
+  const tip = mix(17,24,reach), fan = 2.2 * reach;
+  p.m(-4.7,-4).c(-6,-.3,-6,2,-8.4,5.3).q(-11-fan,8.8,-8.6-fan,10.5)
+    .q(-6,11.7,-3.4,7.8).c(-4,11,-4,tip-4,-2.8,tip-1)
+    .q(-1.5,tip+1.2,.2,tip-1-1.1*reach).q(1,tip+2.2+reach,3,tip)
+    .q(4.4,tip-1,4,tip-2.8-1.4*reach).q(6.64,tip-1.7,6.9,tip-5)
+    .q(9.3+fan,tip-4.7,9+fan,tip-8.1).c(9.5,9,8,3,6.2,-.3)
+    .l(4.4,-4).shape(fill,1.55);
+  p.m(-3.4,8).q(-1.5,5.2,1.1,6.3).m(.2,tip-1).q(-.3,tip-4,-.5,tip-6.5)
+    .m(4,tip-2.8).q(3.6,tip-5,3.3,tip-7.2).m(6.9,tip-5).l(6.4,tip-7.5).line(colors.skinShadow,1.05);
+  if (side === 1) p.m(-7.5,6).q(-6.8,6.5,-6.2,7.4).line(colors.bone,1.5);
+}
+
+function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0) {
+  const { project, reach, bend, armDrive, depth } = rig;
+  const p = pen(g, flat);
+  const effort = side === 1 ? reach * (1 - .80 * bend) : 0;
+  const swing = side * armDrive * (1 - effort);
+  const shoulder = project(28 * side, -145, -2);
+  const loose = side === -1 ? reach : 0;
+  const elbow = project(side * (mix(36,57,effort)+3*loose+8*bend+14*opening),
+    mix(-111,-141,effort)+5*bend, 5.5*swing + 8*effort + (6-7*side)*bend + 3*opening);
+  const wrist = project(side * (mix(34,85,effort)+7*loose+15*bend+16*opening),
+    mix(-86,-148,effort)+5*bend, 10*swing + 3*effort + (12-16*side)*bend + 2*opening);
+  const a = unit(sub(elbow, shoulder)), b = unit(sub(wrist, elbow));
+  const nearShade = Math.max(0,Math.min(1,.56 + depth(side,0)*.44));
+  const fill = mixRgb(colors.skinShadow,colors.skin,nearShade);
+  limb(p, [shoulder, elbow, add(wrist,scaled(b,3))], [9.2,7.1,4.8],fill,1.6);
+  const fold = add(mixPoint(shoulder,elbow,.65), scaled(across(a),side*.7));
+  const sleeve = mixPoint(shoulder,elbow,.86);
+  limb(p,[shoulder,fold,sleeve],[11.5,10.8,9],mixRgb(colors.linenDark,colors.linen,nearShade),1.65);
+  const cuff = mixPoint(shoulder,elbow,.76), n = across(a);
+  p.m(...add(cuff,scaled(n,-8))).q(...add(cuff,scaled(a,2)),...add(cuff,scaled(n,8)))
+    .line(colors.linenLight,1.7);
+  p.m(...add(elbow,scaled(across(b),-side*2))).q(...mixPoint(elbow,wrist,.52),...add(wrist,scaled(across(b),-side)))
+    .line(colors.skinLight,1);
+  // Thumb belongs to the same hand throughout the turn.
+  palm(g,wrist,elbow,side,side,effort,fill);
+}
+
+function mixRgb(a: number, b: number, t: number) {
+  const channel = (shift: number) => Math.round(mix(a >> shift & 255, b >> shift & 255, t));
+  return channel(16)<<16 | channel(8)<<8 | channel(0);
 }
 
 export function drawArtist(g: Graphics, pose: ArtistPose): void {
-  const { facing, view, walking } = pose;
-  const phase = walking && Number.isFinite(pose.phase) ? wrap(pose.phase) : 0;
-  const reach = saturate(pose.reach), load = saturate(pose.load);
-  const profile = view === 'profile', back = view === 'back';
-  const three = view === 'threeQuarter', broad = !profile && !three;
-  const sideWidth = profile ? 4.5 : three ? 13.5 : 17;
-  const forward = profile ? 1 : three ? .7 : .12;
-  const bodyDrop = (walking ? 1.65 - 1.65 * Math.cos(4 * Math.PI * (phase - .25)) : 0) + 5 * load + 1.6 * reach;
-  const lean = (walking ? 2.8 : 0) + 6 * load + 5 * reach;
-  const balance = walking && !profile ? 1.7 * Math.sin(2 * Math.PI * phase) : 0;
-  const body: Transform = (x,y) => [
-    facing * (x + balance + (-y - 77) / 123 * lean * (three || profile ? 1 : .33)),
-    y + bodyDrop,
-  ];
-  const p = pen(g, body);
-  const leg = (side: Side) => {
-    const clock = wrap(phase + (side === 1 ? 0 : .5));
-    const contact = walking ? footCycle(clock) : { travel: profile ? side * 8 : 0, lift: 0, tilt: 0 };
-    const viewSide = back ? -side : side;
-    const offset = viewSide * sideWidth;
-    const requested = side === 1 ? pose.nearFoot : pose.farFoot;
-    const target = requested?.every(Number.isFinite) ? requested : undefined;
-    const bootTilt = broad || target ? 0 : contact.tilt;
-    const clearance = Math.max(0, -14 * Math.sin(bootTilt), 25 * Math.sin(bootTilt));
-    const foot: Point = target ? [facing * target[0], target[1]]
-      : [facing * (offset + contact.travel * forward), -contact.lift - clearance];
-    const shoeTransform: Transform = (x, y) => [
-      foot[0] + facing * (x * Math.cos(bootTilt) - y * Math.sin(bootTilt)),
-      foot[1] + x * Math.sin(bootTilt) + y * Math.cos(bootTilt),
-    ];
-    const ankle = shoeTransform(0,-10);
-    const sagittalHip: Point = [0, (walking ? -83 : -85) + bodyDrop];
-    const sagittalAnkle: Point = [contact.travel, ankle[1]];
-    const knee = legKnee(sagittalHip, sagittalAnkle);
-    const hip: Point = [facing * (offset * .63 + balance), sagittalHip[1]];
-    const anchoredKnee = target ? legKnee([hip[0] * facing, hip[1]], [target[0], ankle[1]]) : undefined;
-    const chain: Bend = anchoredKnee
-      ? [hip, [facing * anchoredKnee[0], anchoredKnee[1]], ankle]
-      : [hip, [facing * (offset * .91 + knee[0] * forward + (broad ? viewSide * 2 : 0)), knee[1]], ankle];
-    return { chain, shoeTransform, far: side < 0 };
-  };
+  const { facing, walking } = pose;
+  const rig = poseSpace(pose), world = pen(g, flat);
   const drawLeg = (side: Side) => {
-    const {chain,shoeTransform,far}=leg(side);
-    const world = pen(g,(x,y)=>[x,y]);
-    const [hip,knee,ankle]=chain;
-    limb(world,[hip,knee,[ankle[0],ankle[1]+1.4]],[12,9.4,6.7],far?colors.trouserFar:colors.trouser);
-    world.m(knee[0] + facing * 4.2,knee[1]-4.8)
-      .q(knee[0]+facing*1.6,knee[1]+1.2,knee[0]-facing*2,knee[1]+2.6).line(colors.trouserLight,.82);
-    world.m(ankle[0]-5.4,ankle[1]-3.1).q(ankle[0],ankle[1]-1.8,ankle[0]+5.4,ankle[1]-3.1).line(ink,1.1);
-    boot(pen(g,shoeTransform),broad,back,far);
-  };
-  const drawArm = (side: Side) => {
-    const viewSide = back ? -side : side, far = side < 0;
-    const swing = walking ? -Math.cos(2 * Math.PI * (phase + (far ? .5 : 0))) : 0;
-    const effort = reach * (far ? .86 : 1);
-    const shoulderX = profile ? (far ? 9 : -13) : viewSide * (three ? (far ? 19 : 21) : 26);
-    const shoulder = body(shoulderX, -139 + (far && three ? 2 : 0));
-    const elbow = body(shoulderX + (profile ? -4 : viewSide * 9) + forward * (8*swing*(1-effort) + 15*effort), -108 - 9*effort + 2*load);
-    const wrist = body(shoulderX + (profile ? 7 : viewSide * 6) + forward * (15*swing*(1-effort) + 43*effort), -82 - 34*effort + 1*load);
-    const world = pen(g,(x,y)=>[x,y]);
-    const upperAxis = unit(sub(elbow, shoulder)), lowerAxis = unit(sub(wrist, elbow));
-    const handJoin=add(wrist,scaled(lowerAxis,2));
-    limb(world, [shoulder, elbow, handJoin], [7.8,6.3,4.25], far ? colors.skinShadow : colors.skin);
-    if (!far) {
-      const seam = add(elbow,scaled(across(lowerAxis),2.5 * facing));
-      const fade = add(wrist,scaled(across(lowerAxis),1.8 * facing));
-      world.m(...seam).q(...mixPoint(seam,fade,.56),...fade).line(colors.skinLight,1.2);
-    }
-    hand(g, wrist, elbow, facing, far, Math.max(effort * .48, load));
-    const sleeveFold = add(mixPoint(shoulder,elbow,.70),scaled(across(upperAxis),.4));
-    const sleeveEnd = mixPoint(shoulder,elbow,.85);
-    limb(world,[shoulder,sleeveFold,sleeveEnd],[11,9.6,8.3],far ? colors.linenDark : colors.linen);
-    const cuffStart = mixPoint(shoulder,elbow,.75);
-    const cuffNormal = across(lowerAxis);
-    world.m(...add(cuffStart,scaled(cuffNormal,-7.7))).q(...cuffStart,...add(cuffStart,scaled(cuffNormal,7.7)))
-      .line(far ? colors.linen : colors.linenLight,2.0);
-
+    const slot = side === facing ? 'near' : 'far';
+    const external = slot === 'near' ? pose.nearLeg : pose.farLeg;
+    const requested = slot === 'near' ? pose.nearFoot : pose.farFoot;
+    // A held oblique drawing separates the two soles. Animated steps still consume the original track.
+    const quarter = pose.yaw === undefined && pose.view === 'threeQuarter';
+    const restTravel = quarter || rig.bend > 0 ? -8 : 12;
+    const contact = walking ? footCycle(wrap(rig.phase + (slot === 'near' ? 0 : .5)))
+      : { travel: slot === 'near' ? restTravel : -restTravel, lift:0, tilt:0 };
+    const sideFoot = -Math.sin(rig.yaw) * ((15 + (walking ? 0 : 2 * rig.bend)) * side);
+    const target = requested?.every(Number.isFinite) ? requested : undefined;
+    const hip = rig.hip(side);
+    const tilt = external?.angle ?? (target ? 0 : contact.tilt);
+    const clearance = Math.max(0,-14*Math.sin(tilt),25*Math.sin(tilt));
+    const sole: Point = target ? [facing * target[0],target[1]]
+      : [sideFoot + rig.forwardX * contact.travel,-contact.lift-clearance];
+    const c = Math.cos(tilt), s = Math.sin(tilt);
+    const ankle: Point = external ? [facing * external.ankle[0],external.ankle[1]]
+      : [sole[0] + facing * 10*s,sole[1]-10*c];
+    const factor = Math.abs(rig.forwardX);
+    const shoe: Transform = (x,y) => {
+      return [ankle[0] + facing * (x*c - (y+10)*s), ankle[1] + x*s + (y+10)*c];
+    };
+    const sagittal = legKnee([hip[0]*facing,hip[1]],[ankle[0]*facing,ankle[1]]);
+    const knee: Point = external ? [facing * external.knee[0],external.knee[1]]
+      : [mix((hip[0]+ankle[0])*.5 - rig.lateralX * side * 3,facing*sagittal[0],factor),sagittal[1]];
+    const shade = Math.max(0,Math.min(1,.6 + rig.depth(side,0)*.4));
+    limb(world,[hip,knee,ankle],[12,9,6.6],mixRgb(colors.trouserFar,colors.trouser,shade),1.8);
+    world.m(knee[0]+facing*4,knee[1]-4).q(knee[0]+facing*2,knee[1],knee[0]-facing*1.5,knee[1]+2)
+      .line(colors.trouserLight,1.0);
+    boot(pen(g,shoe),factor,Math.max(0,-Math.sin(rig.yaw)),shade);
   };
 
-  drawLeg(-1);
-  drawLeg(1);
-  // Back view gives both arms their visible backs, outside the shoulder contour.
-  drawArm(-1);
-  drawNeck(p, view);
-  shirtAndApron(p, view);
-  drawArm(1);
-  const headView = pose.headView ?? view;
-  if (headView === 'profile') profileHead(p);
-  else if (headView === 'back') backHead(p);
-  else faceHead(p, headView === 'threeQuarter');
+  const near: Side = rig.depth(1,0)>=0 ? 1 : -1, far = -near as Side;
+  drawLeg(far);
+  drawLeg(near);
+  // Give the far arm room in the deliberately posed front-quarter drawing.
+  const farArmOpening = pose.view === 'threeQuarter'
+    ? 2 * Math.max(0,-rig.lateralX) * Math.abs(rig.forwardX) * (1 - rig.bend)
+    : 0;
+  drawArm(g,rig,far,farArmOpening);
+  const headBase = rig.project(0,-160,0);
+  const neckBase = rig.project(0,-145,-1);
+  limb(world,[headBase,mixPoint(headBase,neckBase,.48),neckBase],[10,9,11],colors.skin,1.55);
+  drawShirt(g,rig.yaw,rig.project);
+  drawArm(g,rig,near);
+  headArt(g,rig.headYaw,headBase);
 }
 
 function mixPoint(a: Point, b: Point, t: number): Point {
-  return [mix(a[0],b[0],t), mix(a[1],b[1],t)];
+  return [mix(a[0], b[0], t), mix(a[1], b[1], t)];
 }

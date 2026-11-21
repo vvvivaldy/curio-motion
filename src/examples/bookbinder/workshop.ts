@@ -1,6 +1,8 @@
 import { Container, Graphics } from 'pixi.js';
 import { createIllustratedObject } from '../../core/objects';
 
+import { benchDepth, floorPoint } from './floor';
+
 const ink = 0x41382f;
 function beam(g: Graphics, points: number[], color: number) {
   g.poly(points).fill(color);
@@ -37,12 +39,17 @@ export function workshop(root: Container) {
 export function makeBench(root:Container) {
   const table = createIllustratedObject(root,{id:'bench',frame:{origin:[480,314],angle:0,scale:1},anchors:{top:[0,0]}});
   const t = table.art;
+  const rearFloor = floorPoint(0,benchDepth.back)[1]-314;
+  const frontFloor = floorPoint(0,benchDepth.front)[1]-314;
+  for (const x of [-75,83]) {
+    beam(t,[x,-2,x+9,-2,x+5,rearFloor,x,rearFloor],0x88775e);
+  }
   for(const x of [-88,72]) {
-    beam(t,[x,12,x+12,12,x+8,111,x+1,111],0x775d49);
+    beam(t,[x,12,x+12,12,x+8,frontFloor,x+1,frontFloor],0x775d49);
     t.moveTo(x+3,21).lineTo(x+4,103).stroke({color:0x9a7956,width:2});
   }
   t.rect(-88,29,167,9).fill(0x856849);
-  beam(t,[-110,-4,100,-4,108,2,-106,2],0xd3a06b);
+  beam(t,[-97,-12,108,-12,108,2,-110,2],0xd3a06b);
   t.roundRect(-110,1,218,12,2).fill(0xa47850).stroke({color:ink,width:1.8});
   t.moveTo(-101,7).bezierCurveTo(-53,3,-31,11,13,7).stroke({width:1,color:0xcba174});
   const book = createIllustratedObject(table.container,{id:'ledger',frame:{origin:[0,-4],angle:0,scale:1},anchors:{base:[0,0]},regions:{title:{x:-21,y:-44,width:42,height:16}}});

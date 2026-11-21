@@ -16,6 +16,8 @@ export interface WalkOptions {
   stepLength?: number
   /** Full steps per passage, between the opening and closing steps. */
   regularSteps?: number
+  /** Extra placement ahead along travel; opening and closing stations stay fixed. */
+  footLead?: number
   stepSeconds?: number
   turnStepSeconds?: number
   hipHeight?: number
@@ -69,7 +71,7 @@ export interface WalkSample {
 
 export const walkDefaults = Object.freeze({
   startX: 0, direction: 1 as const, turnSign: 1 as const, firstSwing: 'left' as const,
-  stepLength: 27, regularSteps: 3, stepSeconds: .56, turnStepSeconds: .40,
+  stepLength: 27, regularSteps: 3, footLead: 0, stepSeconds: .56, turnStepSeconds: .40,
   hipHeight: 58, halfWidth: 10, swingLift: 9,
 })
 
@@ -87,13 +89,14 @@ const around = (x: number, side: Side, heading: number, halfWidth: number): Floo
 
 export function createProfileWalk(options: WalkOptions = {}) {
   const { startX, direction, turnSign, firstSwing, stepLength, stepSeconds,
-    turnStepSeconds, hipHeight, halfWidth, swingLift, regularSteps } = { ...walkDefaults, ...options }
-  if (![startX, stepLength, stepSeconds, turnStepSeconds, hipHeight, halfWidth, swingLift].every(Number.isFinite) ||
+    turnStepSeconds, hipHeight, halfWidth, swingLift, regularSteps, footLead } = { ...walkDefaults, ...options }
+  if (![startX, stepLength, stepSeconds, turnStepSeconds, hipHeight, halfWidth, swingLift, footLead].every(Number.isFinite) ||
       Math.min(stepLength, stepSeconds, turnStepSeconds, hipHeight, halfWidth, swingLift) <= 0 ||
       ![1, -1].includes(direction) || ![1, -1].includes(turnSign) || !sides.includes(firstSwing)) {
     throw new RangeError('Expected finite floor coordinates, positive dimensions and valid sides')
   }
 
+  if (footLead < 0 || footLead >= stepLength) throw new RangeError('footLead must be in [0, stepLength)')
   if (!Number.isInteger(regularSteps) || regularSteps < 1 || regularSteps > 30) {
     throw new RangeError('regularSteps must be an integer from 1 to 30')
   }
@@ -131,7 +134,9 @@ export function createProfileWalk(options: WalkOptions = {}) {
     // First half-step, regular alternating steps, then one closing step.
     for (let index = 0; index <= regularSteps + 1; index++) {
       const kind = index === 0 ? 'start' : index > regularSteps ? 'close' : 'regular'
-      const station = kind === 'close' ? to : mix(from, to, (index + .5) / passageAdvance)
+      const nominal = kind === 'close' ? to : mix(from, to, (index + .5) / passageAdvance)
+      const lead = kind === 'regular' && index < regularSteps ? Math.sign(to - from) * footLead : 0
+      const station = nominal + lead
       addStep(mode, kind, index % 2 === 0 ? first : other(first), station, heading, stepSeconds)
     }
     passages.push({ mode, start, end: cursor, from, to })

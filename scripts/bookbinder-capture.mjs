@@ -13,7 +13,10 @@ try {
  const port=server.httpServer.address().port;
  browser=await puppeteer.launch({executablePath:findTool('chrome'),headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader']});
  const overlap=[39,44,48,51,53,55,57,60,64,69,181,186,190,194,198,202,206,210,215];
- for(const [variant,frames] of Object.entries({poses:[0,1,2,3,4,5,6,7],normal:overlap,'loose-ribbon':overlap,studio:[0],empty:[0],actor:overlap,'force-front':overlap,'force-behind':overlap})){
+ const gait=[0,16,26,28,31,35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,75,90,103,111,116,120,123,126,128,131,134,137,140,152,185,198,202,223,225,228,231,235,240,263];
+ const study=[...new Set([...gait,...overlap])].sort((a,b)=>a-b);
+ const variants=process.argv.includes('--blocking') ? {poses:[0,1,2,3,4,5,6,7],normal:gait} : {poses:[0,1,2,3,4,5,6,7],normal:study,'loose-ribbon':overlap,studio:[0],empty:[0],'bench-black':[0],'bench-white':[0],actor:study,'force-front':overlap,'force-behind':overlap};
+ for(const [variant,frames] of Object.entries(variants)){
   const page=await browser.newPage();
   page.on('pageerror',e=>console.error(e.message));
   await page.goto('http://127.0.0.1:'+port+'/scripts/bookbinder-proof.html?'+(variant==='poses'?'poses':'variant='+variant));
@@ -24,5 +27,5 @@ try {
   }
   await page.close();
  }
- await verifyLayers(browser,dst,overlap);
+ if(!process.argv.includes('--blocking'))await verifyLayers(browser,dst,overlap);
 }finally{await browser?.close();await server.close();}
