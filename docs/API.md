@@ -203,6 +203,39 @@ The carrier probe retains its planted start/end contacts and uses the rear foot 
 
 The carrier's compact carry reuses `sampleHandling`, `balancePayload`, actual object frames/anchors and planar FK/IK. Its authored tuck moves the entire carton55*heightScale toward the body after lift and returns to the established world endpoint during placement; grip anchors do not slide. The carrying torso cue uses the real payload ratio times its world-space lever, with an authored0.85visual gain, and blends into the deliberate placement reach. This is staging, not a dynamics model. The previous artistic settling offset is kept separate from actual payload mass. `pose.body` and `pose.boxFaces` supply the same contours/faces to rendering and clearance diagnostics. The constant walking squat was removed; the existing height fitter retains reach constraints instead of forcing an anatomically impossible height. Free approach arms use existing FK/quadratic interpolation tied to the actual opposing foot, then yield to the established pickup preparation.
 
+
+### Transfer a rigid object from one support to another
+
+`createGripTrack({pickup, release, initial, final, objectInHand, handAt})` in `core/grip.ts` samples a world `LocalFrame2D` and a single owner. The owner is `source` before pickup, `hand` from pickup up to release, and `destination` from release onward. Supply the two support frames, two contact times in seconds, and a pure world-space hand sampler. `objectInHand` is a fixed translation, rotation in radians and positive uniform scale in hand coordinates. The held object's world frame is the composition of the hand and object-local frames.
+
+```ts
+import {createGripTrack, handFrameForGrip} from '../src/core/grip';
+import type {LocalFrame2D} from '../src/core/spatial';
+import {createTrajectory} from '../src/core/trajectory';
+import {mix, smooth} from '../src/core/time';
+
+const initial: LocalFrame2D = {origin: [440, 298], angle: 0, scale: 1};
+const final: LocalFrame2D = {origin: [522, 298], angle: .12, scale: 1};
+const objectInHand: LocalFrame2D = {origin: [-13, 7], angle: -.24, scale: .85};
+const pickup = 1.35, release = 4.7;
+const reach = handFrameForGrip(initial, objectInHand);
+const place = handFrameForGrip(final, objectInHand);
+const path = createTrajectory([
+  {time: pickup, position: reach.origin},
+  {time: (pickup + release) / 2, position: [483, 238], velocity: [32, 0]},
+  {time: release, position: place.origin},
+]);
+const handAt = (time: number): LocalFrame2D => {
+  const progress = smooth((time - pickup) / (release - pickup));
+  return {origin: path.sample(time).position, angle: mix(reach.angle, place.angle, progress),
+    scale: mix(reach.scale, place.scale, progress)};
+};
+const book = createGripTrack({pickup, release, initial, final, objectInHand, handAt});
+// At each seek pass book.sample(time).frame to the whole object's setFrame().
+```
+
+The two handoffs are validated during construction. The hand-driven frame must match the corresponding support frame within `1e-6` scene units in position, `1e-8` radians in orientation and `1e-8` relative scale. Angles separated by a whole turn represent the same orientation. A mismatch names the failing boundary. Use the drawing's actual contact geometry to choose `objectInHand` and the support frames. Use `sampleHandling` if finger closure and load transfer need separately authored timing. The scene supplies reachable hands, shelf clearance, and drawing order. Apply the sampled frame to a single container holding the entire object, including labels and accessories. If occlusion calls for a separate foreground or background drawing layer, apply the identical object frame to that layer as well.
+
 ## Trajectories, damping and explicit contacts
 
 The recovered [motion-foundations study](../src/examples/motion-foundations/scene.ts) is one opt-in consumer of these modules; existing character solvers are unchanged.

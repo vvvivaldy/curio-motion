@@ -43,6 +43,8 @@ For an ordinary running request use the opt-in `core/run.ts` plan with its norma
 
 For running backswing inspect the actual elbow against the drawn back contour, not only the wrist. The optional `core/arm-motion.ts` helper uses actual drawing dimensions and explicit motion calibration; keep the FK and hinge frame consistent.
 
+For a rigid prop picked up from a surface, pin its resting frame and a contact on its drawing. Stage the approach, finger closure, lift, rotation in the hand, settling on the surface, release and withdrawal. The beta `core/grip.ts` track checks the full object frame at both handoffs. Render the hand on both sides of the actual prop where needed. Inspect the closed grasp in profile: a visible thumb and curled fingers should communicate how the object stays held. On the release, check adjacent frames for a gap or a jump, and verify the whole prop stays at rest while the hand withdraws.
+
 Author blocking, then transitions and deliberate holds. `pose(time)` is pure and seekable; Pixi creates/reuses vector display objects and draws synchronously; Remotion owns composition, frame time and export. No ticker, accumulated clock, prerecorded movie, reference texture, sliced reference parts or new scene language. Use shared helper contracts where they fit; author actual forms and timing in the example.
 
 ## Spatial character controls before a full film

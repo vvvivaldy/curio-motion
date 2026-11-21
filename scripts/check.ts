@@ -25,6 +25,7 @@ import './check-graphics-frame';
 import './check-boar';
 import './check-objects';
 import './check-handling';
+import './check-grip';
 import './check-posture';
 import './check-foundations';
 import './check-black-cat';

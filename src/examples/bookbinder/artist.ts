@@ -14,6 +14,14 @@ export interface ArtistLeg {
   footDepth?: number;
 }
 
+export interface ArtistArm {
+  /** Projected points in the artist's drawing coordinates. */
+  readonly elbow: readonly [number, number];
+  readonly wrist: readonly [number, number];
+  /** A scene can layer its own contacting hand around a held object. */
+  readonly externalHand?: boolean;
+}
+
 export interface ArtistPose {
   facing: -1 | 1;
   /** Cycles, with the near foot making contact at zero. */
@@ -21,6 +29,7 @@ export interface ArtistPose {
   walking: boolean;
   /** Anatomical right arm forward swing in [-1,1], sampled continuously by the route. */
   armDrive?: number;
+  rightArm?: ArtistArm;
   /** Optional delayed drives for the anatomical right arm, relative to the body. */
   armSwing?: ArmSwingDrive;
   /** Small turn of the shoulder girdle, in radians relative to yaw. */
@@ -376,7 +385,7 @@ function poseSpace(pose: ArtistPose, externalLegs = false) {
     projectShoulders(side,y,front,smooth(Math.max(0, Math.min(1, (-83 - y) / 62))));
   // The parallel projection uses physical side offsets, even when near/far order exchanges.
   const hip = (side: Side): Point => project(10 * side, -83, 0);
-  return { yaw, headYaw, phase, armDrive, armSwing: pose.armSwing, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
+  return { yaw, headYaw, phase, armDrive, rightArm: pose.rightArm, armSwing: pose.armSwing, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
     depth: (side: number, front: number) => side * Math.cos(yaw) + front * Math.sin(yaw) };
 }
 
@@ -384,6 +393,11 @@ function poseSpace(pose: ArtistPose, externalLegs = false) {
 export function artistHip(pose: ArtistPose, side: 'near' | 'far', externalLegs = false): Point {
   const [x,y] = poseSpace(pose, externalLegs).hip((pose.facing * (side === 'near' ? 1 : -1)) as Side);
   return [x * pose.facing,y];
+}
+
+/** Actual shoulder used by the drawn sleeve, in the same space as ArtistArm. */
+export function artistRightShoulder(pose: ArtistPose): Point {
+  return poseSpace(pose).projectUpper(28,-145,-2);
 }
 
 function drawShirt(g: Graphics, yaw: number, project: Space) {
@@ -571,12 +585,13 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
     authored[1] + relaxation * (-145 + offset[1] - oldFree[1]),
     authored[2] + relaxation * (-2 + offset[2] - oldFree[2]),
   );
-  const elbow = joint([
+  const override = side === 1 ? rig.rightArm : undefined;
+  const elbow: Point = override ? [...override.elbow] : joint([
     mix(36,57,effort) + 3*loose + 8*bend + 14*opening,
     mix(-111,-141,effort) + 5*bend,
     5.5*swing + 8*effort + (6-7*side)*bend + 3*opening,
   ], [36,-111,5.5*drive], relaxed.elbow);
-  const wrist = joint([
+  const wrist: Point = override ? [...override.wrist] : joint([
     mix(34,85,effort) + 7*loose + 15*bend + 16*opening,
     mix(-86,-148,effort) + 5*bend,
     10*swing + 3*effort + (12-16*side)*bend + 2*opening,
@@ -597,7 +612,7 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
   p.m(...add(elbow,scaled(across(b),-side*2))).q(...mixPoint(elbow,wrist,.52),...add(wrist,scaled(across(b),-side)))
     .line(colors.skinLight,1);
   // Thumb belongs to the same hand throughout the turn.
-  palm(g,wrist,palmAxis,side,effort,fill);
+  if (!override?.externalHand) palm(g,wrist,palmAxis,side,effort,fill);
 }
 
 function mixRgb(a: number, b: number, t: number) {
