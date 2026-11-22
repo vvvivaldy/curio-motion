@@ -17,7 +17,7 @@ import { seriousBoarV2Settings } from './serious-boar-v2/settings';
 import { seriousBoarSettings } from './serious-boar/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
- 'bookbinder-grip':{beta:true,hidden:true,title:'Переплётчик · хват атласа',settings:bookbinderGripSettings,film:'',reference:null,description:'Хват за корешок, поворот книги и возврат на стол.'},
+ 'bookbinder-grip':{beta:true,hidden:true,title:'Переплётчик · хват атласа',settings:bookbinderGripSettings,film:'',reference:null,description:'Хват сверху у корешка, подъём, наклон и возврат книги на стол.'},
  'bookbinder-trial':{beta:true,hidden:true,title:'Переплётчик',settings:bookbinderSettings,film:'',reference:null,description:'Профиль и перекрытия в двух проходах.'},
  'morning-delivery':{title:'Утренний маршрут · персонаж и инфографика',settings:morningDeliverySettings,reference:null,audio:true,film:'docs/assets/morning-delivery-accepted-v1.mp4',description:'36-секундная рабочая задача: живые исходники принятого енота, записанные контакты с затуханием ухода, учебная сводка 12/18/30 и новые векторные титры. Итоговый фильм принят владельцем и включён в 1.0.'},
  'raccoon-courier':{title:'Енот-почтальон · конверт и сумка',settings:raccoonCourierSettings,reference:null,audio:true,film:'docs/assets/raccoon-courier-anatomy-sound-v3.mp4',description:'Принятая владельцем 16-секундная авторская сцена: обычный бег, одноручный переворот, поддержанные перехваты и вкладка конверта в сумку. Новые записи обуви по дереву, бумаги и кожи. Фильм сохранён точно; изменения исходников требуют своей проверки.'},

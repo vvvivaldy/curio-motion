@@ -20,6 +20,8 @@ export interface ArtistArm {
   readonly wrist: readonly [number, number];
   /** A scene can layer its own contacting hand around a held object. */
   readonly externalHand?: boolean;
+  /** The scene supplies a continuous exposed forearm and hand from beneath the sleeve. */
+  readonly externalForearm?: boolean;
 }
 
 export interface ArtistPose {
@@ -565,7 +567,7 @@ function palm(g: Graphics, wrist: Point, axis: Point, side: Side, reach: number,
   if (side === 1) p.m(-7.5,6).q(-6.8,6.5,-6.2,7.4).line(colors.bone,1.5);
 }
 
-function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0) {
+function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0, sleeveOverlay?:Graphics) {
   const { projectUpper: project, reach, bend, armDrive, armSwing, depth } = rig;
   const p = pen(g, flat);
   const effort = side === 1 ? reach * (1 - .80 * bend) : 0;
@@ -602,17 +604,20 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
   const palmAxis = relaxation === 0 ? b : unit(mixPoint(b,unit(handDirection),relaxation));
   const nearShade = Math.max(0,Math.min(1,.56 + depth(side,0)*.44));
   const fill = mixRgb(colors.skinShadow,colors.skin,nearShade);
-  limb(p, [shoulder, elbow, add(wrist,scaled(b,3))], [9.2,7.1,4.8],fill,1.6);
+  if (!override?.externalForearm) limb(p, [shoulder, elbow, add(wrist,scaled(b,3))], [9.2,7.1,4.8],fill,1.6);
   const fold = add(mixPoint(shoulder,elbow,.65), scaled(across(a),side*.7));
   const sleeve = mixPoint(shoulder,elbow,.86);
-  limb(p,[shoulder,fold,sleeve],[11.5,10.8,9],mixRgb(colors.linenDark,colors.linen,nearShade),1.65);
+  const sleevePen = override?.externalForearm && sleeveOverlay ? pen(sleeveOverlay,flat) : p;
+  limb(sleevePen,[shoulder,fold,sleeve],[11.5,10.8,9],mixRgb(colors.linenDark,colors.linen,nearShade),1.65);
   const cuff = mixPoint(shoulder,elbow,.76), n = across(a);
-  p.m(...add(cuff,scaled(n,-8))).q(...add(cuff,scaled(a,2)),...add(cuff,scaled(n,8)))
+  sleevePen.m(...add(cuff,scaled(n,-8))).q(...add(cuff,scaled(a,2)),...add(cuff,scaled(n,8)))
     .line(colors.linenLight,1.7);
-  p.m(...add(elbow,scaled(across(b),-side*2))).q(...mixPoint(elbow,wrist,.52),...add(wrist,scaled(across(b),-side)))
-    .line(colors.skinLight,1);
-  // Thumb belongs to the same hand throughout the turn.
-  if (!override?.externalHand) palm(g,wrist,palmAxis,side,effort,fill);
+  if (!override?.externalForearm) {
+    p.m(...add(elbow,scaled(across(b),-side*2))).q(...mixPoint(elbow,wrist,.52),...add(wrist,scaled(across(b),-side)))
+      .line(colors.skinLight,1);
+    // Thumb belongs to the same hand throughout the turn.
+    if (!override?.externalHand) palm(g,wrist,palmAxis,side,effort,fill);
+  }
 }
 
 function mixRgb(a: number, b: number, t: number) {
@@ -620,7 +625,7 @@ function mixRgb(a: number, b: number, t: number) {
   return channel(16)<<16 | channel(8)<<8 | channel(0);
 }
 
-export function drawArtist(g: Graphics, pose: ArtistPose): void {
+export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphics): void {
   const { facing, walking } = pose;
   const rig = poseSpace(pose), world = pen(g, flat);
   const drawLeg = (side: Side) => {
@@ -675,12 +680,12 @@ export function drawArtist(g: Graphics, pose: ArtistPose): void {
   const farArmOpening = pose.view === 'threeQuarter'
     ? 2 * Math.max(0,-rig.lateralX) * Math.abs(rig.forwardX) * (1 - rig.bend)
     : 0;
-  drawArm(g,rig,far,farArmOpening);
+  drawArm(g,rig,far,farArmOpening,sleeveOverlay);
   const headBase = rig.projectUpper(0,-160,0);
   const neckBase = rig.projectUpper(0,-145,-1);
   limb(world,[headBase,mixPoint(headBase,neckBase,.48),neckBase],[10,9,11],colors.skin,1.55);
   drawShirt(g,rig.yaw,rig.projectSpine);
-  drawArm(g,rig,near);
+  drawArm(g,rig,near,0,sleeveOverlay);
   headArt(g,rig.headYaw,headBase);
 }
 
