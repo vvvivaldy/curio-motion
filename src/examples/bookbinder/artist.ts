@@ -1,6 +1,6 @@
 import type { Graphics } from 'pixi.js';
 import { sampleRelaxedArm, type ArmSwingDrive, type RelaxedArmSpec } from '../../core/relaxed-arm';
-import type { Vec3 } from '../../core/spatial';
+import { rotatePoint, type Vec3 } from '../../core/spatial';
 
 type View = 'profile' | 'front' | 'threeQuarter' | 'back';
 export interface ArtistLeg {
@@ -37,6 +37,8 @@ export interface ArtistPose {
   leftArm?: ArtistArm;
   /** Optional delayed drives for the anatomical right arm, relative to the body. */
   armSwing?: ArmSwingDrive;
+  /** Outward balance angles for the two anatomical arms. */
+  armBalance?: Readonly<{right:number;left:number}>;
   /** Small turn of the shoulder girdle, in radians relative to yaw. */
   shoulderYawOffset?: number;
   view: View;
@@ -402,7 +404,7 @@ function poseSpace(pose: ArtistPose, externalLegs = false) {
     projectShoulders(side,y,front,smooth(Math.max(0, Math.min(1, (-83 - y) / 62))));
   // The parallel projection uses physical side offsets, even when near/far order exchanges.
   const hip = (side: Side): Point => project(10 * side, -83, 0);
-  return { yaw, headYaw, phase, armDrive, rightArm: pose.rightArm, leftArm: pose.leftArm, armSwing: pose.armSwing, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
+  return { yaw, headYaw, phase, armDrive, rightArm: pose.rightArm, leftArm: pose.leftArm, armSwing: pose.armSwing, armBalance: pose.armBalance, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
     depth: (side: number, front: number) => side * Math.cos(yaw) + front * Math.sin(yaw) };
 }
 
@@ -616,19 +618,23 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
     authored[2] + relaxation * (-2 + offset[2] - oldFree[2]),
   );
   const override = side === 1 ? rig.rightArm : rig.leftArm;
-  const elbow: Point = override ? [...override.elbow] : joint([
+  const balance = rig.armBalance?.[side===1?'right':'left'] ?? 0;
+  const roll = -rig.lateralX*side*balance;
+  const swingAboutShoulder = (point:Point):Point => roll===0 ? point : add(shoulder,rotatePoint(sub(point,shoulder),roll));
+  const elbow: Point = override ? [...override.elbow] : swingAboutShoulder(joint([
     mix(36,57,effort) + 3*loose + 8*bend + 14*opening,
     mix(-111,-141,effort) + 5*bend,
     5.5*swing + 8*effort + (6-7*side)*bend + 3*opening,
-  ], [36,-111,5.5*drive], relaxed.elbow);
-  const wrist: Point = override ? [...override.wrist] : joint([
+  ], [36,-111,5.5*drive], relaxed.elbow));
+  const wrist: Point = override ? [...override.wrist] : swingAboutShoulder(joint([
     mix(34,85,effort) + 7*loose + 15*bend + 16*opening,
     mix(-86,-148,effort) + 5*bend,
     10*swing + 3*effort + (12-16*side)*bend + 2*opening,
-  ], [34,-86,10*drive], relaxed.wrist);
+  ], [34,-86,10*drive], relaxed.wrist));
   const a = unit(sub(elbow, shoulder)), b = unit(sub(wrist, elbow));
   const [outward, down, forward] = relaxed.handDirection;
-  const handDirection = sub(project(side*outward,-83+down,forward), project(0,-83,0));
+  const relaxedDirection = sub(project(side*outward,-83+down,forward), project(0,-83,0));
+  const handDirection = override || roll===0 ? relaxedDirection : rotatePoint(relaxedDirection,roll);
   const palmAxis = override?.palmAxis ? unit([...override.palmAxis])
     : relaxation === 0 ? b : unit(mixPoint(b,unit(handDirection),relaxation));
   const nearShade = Math.max(0,Math.min(1,.56 + depth(side,0)*.44));

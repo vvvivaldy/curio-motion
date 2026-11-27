@@ -22,12 +22,14 @@ let previous=base;
 let flatSamples=0;
 let airborneSamples=0;
 let maximumGap=0;
+let maxLeadBootAngle=0;
 for(let frame=0;frame<durationInFrames;frame++){
   const p=poseAt(frame);
   const {camera,feet}=p;
   assert.equal(p.heading,base.heading);
   if(frame<=f.orbit) assert.deepEqual(camera,base.camera);
-  if(frame>=f.stand) assert.deepEqual({root:p.root,lean:p.lean,feet}, {root:final.root,lean:final.lean,feet:final.feet});
+  if(frame>=f.stand) assert.deepEqual({root:p.root,lean:p.lean,gaze:p.gaze,armBalance:p.armBalance,feet},
+    {root:final.root,lean:final.lean,gaze:final.gaze,armBalance:final.armBalance,feet:final.feet});
   assert.ok(feet.right.planted||feet.left.planted);
   close(Math.hypot(camera.x-p.pivot[0],camera.z-p.pivot[2]),944);
   close(projectThroughLens(p.pivot,camera)[0],roomEye[0]);
@@ -47,21 +49,32 @@ for(let frame=0;frame<durationInFrames;frame++){
     const [x,y]=projectAligned(foot.sole,camera);
     const ySole=origin[1]+outline.bottom*scale;
     const gap=Math.abs(y-ySole);
-    maximumGap=Math.max(gap,maximumGap);
-    close(gap,0,1e-7);
+    maxLeadBootAngle=Math.max(maxLeadBootAngle,Math.abs(foot.angle));
     assert.ok(x>origin[0]+outline.left*scale&&x<origin[0]+outline.right*scale);
     if(foot.planted){
       assert.equal(foot.sole[1],ground);
+      assert.equal(foot.angle,0);
+      maximumGap=Math.max(gap,maximumGap);
+      close(gap,0,1e-7);
       flatSamples++;
     } else {
       assert.ok(foot.sole[1]>ground);
+      assert.ok(ySole<projectAligned([foot.sole[0],ground,foot.sole[2]],camera)[1],
+        'The actual tilted outsole clears the floor throughout swing.');
       airborneSamples++;
     }
   }
   previous=p;
 }
 assert.equal(airborneSamples,25);
+assert.ok(maxLeadBootAngle>.18&&maxLeadBootAngle<=.185);
+assert.ok(poseAt(18).gaze<base.gaze-.20);
+assert.deepEqual(poseAt(18).feet.left.sole,base.feet.left.sole);
+assert.ok(poseAt(27).armBalance.right>poseAt(27).armBalance.left);
+assert.ok(poseAt(48).armBalance.left>poseAt(48).armBalance.right);
+assert.deepEqual(final.armBalance,{right:0,left:0});
+assert.equal(final.gaze,base.gaze);
 const arc=(poseAt(f.orbit).camera.yaw-poseAt(f.stop).camera.yaw)*180/Math.PI;
 assert.ok(arc>8.7&&arc<8.9);
 console.log('PASS bookbinder-room-step: lateral direction, drawn outsole support and invariant pose on orbit',
-  {frames:durationInFrames,flatSamples,airborneSamples,maximumGap,arc});
+  {frames:durationInFrames,flatSamples,airborneSamples,maximumGap,maxLeadBootAngle,arc});

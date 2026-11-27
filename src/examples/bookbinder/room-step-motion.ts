@@ -1,7 +1,7 @@
 import {sampleStep, type Step2D} from '../../core/contacts';
 import {solveTwoBone} from '../../core/kinematics';
 import type {Point2,Vec3} from '../../core/spatial';
-import {mix,tween} from '../../core/time';
+import {clamp,mix,tween} from '../../core/time';
 import {createTrajectory} from '../../core/trajectory';
 import {bootAnkleHeight, type ArtistLeg, type ArtistPose} from './artist';
 import {projectAligned, type RoomLens} from './room-camera';
@@ -38,14 +38,17 @@ const hips=createTrajectory([
 const pivot=world(stride);
 
 function footAt(time:number,side:Side,lateral:number,drop:number) {
-  const step=sampleStep(time,steps[side]);
+  const track=steps[side];
+  const step=sampleStep(time,track);
+  const phase=clamp((time-track.start)/(track.end-track.start));
+  const angle=step.planted?0:-(side==='left'?.185:.145)*Math.sin(Math.PI*phase)**2;
   const [footX,footY]=step.position;
   const ahead=side==='right'?1:4;
   const sole=world(footX,-footY,ahead);
   const ankle=world(footX,bootAnkleHeight-footY,ahead);
   const hip=world(lateral+(side==='right'?-10:10),83-drop);
   const knee=solveTwoBone(hip,ankle,42*art,41*art,forward);
-  return {sole,ankle,knee,hip,planted:step.planted,heading:heading+(side==='right'?.11:-.09)};
+  return {sole,ankle,knee,hip,angle,planted:step.planted,heading:heading+(side==='right'?.11:-.09)};
 }
 
 export function sideStepPose(time:number) {
@@ -56,12 +59,17 @@ export function sideStepPose(time:number) {
   const root=world(lateral,-drop);
   const lean=-4.1*tween(time,at(10),at(22))*(1-tween(time,at(22),at(37)))
     +4.9*tween(time,at(35),at(44))*(1-tween(time,at(49),at(63)));
-  return {camera,root,heading,pivot,lean,feet:{
+  const glance=tween(time,at(7),at(20))*(1-tween(time,at(31),at(58)));
+  const rightSupport=tween(time,at(13),at(27))*(1-tween(time,at(35),at(46)));
+  const leftSupport=tween(time,at(32),at(48))*(1-tween(time,at(54),at(65)));
+  const armBalance={right:.17*rightSupport+.052*leftSupport,left:.06*rightSupport+.175*leftSupport};
+  const gaze=heading-.025-.26*glance;
+  return {camera,root,heading,gaze,pivot,lean,armBalance,feet:{
     right:footAt(time,'right',lateral,drop),left:footAt(time,'left',lateral,drop),
   }};
 }
 
-export function sideStepDrawing({camera,root,heading,lean,feet}:ReturnType<typeof sideStepPose>) {
+export function sideStepDrawing({camera,root,heading,gaze,lean,armBalance,feet}:ReturnType<typeof sideStepPose>) {
   const viewRay=Math.atan2(root[0]-camera.x,root[2]-camera.z);
   const origin=projectAligned(root,camera),scale=art*camera.focal/(root[2]-camera.z);
   const local=(value:Vec3):Point2=>{
@@ -70,12 +78,12 @@ export function sideStepDrawing({camera,root,heading,lean,feet}:ReturnType<typeo
   };
   const leg=(foot:typeof feet.right):ArtistLeg=>{
     const [x,y]=local(foot.sole);
-    return {knee:local(foot.knee),ankle:[x,y-bootAnkleHeight],angle:0,
+    return {knee:local(foot.knee),ankle:[x,y-bootAnkleHeight],angle:foot.angle,
       footHeading:foot.heading-Math.atan2(foot.sole[0]-camera.x,foot.sole[2]-camera.z),
       footDepth:-foot.sole[2]};
   };
   const yaw=heading-viewRay;
-  const artist:ArtistPose={facing:1,view:'front',walking:false,phase:0,yaw,headYaw:yaw-.025,
-    upperBodyOffsetX:lean,nearLeg:leg(feet.right),farLeg:leg(feet.left)};
+  const artist:ArtistPose={facing:1,view:'front',walking:false,phase:0,yaw,headYaw:gaze-viewRay,
+    armBalance,upperBodyOffsetX:lean,nearLeg:leg(feet.right),farLeg:leg(feet.left)};
   return {origin,scale,artist};
 }
