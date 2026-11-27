@@ -11,7 +11,7 @@ export const atlasGripGeometry = {
   height:[-67,0],
   wrist:[-57,-35],
   thumb:[-21,-44,D],
-  fingers:[[-23,-47,0],[-21,-40,0],[-22.5,-33,0],[-24,-26.7,0]],
+  fingers:[[-18,-47,0],[-14.6,-40,0],[-17,-33,0],[-21,-26.7,0]],
 } as const;
 
 export function projectAtlas([x,y,z]:readonly [number,number,number]):Point2 {
@@ -55,8 +55,12 @@ const fingersInHand=atlasGripGeometry.fingers.map(contact=>sub(projectAtlas(cont
 type Quad = readonly [control:Point2, end:Point2];
 type Outline = { readonly start:Point2; readonly curves:readonly Quad[] };
 
-const relaxedTips:readonly Point2[]=[[24.1,-6.5],[27.4,-.2],[25.2,6.1],[21.3,11.2]];
-const reachingTips:readonly Point2[]=[[29.4,-10.6],[34,-3],[32.6,4.8],[28.8,12.5]];
+const relaxedTips:readonly Point2[]=[[28.6,-7.4],[34.2,-1.4],[31.7,5],[25.6,10.4]];
+const reachingTips:readonly Point2[]=[[36.5,-10.7],[42,-3],[39.2,4],[32.9,11.8]];
+const relaxedWebs:readonly Point2[]=[[20.5,-3.7],[20.4,2.2],[18.9,8]];
+const reachingWebs:readonly Point2[]=[[24.5,-6.45],[24.9,.9],[23.2,7.25]];
+const holdingWebs:readonly Point2[]=[[29.3,-8.5],[29.5,-1.45],[28.65,5.7]];
+const fingerWidths = [2.75,3,2.72,2.3] as const;
 
 /** A right hand viewed from its dorsal side: four near fingers share the
  * forearm's skin contour. Only the already occluded thumb needs a rear pass. */
@@ -66,17 +70,18 @@ export function gripPads(aperture:number,grip:number) {
   const indexRoot=key([13.4,-8.2],[13,-9.6],[14,-8.7]);
   const palmEdge=key([16.8,10.2],[20.1,11.3],[27.2,12.1]);
   const fingerCurves:Quad[]=[];
-  const webs:Point2[]=[];
+  // Webs follow the palm keys separately from the pads. Moving a pad
+  // lengthens a finger without dragging the base across the cover.
+  const webs=holdingWebs.map((point,i)=>key(relaxedWebs[i],reachingWebs[i],point));
   for (const [i,[x,y]] of fingers.entries()) {
-    const final=i===fingers.length-1;
-    const web:Point2=final?palmEdge:[x-mix(5.25,3.8,grip),mix(y,fingers[i+1][1],.53)];
+    const width=fingerWidths[i];
+    const base=webs[i]??palmEdge;
     fingerCurves.push(
-      [[x-6.7,y-2.9],[x-.9,y-2.85]],
-      [[x+3.8,y-3],[x+3.65,y+.05]],
-      [[x+3.5,y+2.35],[x-.2,y+2.75]],
-      [[x-3.05,y+2.95],web],
+      [[x-7.8,y-width],[x-1.1,y-width]],
+      [[x+width+0.8,y-width],[x+width+0.65,y+.05]],
+      [[x+width+.45,y+width*.78],[x-.3,y+width*.94]],
+      [[x-5.15,y+width*1.05],base],
     );
-    if (!final) webs.push(web);
   }
 
   const thumb=key([16.8,-3.6],[22.1,-6.2],thumbInHand);
@@ -85,11 +90,11 @@ export function gripPads(aperture:number,grip:number) {
   const rearThumb:Outline={
     start:thumbRoot,
     curves:[
-      [[tx-10.6+grip*5,ty+3.1+grip*4.6],[tx-2.15,ty-2.9]],
+      [[tx-10.6+grip*8,ty+3.1+grip*8],[tx-2.15,ty-2.9]],
       [[tx+2.2,ty-4.2],[tx+3.5,ty-1.2]],
       [[tx+4.2,ty+1.8],[tx+.5,ty+3.7]],
-      [[tx-4.7,ty+5.1],[tx-8,ty+4.25]],
-      [[tx-12.7,ty+5.45],[thumbRoot[0]+1.4,thumbRoot[1]+5.8]],
+      [[tx-4.7,ty+5.1+grip*1.8],[tx-8,ty+4.25+grip*4.8]],
+      [[tx-12.7,ty+5.45+grip*4.8],[thumbRoot[0]+1.4,thumbRoot[1]+5.8]],
     ],
   };
   const bridge=[

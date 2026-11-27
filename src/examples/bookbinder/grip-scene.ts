@@ -23,8 +23,8 @@ const support: LocalFrame2D = {origin:[501,310],angle:0,scale:1};
 const objectInHand: LocalFrame2D = {origin:[-atlasGripGeometry.wrist[0],-atlasGripGeometry.wrist[1]],angle:0,scale:1};
 const emptyHand: LocalFrame2D = {origin:[375,320],angle:1.34,scale:1};
 const closedOnSupport = handFrameForGrip(support,objectInHand);
-const ready:Point2=[closedOnSupport.origin[0]-41,closedOnSupport.origin[1]+4];
-const firstContact:Point2=[closedOnSupport.origin[0]-13,closedOnSupport.origin[1]+2];
+const ready:Point2=[closedOnSupport.origin[0]-48,closedOnSupport.origin[1]+4];
+const firstContact:Point2=[closedOnSupport.origin[0]-19,closedOnSupport.origin[1]+2];
 
 function transition(time:number, first:number, last:number) {
   return tween(time,atFrame(first),atFrame(last));
