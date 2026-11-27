@@ -1,3 +1,4 @@
+import {handMotionStudySettings} from './hand-motion-study/settings';
 import {bookbinderHandoffSettings,bookbinderPressSettings} from './bookbinder/handoff-settings';
 import {bookbinderRoomStepSettings} from './bookbinder/room-step-settings';
 import {roomCameraSettings,roomLensTrialSettings,roomWalkSettings} from './bookbinder/room-camera-settings';
@@ -24,6 +25,7 @@ import { seriousBoarV2Settings } from './serious-boar-v2/settings';
 import { seriousBoarSettings } from './serious-boar/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'hand-motion-study':{beta:true,hidden:true,title:'Кисть в движении',settings:handMotionStudySettings,film:'',reference:null,description:'Одна пространственная поза в трёх проекциях. Раскрытие пальцев, нажатие и захват бирки.'},
  'bookbinder-handoff':{beta:true,hidden:true,title:'Переплётчик · перехват атласа',settings:bookbinderHandoffSettings,film:'',reference:null,description:'Передача атласа с бокового хвата на поддержку снизу.'},
  'bookbinder-press':{beta:true,hidden:true,title:'Мастерская · шарнир переплётного пресса',settings:bookbinderPressSettings,film:'',reference:null,description:'Два звена на подвижном основании держат ползун пресса на направляющей.'},
  'bookbinder-room-step':{beta:true,hidden:true,title:'Мастерская · боковой шаг и обход камерой',settings:bookbinderRoomStepSettings,film:'',reference:null,description:'Перенос веса поперёк взгляда и дуга камеры вокруг спокойной стойки.'},

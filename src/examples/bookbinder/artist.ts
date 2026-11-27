@@ -644,7 +644,7 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
   if (!override?.externalForearm) limb(p, [shoulder, elbow, add(wrist,scaled(b,3))], [9.2,7.1,4.8],fill,1.6);
   const fold = add(mixPoint(shoulder,elbow,.65), scaled(across(a),side*.7));
   const sleeve = mixPoint(shoulder,elbow,.86);
-  const sleevePen = override?.externalForearm && sleeveOverlay ? pen(sleeveOverlay,flat) : p;
+  const sleevePen = side === 1 && override?.externalForearm && sleeveOverlay ? pen(sleeveOverlay,flat) : p;
   limb(sleevePen,[shoulder,fold,sleeve],[11.5,10.8,9],mixRgb(colors.linenDark,colors.linen,nearShade),1.65);
   const cuff = mixPoint(shoulder,elbow,.76), n = across(a);
   if (detailed) {

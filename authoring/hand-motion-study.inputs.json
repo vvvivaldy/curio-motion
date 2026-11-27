@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/hand-motion-study/whole.mp4",
+    "sha256": "d38de97c1ede088e42da6d30efc010a7cae56c2a67e0a8c769811b64483baeb0",
+    "provenance": "Цельный показ 24. Контроль силуэта кистей и обращения с атласом.",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/hand-motion-study.action.txt",
+    "sha256": "1f45a270ee3fe6be5a7df93b377d065eea239420ada3ea520763912aeb27f89b",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

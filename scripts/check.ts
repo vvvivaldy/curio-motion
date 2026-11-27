@@ -8,6 +8,7 @@ import './check-bookbinder-room';
 import './check-bookbinder-room-camera';
 import './check-bookbinder-room-step';
 import './check-bookbinder-handoff';
+import './check-hand-motion-study';
 
 
 import './check-walk-leg';

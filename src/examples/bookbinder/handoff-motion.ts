@@ -104,6 +104,6 @@ export function handoffPose(time:number) {
   const leftActual=leftHand.fingers.map(point=>localPoint(point,left));
   const leftPalm={expected:localPoint(leftSupportBookPalm,atlas),actual:localPoint(leftHand.palmSupport,left)};
   return {atlas,owner,right,left,rightArm,leftArm,rightClosed,leftClosed,rightPads,leftHand,
-    artist:{...actor,rightArm:{...rightArm,externalForearm:true},leftArm:{...leftArm,externalHand:true}},
+    artist:{...actor,rightArm:{...rightArm,externalForearm:true},leftArm:{...leftArm,externalForearm:true}},
     contact:{right:{expected:rightExpected,actual:rightActual},left:{expected:leftExpected,actual:leftActual,palm:leftPalm}}};
 }
