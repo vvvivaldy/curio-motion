@@ -122,7 +122,7 @@ console.log('Grip PASS', JSON.stringify({ destinations: destinations.length, sam
 
 type BoxWrap = {
   thumb: Vec3;
-  finger: Vec3;
+  fingers: readonly Vec3[];
   near: readonly PaperTriangle3[];
   far: readonly PaperTriangle3[];
   palm: readonly PaperTriangle3[];
@@ -130,7 +130,7 @@ type BoxWrap = {
   bridge: readonly Vec3[];
 };
 
-const { width: [left, right], height: [top, bottom], coverDepths, depthProjection } = gripGeometry;
+const { width: [left, right], height: [top, bottom], coverDepths } = gripGeometry;
 const box: AxisAlignedBox3 = { min: [left, top, coverDepths.near], max: [right, bottom, coverDepths.far] };
 const face = (id: string, vertices: PaperTriangle3['vertices']): PaperTriangle3 => ({ id, owner: 'hand', vertices });
 
@@ -140,7 +140,7 @@ function curveHulls(id: string, start: Vec3, curves: readonly Vec3[][]): PaperTr
 }
 
 function verifyBoxWrap(wrap: BoxWrap) {
-  const { thumb, finger, near, far, palm, wrist, bridge } = wrap;
+  const { thumb, fingers, near, far, palm, wrist, bridge } = wrap;
   assert.ok(near.length && far.length && palm.length && bridge.length > 1, 'drawn wrap required');
   // Quadratic curves lie inside the hull of their endpoints and control point.
   const intrusion = surfaceBoxIntrusions([...near, ...far, ...palm], box);
@@ -154,8 +154,9 @@ function verifyBoxWrap(wrap: BoxWrap) {
     assert.ok(x >= left && x <= right && y >= top && y <= bottom
       && Math.abs(z - depth) <= 1e-6, `no contact on ${side} cover`);
   };
-  cover(thumb, near, 'near');
-  cover(finger, far, 'far');
+  assert.equal(fingers.length, 4, 'the right-hand grip needs four near finger pads');
+  for (const finger of fingers) cover(finger, near, 'near');
+  cover(thumb, far, 'far');
 
   const palmHull = palm.flatMap(triangle => triangle.vertices);
   const spineClearance = Math.min(...palmHull.map(([x]) => left - x));
@@ -203,8 +204,8 @@ function inspectPose(time: number) {
   const flexion = Math.abs(relativeAngle(Math.atan2(lower[1], lower[0]), Math.atan2(upper[1], upper[0])));
   minElbowFlexion = Math.min(minElbowFlexion, flexion);
   maxElbowFlexion = Math.max(maxElbowFlexion, flexion);
-  if (pose.contact) maxPadGap = Math.max(maxPadGap,
-    error(pose.thumbPoint, pose.nearContact), error(pose.fingerPoint, pose.farContact));
+  if (pose.contact) maxPadGap = Math.max(maxPadGap, error(pose.thumbPoint, pose.farContact),
+    ...pose.fingerPoints.map((point, i) => error(point, pose.nearContacts[i])));
   return pose;
 }
 
@@ -233,21 +234,21 @@ assert.ok(maxSceneHandoffGap < 1e-6);
 // The actual draw entry point applies the complete frame to the atlas group.
 const root = new Container();
 const drawing = {
-  actor: new Graphics(), fingers: new Graphics(), forearm: new Graphics(),
+  actor: new Graphics(), rearThumb: new Graphics(), forearm: new Graphics(),
   atlas: new Container(), sleeve: new Graphics(),
 };
 const volume = new Graphics(), book = new Container(), cover = new Graphics(), ribbon = new Graphics();
 ribbon.position.set(13, -24);
 book.addChild(cover, ribbon);
 drawing.atlas.addChild(volume, book);
-root.addChild(drawing.actor, drawing.fingers, drawing.atlas, drawing.forearm, drawing.sleeve);
+root.addChild(drawing.actor, drawing.rearThumb, drawing.atlas, drawing.forearm, drawing.sleeve);
 const filledPaths = (ink: Graphics) => ink.context.instructions.flatMap(
   ({ action, data }) => action === 'fill' && 'path' in data ? [data.path.instructions] : []);
 const gripDrawFrames = [gripFrames.closed, gripFrames.pickup, gripFrames.raised, gripFrames.tilted, gripFrames.landed, gripFrames.release];
 let minSpineClearance = Infinity;
 let minPalmNormalX = Infinity;
 try {
-  for (const frame of gripDrawFrames) {
+  for (const frame of [0, gripFrames.ready, ...gripDrawFrames, gripFrames.open, durationInFrames - 1]) {
     const context = evaluateFrame(bookbinderGripSettings, gripPose, frame);
     const pose = context.pose;
     bookbinderGripScene.draw(drawing, pose, context);
@@ -263,66 +264,49 @@ try {
       assert.ok(drawing.forearm.containsPoint({x,y}), `wrist margin outside skin at frame ${frame}`);
     }
     for (const [ink, [x,y]] of [
-      [drawing.forearm, pose.thumbPoint], [drawing.fingers, pose.fingerPoint],
+      [drawing.rearThumb, pose.thumbPoint], ...pose.fingerPoints.map(point => [drawing.forearm, point] as const),
     ] as const) {
       for (const dx of [-.35, 0, .35]) for (const dy of [-.35, 0, .35]) {
         assert.ok(ink.containsPoint({ x: x + dx, y: y + dy }), `contact pad outside skin at frame ${frame}`);
       }
     }
+    if (!pose.contact) continue;
     const g = pose.geometry;
-    const toBook = (point: Point2, depth: number): Vec3 => {
-      const [x,y] = rotatePoint(inverseTransformPoint(point, pose.atlas), -pose.atlas.angle);
-      return [x - depthProjection[0] * depth, y - depthProjection[1] * depth, depth];
-    };
-    const drawnQuadIndex = (end: Vec3) => {
-      const target = transform(projectAtlas(end), pose.atlas);
-      const i = path.findIndex(step => step.action === 'quadraticCurveTo'
-        && error([step.data[2], step.data[3]], target) < 1e-7);
-      assert.ok(i > 0, `contact contour missing from forearm at frame ${frame}`);
-      return i;
-    };
-    const palmCurves = g.bridge.slice(1).map((end, i) => {
-      const { data: [x,y] } = path[drawnQuadIndex(end)];
-      const control = g.bridgeControls[i];
-      const ink = toBook([x,y], control[2]);
-      assert.ok(Math.hypot(...sub3(ink, control)) < 1e-7, 'spine bridge must match the drawn curve');
-      return [control, end];
-    });
-    const previous = path[drawnQuadIndex(g.nearContour[0][1]) - 1];
-    assert.equal(previous.action, 'quadraticCurveTo', `missing thumb contour start at frame ${frame}`);
-    const thumbStart = toBook([previous.data[2], previous.data[3]], coverDepths.near);
     const agrees = (coordinates: number[], expected: Vec3) =>
       error([coordinates[0], coordinates[1]], transform(projectAtlas(expected), pose.atlas)) < 1e-7;
-    for (const [control, end] of g.nearContour) {
-      assert.ok(agrees(path[drawnQuadIndex(end)].data, control), `thumb curve differs from ink at frame ${frame}`);
+    const nearStartIndex = path.findIndex(step =>
+      step.action === 'quadraticCurveTo' && agrees(step.data.slice(2), g.nearStart));
+    assert.ok(nearStartIndex > 0, 'finger contour must attach to the forearm path');
+    for (const [i, [control, end]] of [...g.nearContour,
+      ...g.bridgeControls.map((control, j) => [control, g.bridge[j + 1]])].entries()) {
+      const step = path[nearStartIndex + 1 + i];
+      assert.ok(step.action === 'quadraticCurveTo' && agrees(step.data, control) && agrees(step.data.slice(2), end),
+        `connected finger and palm must match ink at frame ${frame}`);
     }
-    const rearFills = filledPaths(drawing.fingers);
-    assert.equal(rearFills.length, g.farContours.length);
-    for (const [i, { start, curves, end }] of g.farContours.entries()) {
-      const rearPath = rearFills[i];
-      assert.ok(rearPath[0].action === 'moveTo' && agrees(rearPath[0].data, start));
-      for (const [j, [control, tip]] of curves.entries()) {
-        const step = rearPath[j + 1];
-        assert.ok(step.action === 'quadraticCurveTo' && agrees(step.data, control) && agrees(step.data.slice(2), tip),
-          `rear curve differs from ink at frame ${frame}`);
-      }
-      const base = rearPath[curves.length + 1];
-      assert.ok(base.action === 'lineTo' && agrees(base.data, end));
+    const rearFills = filledPaths(drawing.rearThumb);
+    assert.equal(rearFills.length, 1);
+    const [thumbPath] = rearFills;
+    assert.ok(thumbPath[0].action === 'moveTo' && agrees(thumbPath[0].data, g.farStart));
+    for (const [i, [control, end]] of g.farContour.entries()) {
+      const step = thumbPath[i + 1];
+      assert.ok(step.action === 'quadraticCurveTo' && agrees(step.data, control) && agrees(step.data.slice(2), end),
+        `distal thumb must match ink at frame ${frame}`);
     }
     const wrap: BoxWrap = {
-      thumb: g.thumb, finger: g.finger,
-      near: curveHulls('thumb', thumbStart, g.nearContour),
-      far: g.farContours.flatMap(({ start, curves }, i) => curveHulls(`finger-${i}`, start, curves)),
-      palm: curveHulls('palm', g.bridge[0], palmCurves),
-      bridge: g.bridge, wrist: toBook(pose.hand.origin, coverDepths.near),
+      thumb: g.thumb, fingers: g.fingers,
+      near: curveHulls('fingers', g.nearStart, g.nearContour),
+      far: curveHulls('thumb', g.farStart, g.farContour),
+      palm: curveHulls('palm', g.bridge[0], g.bridgeControls.map((control, i) => [control, g.bridge[i + 1]])),
+      bridge: g.bridge, wrist: [...gripGeometry.wrist, coverDepths.near],
     };
     const { spineClearance, normalX } = verifyBoxWrap(wrap);
     minSpineClearance = Math.min(minSpineClearance, spineClearance);
     minPalmNormalX = Math.min(minPalmNormalX, normalX);
 
     if (frame === gripFrames.closed) {
-      assert.throws(() => verifyBoxWrap({ ...wrap, finger: wrap.thumb, far: wrap.near }), /far cover/);
-      const [x,y] = wrap.finger;
+      assert.throws(() => verifyBoxWrap({ ...wrap, thumb: wrap.fingers[0], far: wrap.near }), /far cover/);
+      assert.throws(() => verifyBoxWrap({ ...wrap, fingers: [wrap.thumb, ...wrap.fingers.slice(1)] }), /near cover/);
+      const [x,y] = wrap.thumb;
       const through = face('through-pages', [
         [x,y,coverDepths.near-2], [x+1,y,coverDepths.far+2], [x,y+1,coverDepths.far+2],
       ]);

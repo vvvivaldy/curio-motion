@@ -5,7 +5,7 @@ import { inverseTransformPoint, localPoint, rotatePoint, type LocalFrame2D, type
 import type { SceneDefinition } from '../../core/stage';
 import { mix, tween } from '../../core/time';
 import { artistRightShoulder, drawArtist, type ArtistPose } from './artist';
-import { addAtlasVolume, atlasGripGeometry, drawBackFingers, drawForearm, gripPads, projectAtlas } from './grip-art';
+import { addAtlasVolume, atlasGripGeometry, drawRearThumb, drawForearm, gripPads, projectAtlas } from './grip-art';
 import { bookbinderGripSettings } from './grip-settings';
 import { makeBench, workshop } from './workshop';
 
@@ -23,8 +23,8 @@ const support: LocalFrame2D = {origin:[501,310],angle:0,scale:1};
 const objectInHand: LocalFrame2D = {origin:[-atlasGripGeometry.wrist[0],-atlasGripGeometry.wrist[1]],angle:0,scale:1};
 const emptyHand: LocalFrame2D = {origin:[375,320],angle:1.34,scale:1};
 const closedOnSupport = handFrameForGrip(support,objectInHand);
-const ready:Point2=[closedOnSupport.origin[0]-35,closedOnSupport.origin[1]+4];
-const firstContact:Point2=[closedOnSupport.origin[0]-7,closedOnSupport.origin[1]+2];
+const ready:Point2=[closedOnSupport.origin[0]-41,closedOnSupport.origin[1]+4];
+const firstContact:Point2=[closedOnSupport.origin[0]-13,closedOnSupport.origin[1]+2];
 
 function transition(time:number, first:number, last:number) {
   return tween(time,atFrame(first),atFrame(last));
@@ -79,14 +79,12 @@ export function gripPose(time: number) {
   };
   const [nearZ,farZ]=[atlasGripGeometry.coverDepths.near,atlasGripGeometry.coverDepths.far];
   const geometry={
-    thumb:asBookPoint(pads.thumb,nearZ),
-    finger:asBookPoint(pads.finger,farZ),
-    nearContour:pads.thumbArc.map(([control,end])=>[asBookPoint(control,nearZ),asBookPoint(end,nearZ)]),
-    farContours:pads.rear.map(path=>({
-      start:asBookPoint(path.start,farZ),
-      curves:path.curves.map(([control,end])=>[asBookPoint(control,farZ),asBookPoint(end,farZ)]),
-      end:asBookPoint(path.end,farZ),
-    })),
+    thumb:asBookPoint(pads.thumb,farZ),
+    fingers:pads.fingers.map(point=>asBookPoint(point,nearZ)),
+    nearStart:asBookPoint(pads.indexRoot,nearZ),
+    nearContour:pads.fingerCurves.map(([control,end])=>[asBookPoint(control,nearZ),asBookPoint(end,nearZ)]),
+    farStart:asBookPoint(pads.rearThumb.start,farZ),
+    farContour:pads.rearThumb.curves.map(([control,end])=>[asBookPoint(control,farZ),asBookPoint(end,farZ)]),
     bridge:pads.bridge.map(({point,depth})=>asBookPoint(point,depth)),
     bridgeControls:pads.bridgeControls.map(({point,depth})=>asBookPoint(point,depth)),
   };
@@ -99,9 +97,9 @@ export function gripPose(time: number) {
   const actor:ArtistPose={...artist,rightArm:{elbow,wrist,externalForearm:true}};
   return {actor,hand,atlas,elbow,wrist,shoulder,grip,aperture,pads,geometry,
     contact:grip===1,supported:owner!=='hand',owner,
-    nearContact:localPoint(projectAtlas(atlasGripGeometry.thumb),atlas),
-    farContact:localPoint(projectAtlas(atlasGripGeometry.finger),atlas),
-    thumbPoint:localPoint(pads.thumb,hand),fingerPoint:localPoint(pads.finger,hand)};
+    nearContacts:atlasGripGeometry.fingers.map(point=>localPoint(projectAtlas(point),atlas)),
+    farContact:localPoint(projectAtlas(atlasGripGeometry.thumb),atlas),
+    thumbPoint:localPoint(pads.thumb,hand),fingerPoints:pads.fingers.map(point=>localPoint(point,hand))};
 }
 
 function createDrawing(root:Container) {
@@ -116,13 +114,13 @@ function createDrawing(root:Container) {
     layer.position.set(...artistPosition);
     layer.scale.set(artistScale);
   }
-  const fingers=new Graphics(),forearm=new Graphics(),atlas=new Container();
+  const rearThumb=new Graphics(),forearm=new Graphics(),atlas=new Container();
   addAtlasVolume(atlas);
   bench.book.position.set(0,0);
   bench.ribbon.x=7;
   atlas.addChild(bench.book);
-  view.addChild(actor,fingers,atlas,forearm,sleeve);
-  return {actor,fingers,forearm,atlas,sleeve};
+  view.addChild(actor,rearThumb,atlas,forearm,sleeve);
+  return {actor,rearThumb,forearm,atlas,sleeve};
 }
 
 export const bookbinderGripScene: SceneDefinition<ReturnType<typeof gripPose>,ReturnType<typeof createDrawing>> = {
@@ -136,10 +134,10 @@ export const bookbinderGripScene: SceneDefinition<ReturnType<typeof gripPose>,Re
     drawing.atlas.position.set(...pose.atlas.origin);
     drawing.atlas.rotation=pose.atlas.angle;
     drawing.atlas.scale.set(pose.atlas.scale);
-    drawing.fingers.clear();
-    drawBackFingers(drawing.fingers,pose.hand,pose.pads);
+    drawing.rearThumb.clear();
+    drawRearThumb(drawing.rearThumb,pose.hand,pose.pads.rearThumb);
     drawing.forearm.clear();
     const world=(p:Point2):Point2=>[artistPosition[0]+p[0]*artistScale,artistPosition[1]+p[1]*artistScale];
-    drawForearm(drawing.forearm,world(pose.shoulder),world(pose.elbow),pose.hand,pose.aperture,pose.pads);
+    drawForearm(drawing.forearm,world(pose.shoulder),world(pose.elbow),pose.hand,pose.pads);
   },
 };

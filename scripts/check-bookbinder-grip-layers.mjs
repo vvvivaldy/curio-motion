@@ -29,28 +29,30 @@ try {
       const stage = await createPixiStage(host, { ...scene, settings: { ...scene.settings, background },
         createDrawing(root) { parts = scene.createDrawing(root); return parts; },
       });
-      const { atlas, fingers, forearm } = parts;
+      const { atlas, rearThumb, forearm } = parts;
       const group = atlas.parent;
-      if (fingers.parent !== group) throw Error('Expected rear pads and whole atlas to share a coordinate frame.');
+      if (rearThumb.parent !== group) throw Error('Expected rear thumb and whole atlas to share a coordinate frame.');
       const visibility = group.children.map(child => child.visible);
+      let contacts;
       function sample(frame, mode) {
-        const flip = ['padsInFront', 'reversedPair', 'clearance'].includes(mode);
+        const flip = ['thumbInFront', 'reversedPair', 'clearance'].includes(mode);
         group.children.forEach((child, i) => {
           if (mode === 'book') child.visible = child === atlas;
-          else if (mode === 'clearance') child.visible = child === atlas || child === fingers || child === forearm;
-          else if (mode === 'pair' || mode === 'reversedPair') child.visible = child === atlas || child === fingers;
-          else child.visible = visibility[i] && (child !== fingers || mode !== 'withoutPads');
+          else if (mode === 'clearance') child.visible = child === atlas || child === rearThumb || child === forearm;
+          else if (mode === 'pair' || mode === 'reversedPair') child.visible = child === atlas || child === rearThumb;
+          else child.visible = visibility[i] && ((child !== rearThumb || mode !== 'withoutThumb') && (child !== forearm || mode !== 'withoutForearm'));
         });
-        if (flip) group.swapChildren(fingers, atlas);
+        if (flip) group.swapChildren(rearThumb, atlas);
         try {
-          stage.draw(frame);
+          const pose = stage.draw(frame);
+          if (mode === 'normal') contacts = pose.fingerPoints.map(([x,y]) => group.toGlobal({ x,y }));
           ctx.drawImage(host.querySelector('canvas'), 0, 0);
           return ctx.getImageData(0, 0, width, height).data;
         } finally {
-          if (flip) group.swapChildren(fingers, atlas);
+          if (flip) group.swapChildren(rearThumb, atlas);
         }
       }
-      return { sample, destroy: () => stage.destroy() };
+      return { sample, contacts: () => contacts, destroy: () => stage.destroy() };
     }
     const black = await fixture(0x000000), white = await fixture(0xffffff);
     function colorDiff(a, b, i) {
@@ -65,8 +67,8 @@ try {
         ctx.drawImage(document.querySelector('canvas'), 0, 0);
         const direct = ctx.getImageData(0, 0, width, height).data;
         const dark = black.sample(frame, 'book'), light = white.sample(frame, 'book');
-        const normal = black.sample(frame, 'normal'), without = black.sample(frame, 'withoutPads');
-        const reversed = black.sample(frame, 'padsInFront');
+        const normal = black.sample(frame, 'normal'), without = black.sample(frame, 'withoutThumb');
+        const reversed = black.sample(frame, 'thumbInFront');
         const pair = black.sample(frame, 'pair'), reversedPair = black.sample(frame, 'reversedPair');
         const opaque = new Uint8Array(width * height);
         for (let i = 0; i < opaque.length; i++) opaque[i] = Number(colorDiff(dark, light, i*4) <= 1);
@@ -82,19 +84,24 @@ try {
           if (colorDiff(reversedPair, dark, i*4) > 4) pairWrong++;
           if (colorDiff(reversed, without, i*4) > 4) wrongOrder++;
         }
+        const frontRemoved = black.sample(frame, 'withoutForearm');
+        const nearFingersOnCover = black.contacts().filter(({x,y}) => {
+          const i = Math.floor(y)*width + Math.floor(x);
+          return opaque[i] && colorDiff(normal, frontRemoved, i*4) > 20;
+        }).length;
         if (area < 100 || leaked) throw Error(phase + ': book area ' + area + ', leaking rear-pad pixels ' + leaked);
-        records.push({ phase, frame, opaqueInteriorPixels: area, leakingPixels: leaked, isolatedReversedOrderPixels: pairWrong, reversedInFullScenePixels: wrongOrder, visibleRearPadPixels: visiblePads });
+        records.push({ phase, frame, opaqueInteriorPixels: area, leakingPixels: leaked, isolatedReversedOrderPixels: pairWrong, reversedInFullScenePixels: wrongOrder, visibleRearThumbPixels: visiblePads, nearFingersOnCover });
       }
       for (const phase of ['closed', 'raised', 'tilted', 'landed']) {
         const record = records.find(r => r.phase === phase);
         if (record.reversedInFullScenePixels < 5) throw Error(phase + ': reversed order is visually indistinguishable');
-        if (record.visibleRearPadPixels < 5) throw Error(phase + ': the complete rear finger outline is hidden');
+        if (record.nearFingersOnCover !== 4) throw Error(phase + ': all four fingers must appear on the near cover');
       }
-      for (const phase of ['rest', 'ready', 'open']) {
-        if (records.find(r => r.phase === phase).visibleRearPadPixels < 100) throw Error(phase + ': fingers disappear before or after the grip');
+      for (const phase of ['rest', 'ready', 'closed', 'raised', 'tilted', 'landed', 'open']) {
+        if (records.find(r => r.phase === phase).visibleRearThumbPixels > 5) throw Error(phase + ': rear thumb creates an extra exposed outline');
       }
       // The book is stationary while the empty hand travels from/to rest.
-      // Include rear pads in front on purpose: even a hidden early overlap counts.
+      // Include the rear thumb in front on purpose: even a hidden early overlap counts.
       const clearance = [];
       for (const [begin, end] of [[0, gripFrames.ready], [gripFrames.clear, scene.settings.durationInFrames - 1]]) {
         const dark = black.sample(begin, 'book'), light = white.sample(begin, 'book');
@@ -111,7 +118,7 @@ try {
         }
         clearance.push({ begin, end, maxOverlapPixels, worstFrame });
       }
-      return { width, height, clearance, method: 'Actual Pixi scene, rear pads shown/hidden and swapped with the entire atlas. Opaque book mask from black and white mattes, eroded one pixel.', records };
+      return { width, height, clearance, method: 'Actual Pixi scene, rear thumb shown/hidden and swapped with the entire atlas, four near contacts checked against the opaque cover. Opaque book mask from black and white mattes, eroded one pixel.', records };
     } finally {
       white.destroy(); black.destroy();
     }
