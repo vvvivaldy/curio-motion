@@ -21,7 +21,7 @@ export function projectAtlas([x,y,z]:readonly [number,number,number]):Point2 {
 
 const ink=0x302728, skin=0xc88260, highlight=0xe2a47b, crease=0x845442;
 
-export function addAtlasVolume(atlas:Container) {
+export function addAtlasVolume(atlas:Container, detailed = false) {
   const volume=new Graphics();
   const [x0,x1]=atlasGripGeometry.width;
   const [top,base]=atlasGripGeometry.height;
@@ -34,8 +34,14 @@ export function addAtlasVolume(atlas:Container) {
   // Paper sits inside the two green board edges.
   polygon([p(x0+1,top+.5,D-2),p(x1-1,top+.5,D-2),
     p(x1-1,top+.5,2),p(x0+1,top+.5,2)],0xdcd0a3);
-  for(const z of [4,7,10])volume.moveTo(...p(x0+2,top+.52,z)).lineTo(...p(x1-2,top+.52,z))
-    .stroke({color:0xac9e79,width:.48,cap:'round'});
+  for(const z of detailed ? [3.6,5.7,7.9,10.3] : [4,7,10]) {
+    volume.moveTo(...p(x0+2,top+.52,z)).lineTo(...p(x1-2,top+.52,z))
+      .stroke({color: detailed && z === 7.9 ? 0xc0ae84 : 0xac9e79,width:.48,cap:'round'});
+  }
+  if (detailed) {
+    volume.moveTo(...p(x0,top+3,D-1.4)).lineTo(...p(x0,base-3,D-1.4))
+      .stroke({color:0x789181,width:.62,alpha:.82,cap:'round'});
+  }
   for(const z of [1,D-1])volume.moveTo(...p(x0,top,z)).lineTo(...p(x1,top,z))
     .stroke({color:0x547366,width:1.25,cap:'round'});
   atlas.addChild(volume);
@@ -117,7 +123,7 @@ export function drawRearThumb(g:Graphics,hand:LocalFrame2D,pad:Outline) {
 }
 
 export function drawForearm(
-  g:Graphics,shoulder:Point2,elbow:Point2,hand:LocalFrame2D,pads:ReturnType<typeof gripPads>,
+  g:Graphics,shoulder:Point2,elbow:Point2,hand:LocalFrame2D,pads:ReturnType<typeof gripPads>,detailed = false,
 ) {
   const axis=unit(sub(hand.origin,elbow));
   const across=normal(axis);
@@ -147,6 +153,13 @@ export function drawForearm(
     .quadraticCurveTo(...plus(start,shoulderAxis,-4),...upper)
     .closePath().fill(skin).stroke({color:ink,width:2,join:'round',cap:'round'});
 
+  if (detailed) {
+    const along = (t:number,v:number) => plus(morph(elbow,hand.origin,t),across,v);
+    g.moveTo(...along(.13,4.8)).quadraticCurveTo(...along(.49,2.75),...along(.85,3.25))
+      .quadraticCurveTo(...along(.56,4.95),...along(.24,5.8))
+      .quadraticCurveTo(...along(.16,5.65),...along(.13,4.8))
+      .closePath().fill({color:0xad6c52,alpha:.73});
+  }
   g.moveTo(...plus(plus(elbow,axis,6),across,-3.8))
     .quadraticCurveTo(...plus(forearmTop,axis,-9),...p(4,-3.45))
     .quadraticCurveTo(...p(8,-4.35),...p(12,-5))

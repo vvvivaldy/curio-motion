@@ -1,0 +1,16 @@
+{
+  "reference": {
+    "path": "qa/reference/bookbinder-accepted-grip.mp4",
+    "sha256": "e56e7c0877b7d4c9daea166dd303e14573bd6f930055a2ef906d2f3fdc9276a7",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only",
+    "provenance": "Цельный показ 11. Хват, подъём, наклон и возврат атласа приняты в локальной бете Curio Motion."
+  },
+  "action": {
+    "path": "authoring/bookbinder-materials.action.txt",
+    "sha256": "c41757bf4fd512539fa9824bdd135e5b60073e5848d7ceef242795b56f7c4a30",
+    "unchanged": true
+  }
+}

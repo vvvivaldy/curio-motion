@@ -1,3 +1,9 @@
+import {bookbinderRoomStepScene} from './bookbinder/room-step-scene';
+import {bookbinderRoomCameraScene,bookbinderRoomLensTrialsScene,bookbinderRoomWalkScene} from './bookbinder/room-camera-scene';
+import {bookbinderRoomMatrixScene,bookbinderRoomScene} from './bookbinder/room-scene';
+import {bookbinderMaterialsScene} from './bookbinder/materials-scene';
+import {bookbinderLongJumpScene} from './bookbinder/long-jump-scene';
+import {bookbinderForwardJumpScene, bookbinderJumpScene} from './bookbinder/jump-scene';
 import {bookbinderGripScene} from './bookbinder/grip-scene';
 import {bookbinderScene} from './bookbinder/scene';
 import {raccoonCourierScene} from './raccoon-courier/scene';
@@ -35,6 +41,16 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'bookbinder-room-step':entry('BookbinderRoomStep',bookbinderRoomStepScene),
+ 'bookbinder-room-camera':entry('BookbinderRoomCamera',bookbinderRoomCameraScene),
+ 'bookbinder-room-lens':entry('BookbinderRoomLens',bookbinderRoomLensTrialsScene),
+ 'bookbinder-room-walk':entry('BookbinderRoomWalk',bookbinderRoomWalkScene),
+ 'bookbinder-room':entry('BookbinderRoom',bookbinderRoomScene),
+ 'bookbinder-room-matrix':entry('BookbinderRoomMatrix',bookbinderRoomMatrixScene),
+ 'bookbinder-materials':entry('BookbinderMaterials',bookbinderMaterialsScene),
+ 'bookbinder-long-jump':entry('BookbinderLongJump',bookbinderLongJumpScene),
+ 'bookbinder-forward-jump':entry('BookbinderForwardJump',bookbinderForwardJumpScene),
+ 'bookbinder-jump':entry('BookbinderJump',bookbinderJumpScene),
  'bookbinder-grip':entry('BookbinderGrip',bookbinderGripScene),
  'bookbinder-trial':entry('BookbinderTrial',bookbinderScene),
  'morning-delivery':{...entry('MorningDelivery',morningDeliveryScene),Component:MorningDelivery},

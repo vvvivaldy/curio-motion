@@ -18,6 +18,8 @@ export interface ArtistArm {
   /** Projected points in the artist's drawing coordinates. */
   readonly elbow: readonly [number, number];
   readonly wrist: readonly [number, number];
+  /** Projected direction from the wrist towards the fingers. */
+  readonly palmAxis?: readonly [number, number];
   /** A scene can layer its own contacting hand around a held object. */
   readonly externalHand?: boolean;
   /** The scene supplies a continuous exposed forearm and hand from beneath the sleeve. */
@@ -32,6 +34,7 @@ export interface ArtistPose {
   /** Anatomical right arm forward swing in [-1,1], sampled continuously by the route. */
   armDrive?: number;
   rightArm?: ArtistArm;
+  leftArm?: ArtistArm;
   /** Optional delayed drives for the anatomical right arm, relative to the body. */
   armSwing?: ArmSwingDrive;
   /** Small turn of the shoulder girdle, in radians relative to yaw. */
@@ -47,6 +50,8 @@ export interface ArtistPose {
   bend?: number;
   /** Forward rotation of the torso around the hips, in radians. */
   torsoPitch?: number;
+  /** Screen-X adjustment for lateral balance, full at the shoulders and zero at the hips. */
+  upperBodyOffsetX?: number;
   /** Screen-Y adjustment in drawing units, full at the shoulders and zero at the hips. */
   upperBodyOffsetY?: number;
   /** Exact sole anchors in this drawing's coordinates before mirroring, with floor y=0. */
@@ -164,9 +169,13 @@ function limb(p: Pen, chain: Bend, widths: [number, number, number], fill: numbe
   p.shape(fill, outline);
 }
 
-function boot(p: Pen, profile: number, back: number, shade: number) {
+// The profile's toe end is the pivot of its roll on a horizontal floor.
+export const profileBootToe = 23;
+export const bootAnkleHeight = 10;
+
+function boot(p: Pen, profile: number, back: number, shade: number, detailed = false) {
   const leather = mixRgb(colors.bootFar, colors.boot, shade);
-  const toe = mix(12,23,profile), ext = mix(13,27,profile);
+  const toe = mix(12,profileBootToe,profile), ext = mix(13,27,profile);
   const heel = mix(-12,-10,profile);
   p.m(mix(-9,-11,profile),-12)
     .q(-4,-16,mix(9,6,profile),-12)
@@ -178,6 +187,11 @@ function boot(p: Pen, profile: number, back: number, shade: number) {
     .q(ext-3,-3,toe-1,-3).l(heel+1,-3).q(-13,-4,-12,-6)
     .q(-12,-9,-9,-11).shape(leather,0);
   p.m(heel+1,-3).q(3,-2,toe-3,-3).line(colors.sole,1);
+  if (detailed && profile > .8) {
+    p.m(-10,-6).q(-4,-13,4,-10).q(10,-6,16,-5).line(mixRgb(leather,colors.lace,.34),.75);
+    p.m(11,-7).q(14,-5,13,-3.5).line(mixRgb(leather,ink,.55),.65);
+    p.m(-10,-5).l(-8.5,-4.65).m(-6.9,-4.55).l(-5.1,-4.44).line(colors.lace,.62);
+  }
   const laceColor=mixRgb(colors.lace,leather,back);
   p.m(mix(-5,13,profile),mix(-8,-5,profile)).l(mix(5,8,profile),-7)
     .m(mix(-4,9,profile),mix(-10,-6,profile)).l(mix(4,5,profile),-9).line(laceColor,.97);
@@ -369,25 +383,26 @@ function poseSpace(pose: ArtistPose, externalLegs = false) {
     const height = y + 83;
     return [lateralX * side + forwardX * (hipFront + front * c - height * s), hipY + height * c + front * s];
   };
+  const upperBodyOffsetX = Number.isFinite(pose.upperBodyOffsetX) ? pose.upperBodyOffsetX! : 0;
   const upperBodyOffsetY = Number.isFinite(pose.upperBodyOffsetY) ? pose.upperBodyOffsetY! : 0;
   const shoulderYaw = Number.isFinite(pose.shoulderYawOffset) ? pose.shoulderYawOffset! : 0;
   const projectShoulders = (side: number, y: number, front: number, weight: number): Point => {
     const [x, baseY] = project(side, y, front);
     const turn = weight * shoulderYaw;
-    if (turn === 0) return [x, baseY + weight * upperBodyOffsetY];
+    if (turn === 0) return [x + weight * upperBodyOffsetX, baseY + weight * upperBodyOffsetY];
     const heading = yaw + turn;
     const depth = front * c - (y + 83) * s;
-    return [forwardX * hipFront + Math.cos(heading) * depth - Math.sin(heading) * side,
+    return [forwardX * hipFront + Math.cos(heading) * depth - Math.sin(heading) * side + weight * upperBodyOffsetX,
       baseY + weight * upperBodyOffsetY];
   };
   // The neck and shoulder roots use the same full turn as the top of the shirt.
-  const fixedUpper = upperBodyOffsetY === 0 && shoulderYaw === 0;
+  const fixedUpper = upperBodyOffsetX === 0 && upperBodyOffsetY === 0 && shoulderYaw === 0;
   const projectUpper: Space = fixedUpper ? project : (side,y,front) => projectShoulders(side,y,front,1);
   const projectSpine: Space = fixedUpper ? project : (side,y,front) =>
     projectShoulders(side,y,front,smooth(Math.max(0, Math.min(1, (-83 - y) / 62))));
   // The parallel projection uses physical side offsets, even when near/far order exchanges.
   const hip = (side: Side): Point => project(10 * side, -83, 0);
-  return { yaw, headYaw, phase, armDrive, rightArm: pose.rightArm, armSwing: pose.armSwing, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
+  return { yaw, headYaw, phase, armDrive, rightArm: pose.rightArm, leftArm: pose.leftArm, armSwing: pose.armSwing, reach, bend, projectUpper, projectSpine, hip, hipY, forwardX, lateralX, external,
     depth: (side: number, front: number) => side * Math.cos(yaw) + front * Math.sin(yaw) };
 }
 
@@ -398,11 +413,15 @@ export function artistHip(pose: ArtistPose, side: 'near' | 'far', externalLegs =
 }
 
 /** Actual shoulder used by the drawn sleeve, in the same space as ArtistArm. */
-export function artistRightShoulder(pose: ArtistPose): Point {
-  return poseSpace(pose).projectUpper(28,-145,-2);
+export function artistShoulder(pose: ArtistPose, side: 'right' | 'left'): Point {
+  return poseSpace(pose).projectUpper(side === 'right' ? 28 : -28,-145,-2);
 }
 
-function drawShirt(g: Graphics, yaw: number, project: Space) {
+export function artistRightShoulder(pose: ArtistPose): Point {
+  return artistShoulder(pose, 'right');
+}
+
+function drawShirt(g: Graphics, yaw: number, project: Space, detailed: boolean) {
   const p = pen(g, flat), shirt = curvedSurface(torso, yaw, project);
   shirt.envelope(p, colors.linen, 2.0);
   shirt.strip(p, range(-152, -77, 30), () => [1.44,3.12], colors.linenDark);
@@ -422,6 +441,15 @@ function drawShirt(g: Graphics, yaw: number, project: Space) {
   fabric.strip(p, range(-113,-106,5), () => [-1.71,1.71], colors.apronDark, .75);
   fabric.strip(p, range(-99,-66,20), () => [1.02,1.73], colors.apronDark, .7);
   fabric.trace(p, range(-1.72,1.72,46).map(a => [a,-66.5 - 1.3*Math.cos(a)]), colors.apronLight, 1.55);
+  if (detailed) {
+    // The fold and inset hem follow the same curved cloth as the apron.
+    fabric.strip(p, range(-103,-70,15), y => [.50 + .10*Math.cos(y*.11), .86 + .10*Math.cos(y*.11)], 0x53736a, .48);
+    for (let start = -1.62; start < 1.53; start += .21) {
+      fabric.trace(p, range(start,start+.11,2).map(angle => [angle,-70.6 - Math.cos(angle)]),
+        0x91a28b,.66,.55);
+    }
+    fabric.trace(p, range(-.64,-.53,10).map((angle,i) => [angle,-126 + 12*i/10]), 0x769087,.72,.46);
+  }
   for (const side of [-1,1]) {
     shirt.trace(p, range(0,1,30).map(t => [side * mix(1.56,.56,t), mix(-155,-137,t)]),
       colors.apronDark, 4.9, .7);
@@ -541,7 +569,7 @@ function headArt(g: Graphics, yaw: number, centre: Point) {
   ear(near);
 }
 
-const bookbinderRelaxedArm: RelaxedArmSpec = {
+export const bookbinderRelaxedArm: RelaxedArmSpec = {
   upper: { length: 35, pitch: -.125, spread: .285 },
   forearm: { length: 26, flexion: .38, spread: -.115 },
   wrist: { pitch: .12, spread: -.07 },
@@ -567,7 +595,7 @@ function palm(g: Graphics, wrist: Point, axis: Point, side: Side, reach: number,
   if (side === 1) p.m(-7.5,6).q(-6.8,6.5,-6.2,7.4).line(colors.bone,1.5);
 }
 
-function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0, sleeveOverlay?:Graphics) {
+function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0, sleeveOverlay?:Graphics, detailed = false) {
   const { projectUpper: project, reach, bend, armDrive, armSwing, depth } = rig;
   const p = pen(g, flat);
   const effort = side === 1 ? reach * (1 - .80 * bend) : 0;
@@ -587,7 +615,7 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
     authored[1] + relaxation * (-145 + offset[1] - oldFree[1]),
     authored[2] + relaxation * (-2 + offset[2] - oldFree[2]),
   );
-  const override = side === 1 ? rig.rightArm : undefined;
+  const override = side === 1 ? rig.rightArm : rig.leftArm;
   const elbow: Point = override ? [...override.elbow] : joint([
     mix(36,57,effort) + 3*loose + 8*bend + 14*opening,
     mix(-111,-141,effort) + 5*bend,
@@ -601,7 +629,8 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
   const a = unit(sub(elbow, shoulder)), b = unit(sub(wrist, elbow));
   const [outward, down, forward] = relaxed.handDirection;
   const handDirection = sub(project(side*outward,-83+down,forward), project(0,-83,0));
-  const palmAxis = relaxation === 0 ? b : unit(mixPoint(b,unit(handDirection),relaxation));
+  const palmAxis = override?.palmAxis ? unit([...override.palmAxis])
+    : relaxation === 0 ? b : unit(mixPoint(b,unit(handDirection),relaxation));
   const nearShade = Math.max(0,Math.min(1,.56 + depth(side,0)*.44));
   const fill = mixRgb(colors.skinShadow,colors.skin,nearShade);
   if (!override?.externalForearm) limb(p, [shoulder, elbow, add(wrist,scaled(b,3))], [9.2,7.1,4.8],fill,1.6);
@@ -610,6 +639,20 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
   const sleevePen = override?.externalForearm && sleeveOverlay ? pen(sleeveOverlay,flat) : p;
   limb(sleevePen,[shoulder,fold,sleeve],[11.5,10.8,9],mixRgb(colors.linenDark,colors.linen,nearShade),1.65);
   const cuff = mixPoint(shoulder,elbow,.76), n = across(a);
+  if (detailed) {
+    // Work in the sleeve's local frame so creases and stitches travel with the arm.
+    const cloth = (t: number, offset: number) => add(mixPoint(shoulder,elbow,t),scaled(n,offset));
+    const warmFold = mixRgb(colors.linenDark,colors.linen,.36 + .37*nearShade);
+    sleevePen.m(...cloth(.15,-6)).q(...cloth(.34,-8),...cloth(.57,-6.9))
+      .l(...cloth(.72,-5)).q(...cloth(.48,-4.2),...cloth(.28,-3.8))
+      .q(...cloth(.19,-4.1),...cloth(.15,-6)).shape(warmFold,0);
+    sleevePen.m(...cloth(.22,5.8)).q(...cloth(.48,2.7),...cloth(.64,5.5))
+      .line(mixRgb(colors.linenDark,colors.linen,.42),.68);
+    for (const offset of [-6,-3,0,3,6]) {
+      sleevePen.m(...cloth(.68,offset-.72)).l(...cloth(.68,offset+.72))
+        .line(mixRgb(colors.linenDark,colors.linenLight,.38),.74);
+    }
+  }
   sleevePen.m(...add(cuff,scaled(n,-8))).q(...add(cuff,scaled(a,2)),...add(cuff,scaled(n,8)))
     .line(colors.linenLight,1.7);
   if (!override?.externalForearm) {
@@ -625,7 +668,7 @@ function mixRgb(a: number, b: number, t: number) {
   return channel(16)<<16 | channel(8)<<8 | channel(0);
 }
 
-export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphics): void {
+export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphics, detailed = false): void {
   const { facing, walking } = pose;
   const rig = poseSpace(pose), world = pen(g, flat);
   const drawLeg = (side: Side) => {
@@ -646,14 +689,14 @@ export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphic
       : [sideFoot + rig.forwardX * contact.travel,-contact.lift-clearance];
     const c = Math.cos(tilt), s = Math.sin(tilt);
     const ankle: Point = external ? [facing * external.ankle[0],external.ankle[1]]
-      : [sole[0] + facing * 10*s,sole[1]-10*c];
+      : [sole[0] + facing * bootAnkleHeight*s,sole[1]-bootAnkleHeight*c];
     const factor = Math.abs(rig.forwardX);
     const footHeading = external?.footHeading;
     const signedFoot = footHeading === undefined ? rig.forwardX : Math.cos(footHeading);
     const footProfile = Math.abs(signedFoot);
     const footFacing = footHeading === undefined ? facing : signedFoot >= 0 ? 1 : -1;
     const shoe: Transform = (x,y) => {
-      return [ankle[0] + footFacing * (x*c - (y+10)*s), ankle[1] + x*s + (y+10)*c];
+      return [ankle[0] + footFacing * (x*c - (y+bootAnkleHeight)*s), ankle[1] + x*s + (y+bootAnkleHeight)*c];
     };
     const sagittal = legKnee([hip[0]*facing,hip[1]],[ankle[0]*facing,ankle[1]]);
     const knee: Point = external ? [facing * external.knee[0],external.knee[1]]
@@ -665,7 +708,7 @@ export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphic
       .line(colors.trouserLight,1.0);
     const back = Math.max(0,-Math.sin(footHeading ?? rig.yaw));
     const drawBoot = footHeading !== undefined && footProfile < 1 ? obliqueBoot : boot;
-    drawBoot(pen(g,shoe),footProfile,back,shade);
+    drawBoot(pen(g,shoe),footProfile,back,shade,detailed);
   };
 
   const near: Side = rig.depth(1,0)>=0 ? 1 : -1, far = -near as Side;
@@ -680,12 +723,12 @@ export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphic
   const farArmOpening = pose.view === 'threeQuarter'
     ? 2 * Math.max(0,-rig.lateralX) * Math.abs(rig.forwardX) * (1 - rig.bend)
     : 0;
-  drawArm(g,rig,far,farArmOpening,sleeveOverlay);
+  drawArm(g,rig,far,farArmOpening,sleeveOverlay,detailed);
   const headBase = rig.projectUpper(0,-160,0);
   const neckBase = rig.projectUpper(0,-145,-1);
   limb(world,[headBase,mixPoint(headBase,neckBase,.48),neckBase],[10,9,11],colors.skin,1.55);
-  drawShirt(g,rig.yaw,rig.projectSpine);
-  drawArm(g,rig,near,0,sleeveOverlay);
+  drawShirt(g,rig.yaw,rig.projectSpine,detailed);
+  drawArm(g,rig,near,0,sleeveOverlay,detailed);
   headArt(g,rig.headYaw,headBase);
 }
 

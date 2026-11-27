@@ -1,0 +1,16 @@
+{
+  "reference": {
+    "path": "qa/reference/bookbinder-forward-jump.mp4",
+    "sha256": "8bce716e19c67c1ab17cbe62140e2f3b5442954e212ff6e8b40aa82808edc3b8",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only",
+    "provenance": "Цельный показ 15 с переплётчиком. Спортивная площадка и прыжок с разбега поставлены отдельно."
+  },
+  "action": {
+    "path": "authoring/bookbinder-long-jump.action.txt",
+    "sha256": "3568fc34a0f8b92c6b4f269a050aebac7ce5b06e0ab4dab7a9f6a89de2471fde",
+    "unchanged": true
+  }
+}

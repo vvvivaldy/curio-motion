@@ -114,6 +114,18 @@ function rocker(angle: number, rig: WalkFootRig) {
   return { x, y: -pivot[1], pivot };
 }
 
+/** Place the actual boot on its rocker curves at a fixed neutral sole station.
+ * The arc-length translation makes the heel and toe roll without material slip. */
+export function placeWalkBoot(station: Point, angle: number, rig: WalkFootRig = defaultWalkLegRig) {
+  const rock = rocker(angle, rig);
+  const origin: Point = [station[0] + rock.x, station[1] + rock.y];
+  const rotatedAnkle = rotate(rig.ankleInBoot, angle);
+  return {
+    ankle: [origin[0] + rotatedAnkle[0], origin[1] + rotatedAnkle[1]] as Point,
+    contactX: origin[0] + rock.pivot[0],
+  };
+}
+
 const heelAngle = (step: Step, light: boolean) => step.kind === 'turn' ? 0 : step.kind === 'close' ? -.16 : light ? -.20 : -.32;
 const toeAngle = (step: Step, light: boolean) => step.kind === 'turn' ? 0 : light ? .20 : .48;
 
@@ -215,14 +227,11 @@ function footAt(route: Route, pose: ReturnType<Route['sample']>, time: number, s
   }
 
   if (angle === 0) angle = 0;
-  const rock = rocker(angle, rig);
-  const origin: Point = [(x - pose.pelvis[0]) * facing + offsetX + rock.x, floorY - lift + rock.y];
-  const rotatedAnkle = rotate(rig.ankleInBoot, angle);
-  const ankle: Point = [origin[0] + rotatedAnkle[0], origin[1] + rotatedAnkle[1]];
+  const {ankle, contactX} = placeWalkBoot([(x - pose.pelvis[0]) * facing + offsetX, floorY - lift], angle, rig);
   const contact: Contact = swing ? 'air' : angle < 0 ? 'heel' : angle > 0 ? 'toe' : 'flat';
   return {
     ankle, angle, contact,
-    contactPoint: swing ? null : [origin[0] + rock.pivot[0], floorY],
+    contactPoint: swing ? null : [contactX, floorY],
     contactStation: swing ? null : x,
   };
 }

@@ -1,0 +1,16 @@
+{
+  "reference": {
+    "path": "qa/reference/bookbinder-room-walk-accepted.mp4",
+    "sha256": "91defdb45660c4a9ffa09099f6abe6b716dc8d9728f2760ed744900f7e1a783f",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only",
+    "provenance": "Цельная проходка перед столом и за ним из принятого показа 20."
+  },
+  "action": {
+    "path": "authoring/bookbinder-room-step.action.txt",
+    "sha256": "0f49e6f489416c11422a846fdb999ed3d8da695ab47388e9f051744bc0e9f80a",
+    "unchanged": true
+  }
+}

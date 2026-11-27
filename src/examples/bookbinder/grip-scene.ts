@@ -7,7 +7,7 @@ import { mix, tween } from '../../core/time';
 import { artistRightShoulder, drawArtist, type ArtistPose } from './artist';
 import { addAtlasVolume, atlasGripGeometry, drawRearThumb, drawForearm, gripPads, projectAtlas } from './grip-art';
 import { bookbinderGripSettings } from './grip-settings';
-import { makeBench, workshop } from './workshop';
+import { makeAtlasCover, makeBench, workshop } from './workshop';
 
 export { atlasGripGeometry as gripGeometry } from './grip-art';
 
@@ -102,42 +102,50 @@ export function gripPose(time: number) {
     thumbPoint:localPoint(pads.thumb,hand),fingerPoints:pads.fingers.map(point=>localPoint(point,hand))};
 }
 
-function createDrawing(root:Container) {
+export function setGripView(view:Container, scale:number, centre:Point2) {
+  view.scale.set(scale);
+  view.position.set(480-scale*centre[0],270-scale*centre[1]);
+}
+
+export function createGripDrawing(root:Container, detailed = false, includeWorkshop = true) {
   const view=new Container();
   root.addChild(view);
-  view.scale.set(1.75);
-  view.position.set(480-1.75*445,270-1.75*251);
-  workshop(view);
-  const bench=makeBench(view);
+  setGripView(view,1.75,[445,251]);
+  if (includeWorkshop) workshop(view);
+  const cover=includeWorkshop?makeBench(view,detailed):makeAtlasCover(view,detailed);
   const actor=new Graphics(), sleeve=new Graphics();
   for (const layer of [actor,sleeve]) {
     layer.position.set(...artistPosition);
     layer.scale.set(artistScale);
   }
   const rearThumb=new Graphics(),forearm=new Graphics(),atlas=new Container();
-  addAtlasVolume(atlas);
-  bench.book.position.set(0,0);
-  bench.ribbon.x=7;
-  atlas.addChild(bench.book);
+  addAtlasVolume(atlas,detailed);
+  cover.book.position.set(0,0);
+  cover.ribbon.x=7;
+  atlas.addChild(cover.book);
   view.addChild(actor,rearThumb,atlas,forearm,sleeve);
-  return {actor,rearThumb,forearm,atlas,sleeve};
+  return {view,actor,rearThumb,forearm,atlas,sleeve};
 }
 
-export const bookbinderGripScene: SceneDefinition<ReturnType<typeof gripPose>,ReturnType<typeof createDrawing>> = {
+type GripLayers = Omit<ReturnType<typeof createGripDrawing>,'view'>;
+
+export function drawGripDrawing(drawing:GripLayers,pose:ReturnType<typeof gripPose>,detailed = false) {
+  drawing.actor.clear();
+  drawing.sleeve.clear();
+  drawArtist(drawing.actor,pose.actor,drawing.sleeve,detailed);
+  drawing.atlas.position.set(...pose.atlas.origin);
+  drawing.atlas.rotation=pose.atlas.angle;
+  drawing.atlas.scale.set(pose.atlas.scale);
+  drawing.rearThumb.clear();
+  drawRearThumb(drawing.rearThumb,pose.hand,pose.pads.rearThumb);
+  drawing.forearm.clear();
+  const world=(p:Point2):Point2=>[artistPosition[0]+p[0]*artistScale,artistPosition[1]+p[1]*artistScale];
+  drawForearm(drawing.forearm,world(pose.shoulder),world(pose.elbow),pose.hand,pose.pads,detailed);
+}
+
+export const bookbinderGripScene: SceneDefinition<ReturnType<typeof gripPose>,GripLayers> = {
   settings:bookbinderGripSettings,
   pose:gripPose,
-  createDrawing,
-  draw(drawing,pose){
-    drawing.actor.clear();
-    drawing.sleeve.clear();
-    drawArtist(drawing.actor,pose.actor,drawing.sleeve);
-    drawing.atlas.position.set(...pose.atlas.origin);
-    drawing.atlas.rotation=pose.atlas.angle;
-    drawing.atlas.scale.set(pose.atlas.scale);
-    drawing.rearThumb.clear();
-    drawRearThumb(drawing.rearThumb,pose.hand,pose.pads.rearThumb);
-    drawing.forearm.clear();
-    const world=(p:Point2):Point2=>[artistPosition[0]+p[0]*artistScale,artistPosition[1]+p[1]*artistScale];
-    drawForearm(drawing.forearm,world(pose.shoulder),world(pose.elbow),pose.hand,pose.pads);
-  },
+  createDrawing:createGripDrawing,
+  draw:(drawing,pose)=>drawGripDrawing(drawing,pose),
 };

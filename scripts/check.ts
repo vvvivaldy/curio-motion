@@ -1,6 +1,14 @@
 import './check-relaxed-arm';
 import './check-bookbinder-floor';
 import './check-bookbinder-boots';
+import './check-bookbinder-jump';
+import './check-bookbinder-long-jump';
+import './check-bookbinder-materials';
+import './check-bookbinder-room';
+import './check-bookbinder-room-camera';
+import './check-bookbinder-room-step';
+
+
 import './check-walk-leg';
 import './check-profile-walk';
 import './check-stage6';

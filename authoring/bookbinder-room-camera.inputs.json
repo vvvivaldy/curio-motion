@@ -1,0 +1,16 @@
+{
+  "reference": {
+    "path": "qa/reference/bookbinder-room-accepted.mp4",
+    "sha256": "ec8f86e0d826263bdb0a6bcd4cd226f8c5dde6d83b416ed17a50a5cdca019427",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only",
+    "provenance": "Цельный показ 19. Первый 2,5D-прототип мастерской принят владельцем."
+  },
+  "action": {
+    "path": "authoring/bookbinder-room-camera.action.txt",
+    "sha256": "512e945eca1f69a55c3f56802042afc1ab7dcb64b13e0de3c2b350091f7da743",
+    "unchanged": true
+  }
+}

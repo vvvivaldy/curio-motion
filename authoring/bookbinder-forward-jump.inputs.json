@@ -1,0 +1,16 @@
+{
+  "reference": {
+    "path": "qa/reference/bookbinder-jump.mp4",
+    "sha256": "1e74fa29deb01c439886bdc6e0062e420987001f70acf613b145041f42ef5ef3",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only",
+    "provenance": "Цельный ролик прыжка с места из показа 12 локальной беты Curio Motion."
+  },
+  "action": {
+    "path": "authoring/bookbinder-forward-jump.action.txt",
+    "sha256": "b6b6c48cf6ff9046d6701f73e08863f277f588a7867cf8c32b702039f8782c31",
+    "unchanged": true
+  }
+}

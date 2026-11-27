@@ -1,3 +1,9 @@
+import {bookbinderRoomStepSettings} from './bookbinder/room-step-settings';
+import {roomCameraSettings,roomLensTrialSettings,roomWalkSettings} from './bookbinder/room-camera-settings';
+import {bookbinderRoomMatrixSettings,bookbinderRoomSettings} from './bookbinder/room-settings';
+import {bookbinderMaterialsSettings} from './bookbinder/materials-settings';
+import {bookbinderLongJumpSettings} from './bookbinder/long-jump-settings';
+import {bookbinderJumpSettings} from './bookbinder/jump-settings';
 import {bookbinderGripSettings} from './bookbinder/grip-settings';
 import {bookbinderSettings} from './bookbinder/settings';
 import {raccoonCourierSettings} from './raccoon-courier/settings';
@@ -17,6 +23,16 @@ import { seriousBoarV2Settings } from './serious-boar-v2/settings';
 import { seriousBoarSettings } from './serious-boar/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'bookbinder-room-step':{beta:true,hidden:true,title:'Мастерская · боковой шаг и обход камерой',settings:bookbinderRoomStepSettings,film:'',reference:null,description:'Перенос веса поперёк взгляда и дуга камеры вокруг спокойной стойки.'},
+ 'bookbinder-room-camera':{beta:true,hidden:true,title:'Мастерская · наезд и свет',settings:roomCameraSettings,film:'',reference:null,description:'Перспективный наезд и небольшое панорамирование во время хвата.'},
+ 'bookbinder-room-lens':{beta:true,hidden:true,title:'Мастерская · три движения камеры',settings:roomLensTrialSettings,film:'',reference:null,description:'Наезд, оптический зум и dolly zoom на одной позе.'},
+ 'bookbinder-room-walk':{beta:true,hidden:true,title:'Мастерская · проход перед столом и за ним',settings:roomWalkSettings,film:'',reference:null,description:'Одна проходка в двух глубинах с общим полом и перекрытиями.'},
+ 'bookbinder-room':{beta:true,hidden:true,title:'Мастерская 2,5D',settings:bookbinderRoomSettings,film:'',reference:null,description:'Один проезд мимо десяти планов мастерской.'},
+ 'bookbinder-room-matrix':{beta:true,hidden:true,title:'Мастерская 2,5D · сравнение глубин',settings:bookbinderRoomMatrixSettings,film:'',reference:null,description:'Один проезд камеры с 2, 3, 4, 5, 6 и 10 планами.'},
+ 'bookbinder-materials':{beta:true,hidden:true,title:'Переплётчик · материалы и крупность',settings:bookbinderMaterialsSettings,film:'',reference:null,description:'Один жест на общем и крупном планах. Ткань, кожа, бумага и дерево.'},
+ 'bookbinder-long-jump':{beta:true,hidden:true,title:'Переплётчик · прыжок в длину',settings:bookbinderLongJumpSettings,film:'',reference:null,description:'Разбег, толчок одной ногой с планки и посадка в песок.'},
+ 'bookbinder-forward-jump':{beta:true,hidden:true,title:'Переплётчик · прыжок вперёд',settings:bookbinderJumpSettings,film:'',reference:null,description:'Прыжок вперёд с места с переносом веса на новую опору.'},
+ 'bookbinder-jump':{beta:true,hidden:true,title:'Переплётчик · вес и прыжок',settings:bookbinderJumpSettings,film:'',reference:null,description:'Короткий прыжок с места, приземление с амортизацией и спокойная стойка.'},
  'bookbinder-grip':{beta:true,hidden:true,title:'Переплётчик · хват атласа',settings:bookbinderGripSettings,film:'',reference:null,description:'Боковой хват за корешок, подъём, наклон и возврат книги на стол.'},
  'bookbinder-trial':{beta:true,hidden:true,title:'Переплётчик',settings:bookbinderSettings,film:'',reference:null,description:'Профиль и перекрытия в двух проходах.'},
  'morning-delivery':{title:'Утренний маршрут · персонаж и инфографика',settings:morningDeliverySettings,reference:null,audio:true,film:'docs/assets/morning-delivery-accepted-v1.mp4',description:'36-секундная рабочая задача: живые исходники принятого енота, записанные контакты с затуханием ухода, учебная сводка 12/18/30 и новые векторные титры. Итоговый фильм принят владельцем и включён в 1.0.'},
