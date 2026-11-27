@@ -22,6 +22,8 @@ export interface ArtistArm {
   readonly palmAxis?: readonly [number, number];
   /** A scene can layer its own contacting hand around a held object. */
   readonly externalHand?: boolean;
+  /** Amount of fabric compressed at the bent elbow. */
+  readonly sleeveCompression?: number;
   /** The scene supplies a continuous exposed forearm and hand from beneath the sleeve. */
   readonly externalForearm?: boolean;
 }
@@ -648,6 +650,7 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
   if (detailed) {
     // Work in the sleeve's local frame so creases and stitches travel with the arm.
     const cloth = (t: number, offset: number) => add(mixPoint(shoulder,elbow,t),scaled(n,offset));
+    const compression=override?.sleeveCompression ?? 0;
     const warmFold = mixRgb(colors.linenDark,colors.linen,.36 + .37*nearShade);
     sleevePen.m(...cloth(.15,-6)).q(...cloth(.34,-8),...cloth(.57,-6.9))
       .l(...cloth(.72,-5)).q(...cloth(.48,-4.2),...cloth(.28,-3.8))

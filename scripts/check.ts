@@ -7,6 +7,7 @@ import './check-bookbinder-materials';
 import './check-bookbinder-room';
 import './check-bookbinder-room-camera';
 import './check-bookbinder-room-step';
+import './check-bookbinder-handoff';
 
 
 import './check-walk-leg';

@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import {checkContact,type ObjectGeometry} from '../src/core/relations';
+import {retimeTimeline} from '../src/core/time';
+import type {Point2} from '../src/core/spatial';
+import {handoffFrames,handoffPose} from '../src/examples/bookbinder/handoff-motion';
+import {bookbinderHandoffSettings,bookbinderPressSettings} from '../src/examples/bookbinder/handoff-settings';
+import {pressPose,solvePressLinks} from '../src/examples/bookbinder/press-scene';
+
+const {fps,durationInFrames}=bookbinderHandoffSettings,marks=handoffFrames;
+const at=(n:number)=>handoffPose(n/fps);
+const distance=([a,b]:Point2,[x,y]:Point2)=>Math.hypot(a-x,b-y);
+const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-9);
+const world=(id:string,points:Point2[]):ObjectGeometry=>({id,frame:{origin:[0,0],angle:0,scale:1},
+  anchors:Object.fromEntries(points.map((point,i)=>[String(i+1),point]))});
+function contactScan(frame:number,pose=at(frame)) {
+  return (['right','left'] as const).flatMap(side=>{
+    const closed=side==='right'?pose.rightClosed:pose.leftClosed;
+    if (closed!==1) return [];
+    const {expected,actual}=pose.contact[side];
+    const atlas=world('atlas',expected),hand=world(side,actual);
+    return actual.map((_,index)=>{
+      const anchor=String(index+1);
+      return {frame,...checkContact('atlas/'+side+'/pad-'+anchor,{object:hand,anchor},{object:atlas,anchor},.12)};
+    });
+  });
+}
+const freeze=at(marks.hold).atlas;
+let samples=0, overlap=0, maximumPadGap=0;
+for(let frame=0;frame<durationInFrames;frame++){
+  const pose=at(frame);
+  for(const {shoulder,elbow,wrist} of [pose.rightArm,pose.leftArm]){
+    close(distance(shoulder,elbow),35);
+    close(distance(elbow,wrist),26);
+  }
+  const owner=frame<marks.pickup || frame>=marks.land?'table':frame<marks.transfer?'right':'left';
+  assert.equal(pose.owner,owner);
+  if(owner==='left') assert.equal(pose.leftClosed,1);
+  if(owner==='right') assert.equal(pose.rightClosed,1);
+  if(frame>=marks.hold && frame<=marks.lower){
+    close(distance(pose.atlas.origin,freeze.origin),0);
+    close(pose.atlas.angle,freeze.angle);
+    close(pose.atlas.scale,freeze.scale);
+  }
+  if(pose.leftClosed===1 && pose.rightClosed===1) overlap++;
+  for(const side of ['right','left'] as const) {
+    if((side==='right'?pose.rightClosed:pose.leftClosed)!==1) continue;
+    const {expected,actual}=pose.contact[side];
+    for(const [i,point] of actual.entries()) maximumPadGap=Math.max(maximumPadGap,distance(point,expected[i]));
+  }
+  for(const relation of contactScan(frame,pose)){
+    assert.equal(relation.status,'pass',JSON.stringify(relation));
+    samples++;
+  }
+}
+assert.equal(overlap,11);
+assert.ok(maximumPadGap<1e-9);
+assert.deepEqual(at(marks.land).atlas,{origin:[482,310],angle:0,scale:1});
+const slip=104;
+const slips=[slip-1,slip,slip+1].flatMap(frame=>{
+  const pose=at(frame);
+  if(frame===slip) pose.contact.left.actual[1][0]+=2.4;
+  return contactScan(frame,pose).filter(r=>r.status==='fail');
+});
+assert.deepEqual(slips.map(r=>({frame:r.frame,relation:r.relation})),[{frame:104,relation:'atlas/left/pad-2'}]);
+const time=84/fps;
+const slow=retimeTimeline(bookbinderHandoffSettings,.75);
+const fast=retimeTimeline(bookbinderHandoffSettings,1.5);
+const slowArm=handoffPose(slow.actionTime(time/.75)).rightArm;
+const fastArm=handoffPose(fast.actionTime(time/1.5)).rightArm;
+assert.equal(slowArm.flexion,fastArm.flexion);
+assert.equal(slowArm.sleeveCompression,fastArm.sleeveCompression);
+assert.ok(slowArm.sleeveCompression>0);
+
+const roots:number[]=[], guide:number[]=[];
+for(let frame=0;frame<bookbinderPressSettings.durationInFrames;frame++){
+  const p=pressPose(frame/fps);
+  close(distance(p.root,p.elbow),p.lengths[0]);
+  close(distance(p.elbow,p.target),p.lengths[1]);
+  close(p.target[0],603);
+  roots.push(p.root[0]);guide.push(p.target[1]);
+}
+assert.equal(Math.max(...roots)-Math.min(...roots),46);
+assert.equal(Math.max(...guide)-Math.min(...guide),77);
+const impossible=77;
+const invalid=[impossible-1,impossible,impossible+1].flatMap(frame=>{
+  const p=pressPose(frame/fps),target:Point2=[p.target[0]+(frame===impossible?122:0),p.target[1]];
+  try{solvePressLinks(p.root,target);return [];}
+  catch(error){return [{object:'press',frame,reason:(error as Error).message}];}
+});
+assert.deepEqual(invalid,[{object:'press',frame:77,reason:'Unreachable two-bone target'}]);
+console.log('PASS bookbinder-handoff and press: contact intervals, signed frame diagnostics and fixed length links',
+  {samples,overlap,maximumPadGap,slip:slips[0],invalid:invalid[0],fold:slowArm.sleeveCompression});

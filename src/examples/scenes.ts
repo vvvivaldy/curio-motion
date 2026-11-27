@@ -1,3 +1,5 @@
+import {bookbinderHandoffScene} from './bookbinder/handoff-scene';
+import {bookbinderPressScene} from './bookbinder/press-scene';
 import {bookbinderRoomStepScene} from './bookbinder/room-step-scene';
 import {bookbinderRoomCameraScene,bookbinderRoomLensTrialsScene,bookbinderRoomWalkScene} from './bookbinder/room-camera-scene';
 import {bookbinderRoomMatrixScene,bookbinderRoomScene} from './bookbinder/room-scene';
@@ -41,6 +43,8 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'bookbinder-handoff':entry('BookbinderHandoff',bookbinderHandoffScene),
+ 'bookbinder-press':entry('BookbinderPress',bookbinderPressScene),
  'bookbinder-room-step':entry('BookbinderRoomStep',bookbinderRoomStepScene),
  'bookbinder-room-camera':entry('BookbinderRoomCamera',bookbinderRoomCameraScene),
  'bookbinder-room-lens':entry('BookbinderRoomLens',bookbinderRoomLensTrialsScene),
