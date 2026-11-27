@@ -1,9 +1,11 @@
+import {cubicPoint} from '../../core/contour';
 import {createGripTrack, handFrameForGrip} from '../../core/grip';
 import {solvePlanarLimb} from '../../core/kinematics';
 import {localPoint, type LocalFrame2D, type Point2} from '../../core/spatial';
 import {mix,tween} from '../../core/time';
 import {artistShoulder, type ArtistPose} from './artist';
 import {atlasGripGeometry, gripPads, projectAtlas} from './grip-art';
+import {leftSupportArt, leftSupportBookPads, leftSupportBookPalm} from './handoff-hand';
 
 export const handoffFrames={
   rightContact:46,pickup:50,hold:78,leftContact:98,transfer:103,
@@ -16,11 +18,12 @@ const ease=(time:number,first:number,last:number)=>tween(time,at(first),at(last)
 
 export const handoffArtist={origin:[383,447] as Point2, scale:1.34};
 const tableStart:LocalFrame2D={origin:[501,310],angle:0,scale:1};
-const handoff:LocalFrame2D={origin:[477,275],angle:-.13,scale:1};
+const handoff:LocalFrame2D={origin:[490,284],angle:-.13,scale:1};
 const tableEnd:LocalFrame2D={origin:[482,310],angle:0,scale:1};
 const objectInRight:LocalFrame2D={origin:[-atlasGripGeometry.wrist[0],-atlasGripGeometry.wrist[1]],angle:0,scale:1};
-const objectInLeft:LocalFrame2D={origin:[39,-8],angle:0,scale:1};
+const objectInLeft:LocalFrame2D={origin:[39,2],angle:0,scale:1};
 
+// Free palm orientation blends into the forearm. The contact angle still comes from the atlas.
 const rightRest:LocalFrame2D={origin:[371,320],angle:1.37,scale:1};
 const leftRest:LocalFrame2D={origin:[421,322],angle:1.47,scale:1};
 const atRest=(frame:LocalFrame2D,dx:number,dy:number,angle=frame.angle):LocalFrame2D=>
@@ -34,16 +37,20 @@ function rightAt(time:number) {
   const ready=atRest(closed,-20,10,.23);
   const reach=interpolate(rightRest,ready,ease(time,10,30));
   const meet=interpolate(reach,closed,ease(time,31,f.rightContact));
-  return interpolate(interpolate(meet,atRest(closed,-16,35,1.28),ease(time,f.rightOpens,f.rightClear)),
-    rightRest,ease(time,f.rightClear,138));
+  if(time<=at(f.rightOpens)) return meet;
+  const [x,y]=closed.origin;
+  const origin=cubicPoint(closed.origin,{
+    key:'retreat',c1:[x-54,y+10],c2:[rightRest.origin[0]+17,rightRest.origin[1]-40],to:rightRest.origin,
+  },ease(time,f.rightOpens,144));
+  return {...meet,origin};
 }
 function leftAt(time:number) {
   const object=interpolate(handoff,tableEnd,ease(time,f.lower,f.land));
   const closed=handFrameForGrip(object,objectInLeft);
-  const ready=atRest(closed,-11,20,.19);
+  const ready=atRest(closed,-13,22,.19);
   const reach=interpolate(leftRest,ready,ease(time,65,88));
   const meet=interpolate(reach,closed,ease(time,89,f.leftContact));
-  return interpolate(interpolate(meet,atRest(closed,-17,2,.56),ease(time,f.leftOpens,f.leftClear)),
+  return interpolate(interpolate(meet,atRest(closed,-20,14,.17),ease(time,f.leftOpens,f.leftClear)),
     leftRest,ease(time,f.leftClear,198));
 }
 const rightTrack=createGripTrack({
@@ -55,13 +62,6 @@ const leftTrack=createGripTrack({
   pickup:at(f.transfer),release:at(f.land),handAt:leftAt,
 });
 
-const leftTipsOnBook:readonly Point2[]=[[-17,-3.8],[-9,-6.2],[-1,-5.8],[7,-3.6]];
-const openLeftTips:readonly Point2[]=[[20,-4],[27,-4.5],[34,-2.5],[39,.7]];
-
-export function supportTips(closure:number) {
-  return leftTipsOnBook.map(([x,y],i)=>blend(openLeftTips[i],[x+objectInLeft.origin[0],y+objectInLeft.origin[1]],closure));
-}
-
 export const sleeveCompression=(flexion:number)=>tween(flexion,.52,1.75);
 
 export function handoffPose(time:number) {
@@ -69,10 +69,15 @@ export function handoffPose(time:number) {
   const sampled=(after?leftTrack:rightTrack).sample(time);
   const owner=sampled.owner==='hand'?(after?'left':'right'):'table';
   const atlas=sampled.frame;
-  const right=rightAt(time),left=leftAt(time);
-  const rightClosed=ease(time,35,f.rightContact)*(1-ease(time,f.rightOpens,f.rightClear));
+  const rightTarget=rightAt(time),leftTarget=leftAt(time);
+  const rightClosed=ease(time,35,f.rightContact)*(1-ease(time,f.rightOpens,f.rightClear-3));
   const leftClosed=ease(time,91,f.leftContact)*(1-ease(time,f.leftOpens,f.leftClear));
-  const aperture=ease(time,15,32)*(1-ease(time,f.rightClear,138));
+  // Let the fingertips clear the spine as the wrist starts retreating.
+  const aperture=ease(time,15,32)*(1-.62*ease(time,108,117))*(1-ease(time,122,144));
+  const palmOpens=ease(time,68,88)*(1-ease(time,182,198));
+  const fingersOpen=ease(time,72,89)*(1-ease(time,181,196));
+  const palmTurns=ease(time,81,96)*(1-ease(time,180,195));
+  const thumbOpens=ease(time,68,84)*(1-ease(time,178,196));
   const approach=ease(time,11,36)*(1-ease(time,178,200));
   const actor:ArtistPose={facing:1,view:'threeQuarter',yaw:.47,headYaw:.42-.11*approach,walking:false,phase:0,
     torsoPitch:.185*approach};
@@ -84,14 +89,21 @@ export function handoffPose(time:number) {
       {bendSide:1,endAngle:hand.angle,wristRange:[-Math.PI,Math.PI],minFlexion:.1,maxFlexion:2.69});
     return {shoulder,wrist,elbow,flexion,sleeveCompression:sleeveCompression(flexion)};
   }
-  const rightArm=arm('right',right),leftArm=arm('left',left);
+  const rightArm=arm('right',rightTarget),leftArm=arm('left',leftTarget);
+  function followForearm(target:LocalFrame2D,limb:ReturnType<typeof arm>,weight:number,offset:number) {
+    const angle=Math.atan2(limb.wrist[1]-limb.elbow[1],limb.wrist[0]-limb.elbow[0]);
+    return {...target,angle:mix(target.angle,angle+offset,weight)};
+  }
+  const right=followForearm(rightTarget,rightArm,1-ease(time,12,39)+ease(time,110,132),.21);
+  const left=followForearm(leftTarget,leftArm,1-ease(time,68,88)+ease(time,181,197),.09);
   const rightPads=gripPads(aperture,rightClosed);
-  const leftPads=supportTips(leftClosed);
+  const leftHand=leftSupportArt(objectInLeft.origin,palmOpens,fingersOpen,thumbOpens,palmTurns,leftClosed);
   const rightExpected=[...atlasGripGeometry.fingers.map(projectAtlas),projectAtlas(atlasGripGeometry.thumb)].map(point=>localPoint(point,atlas));
   const rightActual=[...rightPads.fingers,rightPads.thumb].map(point=>localPoint(point,right));
-  const leftExpected=leftTipsOnBook.map(point=>localPoint(point,atlas));
-  const leftActual=leftPads.map(point=>localPoint(point,left));
-  return {atlas,owner,right,left,rightArm,leftArm,rightClosed,leftClosed,rightPads,leftPads,
+  const leftExpected=leftSupportBookPads.map(point=>localPoint(point,atlas));
+  const leftActual=leftHand.fingers.map(point=>localPoint(point,left));
+  const leftPalm={expected:localPoint(leftSupportBookPalm,atlas),actual:localPoint(leftHand.palmSupport,left)};
+  return {atlas,owner,right,left,rightArm,leftArm,rightClosed,leftClosed,rightPads,leftHand,
     artist:{...actor,rightArm:{...rightArm,externalForearm:true},leftArm:{...leftArm,externalHand:true}},
-    contact:{right:{expected:rightExpected,actual:rightActual},left:{expected:leftExpected,actual:leftActual}}};
+    contact:{right:{expected:rightExpected,actual:rightActual},left:{expected:leftExpected,actual:leftActual,palm:leftPalm}}};
 }

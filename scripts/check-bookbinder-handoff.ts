@@ -25,7 +25,7 @@ function contactScan(frame:number,pose=at(frame)) {
   });
 }
 const freeze=at(marks.hold).atlas;
-let samples=0, overlap=0, maximumPadGap=0;
+let samples=0, overlap=0, maximumPadGap=0, maximumRetreatWristAngle=0;
 for(let frame=0;frame<durationInFrames;frame++){
   const pose=at(frame);
   for(const {shoulder,elbow,wrist} of [pose.rightArm,pose.leftArm]){
@@ -35,6 +35,12 @@ for(let frame=0;frame<durationInFrames;frame++){
   const owner=frame<marks.pickup || frame>=marks.land?'table':frame<marks.transfer?'right':'left';
   assert.equal(pose.owner,owner);
   if(owner==='left') assert.equal(pose.leftClosed,1);
+  if(pose.leftClosed===1) close(distance(pose.contact.left.palm.expected,pose.contact.left.palm.actual),0);
+  if(frame>=marks.rightOpens && frame<=144){
+    const {elbow,wrist}=pose.rightArm;
+    const angle=pose.right.angle-Math.atan2(wrist[1]-elbow[1],wrist[0]-elbow[0]);
+    maximumRetreatWristAngle=Math.max(maximumRetreatWristAngle,Math.abs(angle));
+  }
   if(owner==='right') assert.equal(pose.rightClosed,1);
   if(frame>=marks.hold && frame<=marks.lower){
     close(distance(pose.atlas.origin,freeze.origin),0);
@@ -53,6 +59,19 @@ for(let frame=0;frame<durationInFrames;frame++){
   }
 }
 assert.equal(overlap,11);
+// Screen-space guard for this shot only. Show 23 reached 92° on the same retreat.
+assert.ok(maximumRetreatWristAngle<Math.PI/3);
+for(const frame of [0,203]){
+  const {leftArm,left}=at(frame);
+  const {elbow,wrist}=leftArm;
+  close(left.angle-Math.atan2(wrist[1]-elbow[1],wrist[0]-elbow[0]),.09);
+  const hand=at(frame).leftHand;
+  assert.ok(hand.fingers.every(([x],i)=>x>hand.bases[i][0]));
+}
+const open=at(85),rest=at(0);
+assert.equal(open.leftClosed,0);
+assert.ok(distance(open.leftHand.fingers[1],open.leftHand.thumb)
+  > distance(rest.leftHand.fingers[1],rest.leftHand.thumb)+3);
 assert.ok(maximumPadGap<1e-9);
 assert.deepEqual(at(marks.land).atlas,{origin:[482,310],angle:0,scale:1});
 const slip=104;
@@ -89,4 +108,4 @@ const invalid=[impossible-1,impossible,impossible+1].flatMap(frame=>{
 });
 assert.deepEqual(invalid,[{object:'press',frame:77,reason:'Unreachable two-bone target'}]);
 console.log('PASS bookbinder-handoff and press: contact intervals, signed frame diagnostics and fixed length links',
-  {samples,overlap,maximumPadGap,slip:slips[0],invalid:invalid[0],fold:slowArm.sleeveCompression});
+  {samples,overlap,maximumPadGap,maximumRetreatWristDegrees:maximumRetreatWristAngle*180/Math.PI,slip:slips[0],invalid:invalid[0],fold:slowArm.sleeveCompression});
