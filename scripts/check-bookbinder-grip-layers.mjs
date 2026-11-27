@@ -58,8 +58,9 @@ try {
     }
     const records = [];
     try {
-      for (const phase of ['touch', 'closed', 'pickup', 'raised', 'tilted', 'landed', 'release', 'open']) {
-        const frame = gripFrames[phase];
+      const checkedFrames = [['rest', 0], ...Object.entries(gripFrames).filter(([phase]) =>
+        ['ready', 'touch', 'closed', 'pickup', 'raised', 'tilted', 'landed', 'release', 'open'].includes(phase))];
+      for (const [phase, frame] of checkedFrames) {
         window.demo.render(frame);
         ctx.drawImage(document.querySelector('canvas'), 0, 0);
         const direct = ctx.getImageData(0, 0, width, height).data;
@@ -88,6 +89,9 @@ try {
         const record = records.find(r => r.phase === phase);
         if (record.reversedInFullScenePixels < 5) throw Error(phase + ': reversed order is visually indistinguishable');
         if (record.visibleRearPadPixels < 5) throw Error(phase + ': the complete rear finger outline is hidden');
+      }
+      for (const phase of ['rest', 'ready', 'open']) {
+        if (records.find(r => r.phase === phase).visibleRearPadPixels < 100) throw Error(phase + ': fingers disappear before or after the grip');
       }
       // The book is stationary while the empty hand travels from/to rest.
       // Include rear pads in front on purpose: even a hidden early overlap counts.

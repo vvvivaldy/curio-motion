@@ -20,10 +20,10 @@ export const gripFrames = {
 const artistPosition: Point2 = [384,447];
 const artistScale = 1.34;
 const support: LocalFrame2D = {origin:[501,310],angle:0,scale:1};
-const objectInHand: LocalFrame2D = {origin:[53,31],angle:0,scale:1};
-const emptyHand: LocalFrame2D = {origin:[383,324],angle:1.15,scale:1};
+const objectInHand: LocalFrame2D = {origin:[-atlasGripGeometry.wrist[0],-atlasGripGeometry.wrist[1]],angle:0,scale:1};
+const emptyHand: LocalFrame2D = {origin:[375,320],angle:1.34,scale:1};
 const closedOnSupport = handFrameForGrip(support,objectInHand);
-const ready:Point2=[closedOnSupport.origin[0]-27,closedOnSupport.origin[1]+4];
+const ready:Point2=[closedOnSupport.origin[0]-35,closedOnSupport.origin[1]+4];
 const firstContact:Point2=[closedOnSupport.origin[0]-7,closedOnSupport.origin[1]+2];
 
 function transition(time:number, first:number, last:number) {
@@ -137,7 +137,6 @@ export const bookbinderGripScene: SceneDefinition<ReturnType<typeof gripPose>,Re
     drawing.atlas.rotation=pose.atlas.angle;
     drawing.atlas.scale.set(pose.atlas.scale);
     drawing.fingers.clear();
-    drawing.fingers.alpha=tween(pose.aperture,.23,.61);
     drawBackFingers(drawing.fingers,pose.hand,pose.pads);
     drawing.forearm.clear();
     const world=(p:Point2):Point2=>[artistPosition[0]+p[0]*artistScale,artistPosition[1]+p[1]*artistScale];
