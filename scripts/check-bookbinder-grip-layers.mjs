@@ -85,12 +85,14 @@ try {
         records.push({ phase, frame, opaqueInteriorPixels: area, leakingPixels: leaked, isolatedReversedOrderPixels: pairWrong, reversedInFullScenePixels: wrongOrder, visibleRearPadPixels: visiblePads });
       }
       for (const phase of ['closed', 'raised', 'tilted', 'landed']) {
-        if (records.find(r => r.phase === phase).isolatedReversedOrderPixels < 5) throw Error(phase + ': reversed order is visually indistinguishable');
+        const record = records.find(r => r.phase === phase);
+        if (record.reversedInFullScenePixels < 5) throw Error(phase + ': reversed order is visually indistinguishable');
+        if (record.visibleRearPadPixels < 5) throw Error(phase + ': the complete rear finger outline is hidden');
       }
       // The book is stationary while the empty hand travels from/to rest.
       // Include rear pads in front on purpose: even a hidden early overlap counts.
       const clearance = [];
-      for (const [begin, end] of [[0, gripFrames.hover], [gripFrames.clear, scene.settings.durationInFrames - 1]]) {
+      for (const [begin, end] of [[0, gripFrames.ready], [gripFrames.clear, scene.settings.durationInFrames - 1]]) {
         const dark = black.sample(begin, 'book'), light = white.sample(begin, 'book');
         const interior = [];
         for (let y = 1; y < height-1; y++) for (let x = 1; x < width-1; x++) {

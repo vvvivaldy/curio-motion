@@ -9,9 +9,9 @@ export const atlasGripGeometry = {
   coverDepths:{near:0,far:D},
   width:[-27,27],
   height:[-67,0],
-  wrist:[-45,-76],
-  thumb:[-13,-58,0],
-  finger:[2,-59,D],
+  wrist:[-53,-31],
+  thumb:[-21,-41,0],
+  finger:[-24,-20,D],
 } as const;
 
 export function projectAtlas([x,y,z]:readonly [number,number,number]):Point2 {
@@ -19,7 +19,7 @@ export function projectAtlas([x,y,z]:readonly [number,number,number]):Point2 {
   return [x+dx*z,y+dy*z];
 }
 
-const ink=0x302728, skin=0xc88260, behindSkin=0xad6d52, highlight=0xe2a47b;
+const ink=0x302728, skin=0xc88260, behindSkin=0xb67554, highlight=0xe2a47b;
 
 export function addAtlasVolume(atlas:Container) {
   const volume=new Graphics();
@@ -55,51 +55,83 @@ const fingersInHand=sub(projectAtlas(atlasGripGeometry.finger),wristAnchor);
 type Quad = readonly [control:Point2, end:Point2];
 type RearPath = { readonly start:Point2; readonly curves:readonly Quad[]; readonly end:Point2 };
 
-function fingerPaths(pad:Point2):RearPath[] {
-  return [0,4.2,9.1].map((shift,index)=>{
-    const [x,y]=plus(pad,[shift,index*.75]);
-    return {
-      start:[x-12,y-13],
-      curves:[
-        [[x-5.5,y-19.6],[x+.1,y-16]],
-        [[x+3.2,y-12.8],[x+2.8,y-6.6]],
-        [[x+3,y+.6],[x+.3,y+2.6]],
-        [[x-4.4,y+3.1],[x-4,y-3.6]],
-      ],
-      end:[x-11,y-8.8],
-    };
-  });
+// Matching keys keep the palm and wrist continuous as the thumb opens and settles.
+const relaxed = {
+  knuckle:[15,-6.4], thumb:[20.5,-3.4], thumbRoot:[17.2,1.2],
+  bridge:[[19.5,3.5],[16,6.2],[10.5,6.7]],
+} satisfies HandShape;
+const open = {
+  knuckle:[16,-10], thumb:[27,-9.4], thumbRoot:[23,-1.4],
+  bridge:[[24.5,4.5],[18,9.8],[10,7.3]],
+} satisfies HandShape;
+const closed = {
+  knuckle:[17,-8.3], thumb:thumbInHand, thumbRoot:[23,-3],
+  bridge:[[24.1,3.9],[17.3,8.6],[11.6,7.3]],
+} satisfies HandShape;
+
+type HandShape = {
+  knuckle:Point2;
+  thumb:Point2;
+  thumbRoot:Point2;
+  bridge:[Point2,Point2,Point2];
+};
+
+function foldedFingers([x,y]:Point2,spread:number):RearPath {
+  // Knuckles share an outline. Small changes of curvature mark the individual fingers.
+  const p=(dx:number,dy:number):Point2=>[x+dx,y+dy*spread];
+  return {
+    start:p(-5.5,-7.7),
+    curves:[
+      [p(.2,-9.2),p(4.1,-7)],
+      [p(6.6,-5.7),p(5.7,-3.1)],
+      [p(7.8,-1.5),p(6.7,1.6)],
+      [p(7.7,4.1),p(5.5,6.3)],
+      [p(5,11.1),p(2.1,12.4)],
+      [p(-3.2,14.1),p(-7,10.2)],
+      [p(-10.7,7.6),p(-10.7,3)],
+      [p(-10.8,-2),p(-8,-5.3)],
+    ],
+    end:p(-7,-6.6),
+  };
 }
 
 /** These paths and pad positions feed both the frame drawing and its contact evidence. */
 export function gripPads(aperture:number,grip:number) {
-  const thumb=morph([15+aperture*8,7+aperture*3],thumbInHand,grip);
-  const finger=morph([19+aperture*12,9.5],fingersInHand,grip);
+  const key=(rest:Point2,reach:Point2,hold:Point2)=>morph(morph(rest,reach,aperture),hold,grip);
+  const thumb=key(relaxed.thumb,open.thumb,closed.thumb);
   const [tx,ty]=thumb;
-  const dorsal=mix(16,29,aperture);
+  const thumbRoot=key(relaxed.thumbRoot,open.thumbRoot,closed.thumbRoot);
+  const knuckle=key(relaxed.knuckle,open.knuckle,closed.knuckle);
+  const finger=key([14,-.25],[18.7,3],fingersInHand);
   const thumbArc:Quad[]=[
-    [[dorsal+1,1.2],[tx-3.2,mix(2,4.2,grip)]],
-    [[tx-2.5,mix(4.2,7.8,grip)],[tx+3,ty-2.3]],
-    [[tx+3.2,ty+3.65],[tx-.8,ty+3.3]],
-    [[tx-4.45,ty+2.5],[tx-5.1,ty-1.9]],
+    [[tx-5.9,ty-4.4],[tx-1.9,ty-4.4]],
+    [[tx+3.5,ty-4.1],[tx+3.25,ty+.6]],
+    [[tx+2.9,ty+3.8],[tx-.8,ty+3.9]],
+    [[thumbRoot[0]+3.9,thumbRoot[1]-2],thumbRoot],
   ];
-  const bridge=[
-    {point:[11,-8.1] as Point2,depth:0},
-    {point:[dorsal-4,-10.1] as Point2,depth:7},
-    {point:[dorsal+1,-9.7] as Point2,depth:D},
+  const bridge=[0,D/2,D].map((depth,i)=>({
+    point:key(relaxed.bridge[i],open.bridge[i],closed.bridge[i]),depth,
+  }));
+  const bridgeControls=[
+    {point:plus(bridge[1].point,[3.1,-.1]),depth:D/4},
+    {point:plus(bridge[2].point,[2.1,2.1]),depth:3*D/4},
   ];
-  return {thumb,finger,thumbArc,rear:fingerPaths(finger),dorsal,bridge};
+  return {thumb,finger,thumbArc,knuckle,bridge,bridgeControls,rear:[foldedFingers(finger,mix(.33,mix(.82,.94,grip),aperture))]};
 }
 
-/** Distal fingers are drawn below all book faces. Only the exposed arch above
- * the far rim can be seen, as the folded ends descend on the opposite side. */
+/** Distal fingers curl around the spine and descend onto the far cover.
+ * The opaque atlas covers their projected tips. */
 export function drawBackFingers(g:Graphics,hand:LocalFrame2D,pads:ReturnType<typeof gripPads>) {
   const p=(point:Point2)=>localPoint(point,hand);
   for (const outline of pads.rear) {
     g.moveTo(...p(outline.start));
     for(const [control,end] of outline.curves)g.quadraticCurveTo(...p(control),...p(end));
-    g.lineTo(...p(outline.end)).closePath().fill(behindSkin).stroke({color:ink,width:1.35,join:'round'});
+    g.lineTo(...p(outline.end)).closePath().fill(behindSkin).stroke({color:ink,width:1.2,join:'round'});
   }
+  const [x,y]=pads.finger;
+  g.moveTo(...p([x-4.6,y+3])).quadraticCurveTo(...p([x-2,y+5]),...p([x+2.7,y+4.7]))
+    .moveTo(...p([x-3.6,y+6.1])).quadraticCurveTo(...p([x-1.5,y+8.5]),...p([x+1.7,y+8.2]))
+    .stroke({color:ink,width:.68,alpha:.57,cap:'round'});
 }
 
 export function drawForearm(
@@ -117,31 +149,31 @@ export function drawForearm(
   const forearmTop=plus(hand.origin,across,-5.8);
   const forearmBottom=plus(hand.origin,across,5.8);
   const p=(x:number,y:number)=>localPoint([x,y],hand);
-  const {dorsal,thumb:[tx,ty],thumbArc,bridge}=pads;
+  const {thumb:[tx,ty],thumbArc,knuckle,bridge,bridgeControls}=pads;
   const at=(pt:Point2)=>localPoint(pt,hand);
   g.moveTo(...upper).quadraticCurveTo(...plus(elbowTop,axis,-5),...elbowTop)
     .bezierCurveTo(...plus(elbowTop,axis,7),...plus(forearmTop,axis,-8),...forearmTop)
-    .bezierCurveTo(...plus(forearmTop,axis,4),...p(6,-7.2),...at(bridge[0].point))
-    .quadraticCurveTo(...p(dorsal-8,-11.6),...at(bridge[1].point))
-    .quadraticCurveTo(...p(dorsal-2,-12.2),...at(bridge[2].point))
-    .quadraticCurveTo(...p(dorsal+5,-10.4),...p(dorsal+6,-6.3))
-    .quadraticCurveTo(...p(dorsal+7,-3),...p(dorsal+3,-1.0));
+    .bezierCurveTo(...plus(forearmTop,axis,3.8),...p(6,-6.6),...p(9,-6.8))
+    .quadraticCurveTo(...p(13,knuckle[1]-1.1),...at(knuckle));
   for(const [control,end] of thumbArc)g.quadraticCurveTo(...at(control),...at(end));
-  g.quadraticCurveTo(...p(14.2,6.1),...p(10.7,5.6))
+  g.quadraticCurveTo(...p(bridge[0].point[0]-1,bridge[0].point[1]-2),...at(bridge[0].point));
+  for(const [i,control] of bridgeControls.entries())
+    g.quadraticCurveTo(...at(control.point),...at(bridge[i+1].point));
+  g
     .bezierCurveTo(...p(5,5.3),...plus(forearmBottom,axis,4),...forearmBottom)
     .bezierCurveTo(...plus(forearmBottom,axis,-6),...plus(elbowBottom,axis,7),...elbowBottom)
     .quadraticCurveTo(...plus(elbowBottom,axis,-5),...lower)
     .quadraticCurveTo(...plus(start,shoulderAxis,-4),...upper)
     .closePath().fill(skin).stroke({color:ink,width:2,join:'round',cap:'round'});
 
-  // Tendons continue across the wrist. No crosswise line at the seam.
+  // Long dorsal plane without an ink crease across the wrist.
   g.moveTo(...plus(plus(elbow,axis,5),across,-4))
-    .quadraticCurveTo(...plus(forearmTop,axis,-9),...p(6,-4.8))
-    .quadraticCurveTo(...p(15.2,-7),...p(dorsal-4,-7.8))
-    .stroke({color:highlight,width:1.6,cap:'round'});
-  g.moveTo(...p(dorsal-7,-8.7)).quadraticCurveTo(...p(dorsal-5,-7.6),...p(dorsal-6,-5.9))
-    .moveTo(...p(dorsal-1.5,-8.9)).quadraticCurveTo(...p(dorsal+.5,-7.6),...p(dorsal-.4,-5.7))
-    .stroke({color:behindSkin,width:.9,alpha:.9*aperture,cap:'round'});
-  g.moveTo(...p(tx-.8,ty+1.5)).quadraticCurveTo(...p(tx+1.5,ty+.9),...p(tx+.8,ty-1.3))
-    .stroke({color:highlight,width:1.45,cap:'round'});
+    .quadraticCurveTo(...plus(forearmTop,axis,-9),...p(5,-3.9))
+    .quadraticCurveTo(...p(11,knuckle[1]+2),...p(16,knuckle[1]+2.3))
+    .stroke({color:highlight,width:1.5,cap:'round'});
+  g.moveTo(...p(tx-.7,ty-1.9)).quadraticCurveTo(...p(tx+1.3,ty-.9),...p(tx+1,ty+1.3))
+    .stroke({color:highlight,width:1.25,cap:'round'});
+  const [px,py]=bridge[0].point;
+  g.moveTo(...p(px-8,py-.5)).quadraticCurveTo(...p(px-2,py-2.4),...p(px+.2,py-.2))
+    .stroke({color:behindSkin,width:1.15,alpha:mix(.45,1,aperture),cap:'round'});
 }

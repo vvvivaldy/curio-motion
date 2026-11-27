@@ -13,18 +13,18 @@ export { atlasGripGeometry as gripGeometry } from './grip-art';
 
 const atFrame = (frame: number) => frame / bookbinderGripSettings.fps;
 export const gripFrames = {
-  approach:24, hover:30, touch:38, closed:46, pickup:50, raised:71, tilted:84,
+  approach:24, ready:30, touch:38, closed:46, pickup:50, raised:71, tilted:84,
   lower:95, landed:113, release:118, open:125, clear:132, away:142,
 } as const;
 
 const artistPosition: Point2 = [384,447];
 const artistScale = 1.34;
 const support: LocalFrame2D = {origin:[501,310],angle:0,scale:1};
-const objectInHand: LocalFrame2D = {origin:[45,76],angle:0,scale:1};
-const emptyHand: LocalFrame2D = {origin:[383,324],angle:1.67,scale:1};
+const objectInHand: LocalFrame2D = {origin:[53,31],angle:0,scale:1};
+const emptyHand: LocalFrame2D = {origin:[383,324],angle:1.15,scale:1};
 const closedOnSupport = handFrameForGrip(support,objectInHand);
-const hover: Point2 = [closedOnSupport.origin[0]-4,closedOnSupport.origin[1]-15];
-const aside: Point2 = [hover[0]-28,hover[1]];
+const ready:Point2=[closedOnSupport.origin[0]-27,closedOnSupport.origin[1]+4];
+const firstContact:Point2=[closedOnSupport.origin[0]-7,closedOnSupport.origin[1]+2];
 
 function transition(time:number, first:number, last:number) {
   return tween(time,atFrame(first),atFrame(last));
@@ -41,25 +41,20 @@ function handAt(time: number): LocalFrame2D {
   if (time>=atFrame(gripFrames.pickup)&&time<atFrame(gripFrames.landed)) {
     const tilt=transition(time,63,gripFrames.tilted)*(1-transition(time,gripFrames.lower,gripFrames.landed));
     return handFrameForGrip({
-      origin:[support.origin[0]+22*tilt+2*lifted,support.origin[1]-19*lifted],
+      origin:[support.origin[0]+12*tilt+3*lifted,support.origin[1]-23*lifted],
       angle:-.25*tilt,scale:support.scale,
     },objectInHand);
   }
-  const rise=transition(time,11,24.2);
-  const comeForward=transition(time,11,21);
-  const reach=transition(time,20,gripFrames.hover);
-  const descend=transition(time,gripFrames.hover,gripFrames.touch);
-  const liftAway=transition(time,gripFrames.open,gripFrames.clear);
-  const withdraw=transition(time,130,139);
-  const lower=transition(time,135.4,gripFrames.away);
-  const backToRest=transition(time,137.6,gripFrames.away);
-  const raisedAtSide:Point2=[mix(emptyHand.origin[0],aside[0],comeForward),mix(emptyHand.origin[1],aside[1],rise)];
-  const overRim=interpolate(raisedAtSide,hover,reach);
-  const atGrip=interpolate(overRim,closedOnSupport.origin,descend);
-  const backAbove=interpolate(interpolate(atGrip,hover,liftAway),aside,withdraw);
+  const approach=transition(time,11,gripFrames.ready);
+  const extend=transition(time,gripFrames.ready,gripFrames.touch);
+  const close=transition(time,gripFrames.touch,gripFrames.closed);
+  const pull=transition(time,gripFrames.release,gripFrames.clear);
+  const rest=transition(time,gripFrames.clear,gripFrames.away);
+  const prepared=interpolate(emptyHand.origin,ready,approach);
+  const reaching=interpolate(interpolate(prepared,firstContact,extend),closedOnSupport.origin,close);
   return {
-    origin:[mix(backAbove[0],emptyHand.origin[0],backToRest),mix(backAbove[1],emptyHand.origin[1],lower)],
-    angle:mix(mix(emptyHand.angle,closedOnSupport.angle,rise),emptyHand.angle,lower),
+    origin:interpolate(interpolate(reaching,ready,pull),emptyHand.origin,rest),
+    angle:mix(mix(emptyHand.angle,closedOnSupport.angle,approach),emptyHand.angle,rest),
     scale:1,
   };
 }
@@ -70,12 +65,12 @@ const gripTrack=createGripTrack({
 });
 
 export function gripPose(time: number) {
-  const approach=transition(time,11,gripFrames.hover);
+  const approach=transition(time,11,gripFrames.ready);
   const retreat=transition(time,gripFrames.clear,gripFrames.away);
   const grip=transition(time,gripFrames.touch,gripFrames.closed)*(1-transition(time,gripFrames.release,gripFrames.open));
   const hand=handAt(time);
   const {frame:atlas,owner}=gripTrack.sample(time);
-  const aperture=transition(time,14,gripFrames.hover)*(1-transition(time,131,139));
+  const aperture=transition(time,14,gripFrames.ready)*(1-transition(time,131,139));
   const pads=gripPads(aperture,grip);
   const asBookPoint=(point:Point2,z:number):Vec3=>{
     const ui=rotatePoint(inverseTransformPoint(localPoint(point,hand),atlas),-atlas.angle);
@@ -93,6 +88,7 @@ export function gripPose(time: number) {
       end:asBookPoint(path.end,farZ),
     })),
     bridge:pads.bridge.map(({point,depth})=>asBookPoint(point,depth)),
+    bridgeControls:pads.bridgeControls.map(({point,depth})=>asBookPoint(point,depth)),
   };
   const artist:ArtistPose={facing:1,walking:false,phase:0,view:'profile',headYaw:.18,
     torsoPitch:.17*approach*(1-retreat)+.075*liftAt(time)};
@@ -141,6 +137,7 @@ export const bookbinderGripScene: SceneDefinition<ReturnType<typeof gripPose>,Re
     drawing.atlas.rotation=pose.atlas.angle;
     drawing.atlas.scale.set(pose.atlas.scale);
     drawing.fingers.clear();
+    drawing.fingers.alpha=tween(pose.aperture,.23,.61);
     drawBackFingers(drawing.fingers,pose.hand,pose.pads);
     drawing.forearm.clear();
     const world=(p:Point2):Point2=>[artistPosition[0]+p[0]*artistScale,artistPosition[1]+p[1]*artistScale];

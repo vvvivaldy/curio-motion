@@ -158,17 +158,17 @@ function verifyBoxWrap(wrap: BoxWrap) {
   cover(finger, far, 'far');
 
   const palmHull = palm.flatMap(triangle => triangle.vertices);
-  const topClearance = Math.min(...palmHull.map(([, y]) => top - y));
-  assert.ok(topClearance >= -1e-6, 'palm goes through the top');
+  const spineClearance = Math.min(...palmHull.map(([x]) => left - x));
+  assert.ok(spineClearance >= -1e-6, 'palm goes through the spine');
   const first = bridge[0], last = bridge[bridge.length - 1];
   assert.ok(Math.abs(first[2] - coverDepths.near) < 1e-6
     && Math.abs(last[2] - coverDepths.far) < 1e-6, 'palm does not wrap over both covers');
   const towardFingers = sub3(first, wrist);
   const acrossCovers = sub3(last, first);
-  const normal = cross3(acrossCovers, towardFingers);
-  const normalY = normal[1] / Math.hypot(...normal);
-  assert.ok(normalY > 1e-6 && dot3(normal, sub3(thumb, first)) > 0, 'inverted palm contact face');
-  return { topClearance, normalY };
+  const normal = cross3(towardFingers, acrossCovers);
+  const normalX = normal[0] / Math.hypot(...normal);
+  assert.ok(normalX > 1e-6 && dot3(normal, sub3(thumb, first)) > 0, 'inverted palm contact face');
+  return { spineClearance, normalX };
 }
 
 const { fps, durationInFrames } = bookbinderGripSettings;
@@ -244,8 +244,8 @@ root.addChild(drawing.actor, drawing.fingers, drawing.atlas, drawing.forearm, dr
 const filledPaths = (ink: Graphics) => ink.context.instructions.flatMap(
   ({ action, data }) => action === 'fill' && 'path' in data ? [data.path.instructions] : []);
 const gripDrawFrames = [gripFrames.closed, gripFrames.pickup, gripFrames.raised, gripFrames.tilted, gripFrames.landed, gripFrames.release];
-let minTopClearance = Infinity;
-let minPalmNormalY = Infinity;
+let minSpineClearance = Infinity;
+let minPalmNormalX = Infinity;
 try {
   for (const frame of gripDrawFrames) {
     const context = evaluateFrame(bookbinderGripSettings, gripPose, frame);
@@ -283,8 +283,10 @@ try {
     };
     const palmCurves = g.bridge.slice(1).map((end, i) => {
       const { data: [x,y] } = path[drawnQuadIndex(end)];
-      const depth = (g.bridge[i][2] + end[2]) / 2;
-      return [toBook([x,y], depth), end];
+      const control = g.bridgeControls[i];
+      const ink = toBook([x,y], control[2]);
+      assert.ok(Math.hypot(...sub3(ink, control)) < 1e-7, 'spine bridge must match the drawn curve');
+      return [control, end];
     });
     const previous = path[drawnQuadIndex(g.nearContour[0][1]) - 1];
     assert.equal(previous.action, 'quadraticCurveTo', `missing thumb contour start at frame ${frame}`);
@@ -314,9 +316,9 @@ try {
       palm: curveHulls('palm', g.bridge[0], palmCurves),
       bridge: g.bridge, wrist: toBook(pose.hand.origin, coverDepths.near),
     };
-    const { topClearance, normalY } = verifyBoxWrap(wrap);
-    minTopClearance = Math.min(minTopClearance, topClearance);
-    minPalmNormalY = Math.min(minPalmNormalY, normalY);
+    const { spineClearance, normalX } = verifyBoxWrap(wrap);
+    minSpineClearance = Math.min(minSpineClearance, spineClearance);
+    minPalmNormalX = Math.min(minPalmNormalX, normalX);
 
     if (frame === gripFrames.closed) {
       assert.throws(() => verifyBoxWrap({ ...wrap, finger: wrap.thumb, far: wrap.near }), /far cover/);
@@ -325,7 +327,7 @@ try {
         [x,y,coverDepths.near-2], [x+1,y,coverDepths.far+2], [x,y+1,coverDepths.far+2],
       ]);
       assert.throws(() => verifyBoxWrap({ ...wrap, far: [...wrap.far, through] }), /enters the book/);
-      const reflectedWrist: Vec3 = [2*g.bridge[0][0] - wrap.wrist[0], wrap.wrist[1], wrap.wrist[2]];
+      const reflectedWrist: Vec3 = [2*g.bridge[0][0] - wrap.wrist[0], 2*g.bridge[0][1] - wrap.wrist[1], wrap.wrist[2]];
       assert.throws(() => verifyBoxWrap({ ...wrap, wrist: reflectedWrist }), /inverted palm/);
     }
   }
@@ -347,6 +349,6 @@ try {
 }
 console.log('Bookbinder grip PASS', JSON.stringify({
   frameSamples: sceneTimes.length, maxPadGap, maxCarryError, maxSceneHandoffGap,
-  maxBoneLengthError, minElbowFlexion, maxElbowFlexion, gripDrawFrames, minTopClearance, minPalmNormalY,
+  maxBoneLengthError, minElbowFlexion, maxElbowFlexion, gripDrawFrames, minSpineClearance, minPalmNormalX,
   renderScales: [1.37, .64],
 }));
