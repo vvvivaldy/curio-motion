@@ -41,17 +41,20 @@ function articulate(curl:readonly number[], fan:number):Digit[] {
 }
 
 function thumb(fan:number,fold:number,opposition=0,index?:Digit):Digit {
-  const mcpAxis=index ? [-.14,.69,.71] as Vec3 : along([-.52,.82,.16],[-.86,.48,.16],fan);
+  const mcpAxis=index
+    ? along([-.20,.755,.625],[-.17,.77,.61],opposition)
+    : along([-.52,.82,.16],[-.86,.48,.16],fan);
   const mcp=add3(thumbRoot,scale3(unit3(mcpAxis),thumbLengths[0]));
   let tip=add3(mcp,along([-10-4*fan,30,5],[8,22,17],fold));
   if(index){
     const gap=index.radii[3]+thumbRadii[3]+2*paperHalfThickness;
     const pressed=add3(tipOf(index),scale3(paperNormal,gap));
-    const released=add3(pressed,add3(scale3(paperNormal,8),[0,-15,0]));
-    // Throughout the pinch the thumb starts on the front side of the tag.
+    const released=add3(pressed,add3(scale3(paperNormal,4.8),[0,-4.3,0]));
+    // Open beside the edge along the pad normal, with a small downward release.
     tip=along(released,pressed,opposition);
   }
-  const ip=solveTwoBone(mcp,tip,thumbLengths[1],thumbLengths[2],[-.9,.22,.38]);
+  const bend:Vec3=index?[-.16,.78,-.49]:[-.9,.22,.38];
+  const ip=solveTwoBone(mcp,tip,thumbLengths[1],thumbLengths[2],bend);
   return {joints:[thumbRoot,mcp,ip,tip],radii:thumbRadii};
 }
 
@@ -100,5 +103,5 @@ export function handStudyPose(time:number):HandStudyPose {
   const lift=24*tween(frame,studyMarks.pinchLift,studyMarks.pinchHeld)*(1-tween(frame,229,studyMarks.pinchLand));
   const digits=articulate([mix(.68,1.08,close),.59,.72,.85],.13);
   return {action:'pinch',digits:[...digits,thumb(.12,.15,close,pinchContactIndex)],turn:0,
-    wrist:add3([0,lift,0],scale3(paperNormal,-2*(1-close))),paper:{grip:add3(pinchPaperRoot,[0,lift,0]),rest:pinchPaperRoot,held:frame>=studyMarks.pinchTouch&&frame<=studyMarks.pinchRelease}};
+    wrist:add3([0,lift-4*(1-close),0],scale3(paperNormal,-2*(1-close))),paper:{grip:add3(pinchPaperRoot,[0,lift,0]),rest:pinchPaperRoot,held:frame>=studyMarks.pinchTouch&&frame<=studyMarks.pinchRelease}};
 }

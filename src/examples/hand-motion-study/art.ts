@@ -1,9 +1,30 @@
 import type {Graphics} from 'pixi.js';
-import {add3,affineProject,affineViewRay,dot3,scale3,type AffineView} from '../../core/frame3';
+import {add3,affineProject,affineViewRay,cross3,dot3,scale3,sub3,unit3,type AffineView} from '../../core/frame3';
 import type {Point2,Vec3} from '../../core/spatial';
-import {paperAcross,paperHalfThickness,paperNormal,type Digit,type HandStudyPose} from './pose';
+import {clipConvex} from '../../core/eye';
+import {mix,tween} from '../../core/time';
+import {paperAcross,paperHalfThickness,paperNormal,tipOf,type Digit,type HandStudyPose} from './pose';
 
-const ink=0x44302e, skin=0xd29474, skinShade=0xc48164, light=0xeabb98, crease=0xa46a53;
+const ink=0x4f302b, light=0xffe0bc, crease=0x955441;
+
+type SkinTone={light:number;middle:number;shadow:number};
+const skinTones={
+  palm:{light:0xf5c7a2,middle:0xd89673,shadow:0xa96555},
+  back:{light:0xf2c2a8,middle:0xcf896f,shadow:0xa25b4c},
+  digits:[
+    {light:0xf8c7a3,shadow:0xaa624e},
+    {light:0xfaceaa,shadow:0xae6652},
+    {light:0xf3bc98,shadow:0xa75e4e},
+    {light:0xebad8a,shadow:0x9f5949},
+    {light:0xfac5a0,shadow:0xaa604b},
+  ],
+};
+
+function tint(a:number,b:number,t:number) {
+  const c=(shift:number)=>Math.round(mix(a>>shift&255,b>>shift&255,t));
+  return c(16)<<16|c(8)<<8|c(0);
+}
+
 type Bubble={point:Vec3;radii:Vec3};
 const bubble=(point:Vec3,...radii:Vec3):Bubble=>({point,radii});
 function ball(point:Vec3,r:number):Bubble {
@@ -32,7 +53,7 @@ function convexHull(points:Point2[]) {
 
 // Ellipsoid support points in the image plane. The same tip radii enter the
 // physical contact tests in pose.ts and describe the rendered skin at the tip.
-function hull(g:Graphics,bubbles:readonly Bubble[],view:View,color:number,grow=0) {
+function projectedHull(bubbles:readonly Bubble[],view:View,grow=0) {
   const c=Math.cos(view.yaw),s=Math.sin(view.yaw),e=view.elevation;
   const points=bubbles.flatMap(({point,radii:[r0,r1,r2]})=>{
     const rx=r0+grow,ry=r1+grow,rz=r2+grow;
@@ -43,7 +64,77 @@ function hull(g:Graphics,bubbles:readonly Bubble[],view:View,color:number,grow=0
       return project(add3(point,[rx*dx/l,ry*dy/l,rz*dz/l]),view);
     });
   });
-  g.poly(convexHull(points).flat()).fill(color);
+  return convexHull(points);
+}
+
+function hull(g:Graphics,bubbles:readonly Bubble[],view:View,color:number,grow=0) {
+  g.poly(projectedHull(bubbles,view,grow).flat()).fill(color);
+}
+
+interface FingerLight {
+  readonly root:Point2;
+  readonly across:Point2;
+  readonly along:Point2;
+}
+interface SkinLight {readonly span:readonly [number,number];readonly tone:SkinTone}
+function skinVolume(
+  g:Graphics,sections:readonly (readonly Bubble[])[],view:View,base:SkinLight,
+  finger?:{pose:FingerLight;tone:Pick<SkinTone,'light'|'shadow'>},
+) {
+  const polygons=sections.map(section=>projectedHull(section,view));
+  function fillClipped(bounds:Point2[],color:number,alpha=1) {
+    let visible=false;
+    for(const poly of polygons){
+      const clipped=clipConvex(poly,bounds);
+      if(clipped.length<3) continue;
+      g.poly(clipped.flat());
+      visible=true;
+    }
+    if(visible) g.fill({color,alpha});
+  }
+  for(const poly of polygons) g.poly(poly.flat());
+  g.fill(base.tone.shadow);
+  // The same light field paints the forearm, palm and finger roots.
+  for(let i=1;i<=9;i++){
+    const weight=i/9;
+    const lo=mix(...base.span,.018+.20*weight),hi=mix(...base.span,.996-.39*weight);
+    const {shadow,middle,light}=base.tone;
+    const color=weight<.5?tint(shadow,middle,2*weight):tint(middle,light,2*weight-1);
+    fillClipped([[lo,-1800],[hi,-1800],[hi,1800],[lo,1800]],color);
+  }
+  if(!finger) return;
+  const {across,along,root}=finger.pose;
+  const offsets=polygons.flatMap(poly=>poly.map(([x,y])=>x*across[0]+y*across[1]));
+  const min=Math.min(...offsets),max=Math.max(...offsets);
+  const near=root[0]*along[0]+root[1]*along[1];
+  const point=(x:number,y:number):Point2=>[x*across[0]+y*along[0],x*across[1]+y*along[1]];
+  function relief(start:number,end:number,offset:number,color:number,alpha:number) {
+    const lo=mix(min,max,start),hi=mix(min,max,end),y=near+offset*view.scale;
+    fillClipped([point(lo,y),point(hi,y),point(hi,1800),point(lo,1800)],color,alpha);
+  }
+  // Gradually add light and shade to the exposed phalanges, with no opaque
+  // joint cap where a finger meets the palm.
+  for(let i=1;i<=7;i++){
+    const weight=i/7, bias=mix(-1,14,weight);
+    relief(0,mix(.15,.045,weight),bias,finger.tone.shadow,.095);
+    relief(mix(.59,.985,weight),1,bias,finger.tone.shadow,.112);
+    relief(.04+.24*weight,.79-.22*weight,bias,finger.tone.light,.105);
+  }
+}
+
+function handLight(view:View,origin:Vec3,facing:number):SkinLight {
+  const x=palmShapes(origin).flatMap(section=>projectedHull(section,view).map(p=>p[0]));
+  const rotate=tween(-facing,-.05,.42), {palm,back}=skinTones;
+  return {span:[Math.min(...x),Math.max(...x)],tone:{
+    light:tint(palm.light,back.light,rotate),
+    middle:tint(palm.middle,back.middle,rotate),
+    shadow:tint(palm.shadow,back.shadow,rotate),
+  }};
+}
+
+function curve(g:Graphics,a:Vec3,b:Vec3,c:Vec3,view:View,color:number,width:number,alpha:number) {
+  g.moveTo(...project(a,view)).quadraticCurveTo(...project(b,view),...project(c,view))
+    .stroke({color,width,alpha,cap:'round'});
 }
 
 function line(g:Graphics,points:readonly Vec3[],view:View,color:number,width:number) {
@@ -63,45 +154,86 @@ function palmShapes(origin:Vec3) {
   return [forearm,hand];
 }
 
-function palm(g:Graphics,view:View,origin:Vec3,facing:number) {
+function palm(g:Graphics,view:View,origin:Vec3,facing:number,skinLight:SkinLight) {
   const at=(x:number,y:number,z:number)=>add3(origin,[x,y,z]);
   const palmar=facing>=0;
-  const color=facing>=-.18?skin:skinShade;
-  for(const section of palmShapes(origin)) hull(g,section,view,color);
+  skinVolume(g,palmShapes(origin),view,skinLight);
   // An external cuff closes the study crop. The wrist itself has no stroke across it.
   hull(g,[bubble(at(-2,-55,-2),23,6.6,12.6),bubble(at(-2,-38,-2),21.4,5.3,12)],view,ink,1.1);
   hull(g,[bubble(at(-2,-55,-2),23,6.6,12.6),bubble(at(-2,-38,-2),21.4,5.3,12)],view,0x3a655f);
   const z=palmar?9.9:-9.5;
   line(g,[at(-14,-38,palmar?10:-9),at(-8,-37,palmar?12:-11),at(6,-37,palmar?12:-11),at(15,-38,palmar?9:-8)],
     view,0x83a38d,1.55);
-  if(facing>.2){
-    line(g,[at(-10,42,z),at(-4,37,z+.5),at(-3,29,z),at(-8,19,8.8)],view,crease,1.55);
-    line(g,[at(-4,45,z),at(8,43,z+.3),at(16,39,7.4)],view,crease,1.3);
-    line(g,[at(5,28,10.4),at(11,28,9.3),at(15,26,8.4)],view,light,1.8);
-  }else if(facing<-.2){
-    line(g,[at(-7,14,z),at(-8,35,z),at(-12,46,-8.8)],view,0xe0a481,1.45);
-    line(g,[at(3,16,z),at(5,34,z),at(7,45,-8.7)],view,0xe0a481,1.45);
+  const palmVisible=tween(facing,.05,.43);
+  const backVisible=tween(-facing,.05,.43);
+  if(palmVisible>0){
+    curve(g,at(-12,45,z),at(2,34,z+1),at(-9,18,8.4),view,crease,1.45,.76*palmVisible);
+    curve(g,at(-7,46,z),at(7,46,z),at(18,38,6.8),view,crease,1.32,.73*palmVisible);
+    curve(g,at(-1,35,9.7),at(10,38,9.8),at(16,34,7.7),view,crease,.92,.53*palmVisible);
+    curve(g,at(5,29,9.5),at(11,30,9.1),at(15,26,7.9),view,light,2.1,.76*palmVisible);
+    curve(g,at(-12,23,8.7),at(-16,28,8.5),at(-15,33,8),view,light,2.2,.56*palmVisible);
+    curve(g,at(-8,5,7.6),at(1,2,8.8),at(9,4,7.2),view,crease,.98,.48*palmVisible);
+  }
+  if(backVisible>0){
+    curve(g,at(-6,15,z),at(-7,34,z-1),at(-13,46,-8.8),view,light,1.42,.55*backVisible);
+    curve(g,at(3,16,z),at(6,32,z-.7),at(8,45,-8.5),view,light,1.4,.53*backVisible);
+    curve(g,at(-18,42,-5.4),at(-13,47,-8.2),at(-10,49,-7.1),view,crease,1.16,.6*backVisible);
   }
 }
 
 const fingerNodes=(digit:Digit,wrist:Vec3)=>digit.joints.map((point,i)=>ball(add3(point,wrist),digit.radii[i]));
 const fingerSections=(nodes:Bubble[])=>nodes.slice(1).map((node,i)=>[nodes[i],node]);
 
-function finger(g:Graphics,view:View,digit:Digit,wrist:Vec3,index:number,onPaper:boolean) {
+function nail(g:Graphics,view:View,axis:Vec3,tip:Vec3,radius:number,normal:Vec3) {
+  const transverse=sub3(normal,scale3(axis,dot3(normal,axis)));
+  if(Math.hypot(...transverse)<.1) return;
+  const out=unit3(transverse);
+  const visible=tween(dot3(out,affineViewRay(view)),.20,.62);
+  if(visible===0) return;
+  const side=unit3(cross3(axis,out));
+  const centre=add3(add3(tip,scale3(axis,-radius*.62)),scale3(out,radius*.65));
+  const at=(along:number,width:number)=>project(add3(add3(centre,scale3(axis,along*radius)),scale3(side,width*radius)),view);
+  g.moveTo(...at(-.71,-.39))
+    .quadraticCurveTo(...at(-.97,0),...at(-.71,.39))
+    .quadraticCurveTo(...at(.08,.65),...at(.48,.34))
+    .quadraticCurveTo(...at(.67,0),...at(.48,-.34))
+    .quadraticCurveTo(...at(.08,-.65),...at(-.71,-.39))
+    .closePath().fill({color:0xedb2a1,alpha:.88*visible})
+    .stroke({color:crease,alpha:.52*visible,width:.76,join:'round'});
+  const a=at(.28,-.38),b=at(.5,0),c=at(.28,.38);
+  g.moveTo(...a).quadraticCurveTo(...b,...c).stroke({color:light,width:.8,alpha:.75*visible,cap:'round'});
+}
+
+function finger(
+  g:Graphics,view:View,digit:Digit,wrist:Vec3,index:number,skinLight:SkinLight,onPaper:boolean,pinch:boolean,
+) {
   const nodes=fingerNodes(digit,wrist);
   const sections=fingerSections(nodes);
   const ray=affineViewRay(view);
-  const tones=ray[2]>=-.18?[0xd89a79,0xd79a76,0xd59875,0xcf9170,0xd29474]:[0xce8b6e,0xcd8c6d,0xc8886c,0xc48267,0xc48164];
-  if(onPaper) hull(g,sections[2],view,ink,.72);
-  for(const section of sections) hull(g,section,view,tones[index]);
-  const knee=add3(nodes[2].point,scale3(ray,digit.radii[2]*.72));
-  const p=project(knee,view);
-  const a=project(nodes[1].point,view), b=project(nodes[3].point,view);
-  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  if(length>5){
-    const nx=(b[1]-a[1])*2.2/length,ny=(a[0]-b[0])*2.2/length;
-    g.moveTo(p[0]-nx,p[1]-ny).quadraticCurveTo(p[0]+.8,p[1]-.45,p[0]+nx,p[1]+ny)
-      .stroke({color:crease,width:1.15,alpha:.72,cap:'round'});
+  if(onPaper) hull(g,sections[2],view,ink,.78);
+  const a=project(nodes[0].point,view), b=project(nodes[3].point,view);
+  const dx=b[0]-a[0],dy=b[1]-a[1];
+  const length=Math.hypot(dx,dy);
+  const sign=dy>0?1:-1;
+  const lightFrame:FingerLight|undefined=length>6?{
+    root:a,across:[dy*sign/length,-dx*sign/length],along:[dx/length,dy/length],
+  }:undefined;
+  const tone=skinTones.digits[index];
+  skinVolume(g,sections,view,skinLight,lightFrame&&{pose:lightFrame,tone});
+  const distal=unit3(sub3(nodes[3].point,nodes[2].point));
+  const nailNormal:Vec3=index===4 ? (pinch?paperNormal:[-.61,.14,-.77]) : [0,distal[2],-distal[1]];
+  nail(g,view,distal,nodes[3].point,digit.radii[3],nailNormal);
+
+  for(const j of [1,2]){
+    const a=project(nodes[j-1].point,view), b=project(nodes[j+1].point,view);
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(length<=6||index===4&&j===1) continue;
+    const p=project(add3(nodes[j].point,scale3(ray,digit.radii[j]*.78)),view);
+    const size=(j===2?.37:.29)*digit.radii[j]*view.scale;
+    const nx=(b[1]-a[1])*size/length,ny=(a[0]-b[0])*size/length;
+    g.moveTo(p[0]-nx,p[1]-ny)
+      .quadraticCurveTo(p[0]+.66,p[1]-.52,p[0]+nx,p[1]+ny)
+      .stroke({color:crease,width:j===2?1.2:1.03,alpha:j===2?.71:.54,cap:'round'});
   }
 }
 
@@ -148,15 +280,24 @@ function ticketStand(g:Graphics,view:View,root:Vec3) {
   surface(g,top,view,0xd8bb82);
 }
 
-function ticket(g:Graphics,view:View,grip:Vec3) {
+function ticket(g:Graphics,view:View,grip:Vec3,thumbPad:Vec3,thumbRadius:number) {
   const front=dot3(paperNormal,affineViewRay(view))>=0;
   const at=(x:number,y:number,depth=0)=>paperPoint(grip,x,y,depth);
   const shape=(depth:number)=>[at(7,8,depth),at(-31,8,depth),at(-48,-3,depth),
     at(-48,-31,depth),at(7,-31,depth)];
   const thickness=front?paperHalfThickness:-paperHalfThickness;
   surface(g,shape(-thickness),view,0x735e4d);
-  surface(g,shape(thickness),view,front?0x416d64:0x668d7d);
+  surface(g,shape(thickness),view,front?0x2e5851:0x497466);
   const fine=thickness*1.02;
+  if(front){
+    const gap=dot3(sub3(thumbPad,grip),paperNormal)-thumbRadius-paperHalfThickness;
+    const centreY=thumbPad[1]-grip[1];
+    const shadow=Array.from({length:20},(_,i)=>{
+      const angle=i*Math.PI/10;
+      return project(at(-1+4.8*Math.cos(angle),centreY-1+4.9*Math.sin(angle),fine),view);
+    });
+    g.poly(shadow.flat()).fill({color:0x142b26,alpha:.12+.33*(1-tween(gap,0,3))});
+  }
   line(g,[at(-35,0,fine),at(-9,0,fine)],view,0xdfc994,1.8);
   line(g,[at(-36,-9,fine),at(-7,-9,fine)],view,0xd5c592,1.25);
   line(g,[at(-35,-15,fine),at(-20,-15,fine)],view,0xc0c6a2,1.15);
@@ -166,7 +307,7 @@ function ticket(g:Graphics,view:View,grip:Vec3) {
 
 export function drawHandView(g:Graphics,view:View,pose:HandStudyPose) {
   const ray=affineViewRay(view);
-  const wrist=pose.wrist;
+  const wrist=pose.wrist,skinLight=handLight(view,wrist,ray[2]);
   if(pose.button) button(g,view,pose.button.root,pose.button.travel);
   if(pose.paper) ticketStand(g,view,pose.paper.rest);
   // Paint the connected skin silhouette once, so the finger bases do not
@@ -175,9 +316,12 @@ export function drawHandView(g:Graphics,view:View,pose:HandStudyPose) {
   for(const digit of pose.digits){
     for(const section of fingerSections(fingerNodes(digit,wrist))) hull(g,section,view,ink,1.15);
   }
-  const pieces=[{depth:dot3(add3(wrist,[0,34,0]),ray),paint:()=>palm(g,view,wrist,ray[2])}];
+  const pieces=[{depth:dot3(add3(wrist,[0,34,0]),ray),paint:()=>palm(g,view,wrist,ray[2],skinLight)}];
   const paper=pose.paper;
-  if(paper) pieces.push({depth:dot3(paper.grip,ray),paint:()=>ticket(g,view,paper.grip)});
+  if(paper){
+    const thumb=pose.digits[4],pad=add3(wrist,tipOf(thumb));
+    pieces.push({depth:dot3(paper.grip,ray),paint:()=>ticket(g,view,paper.grip,pad,thumb.radii[3])});
+  }
   for(const [i,digit] of pose.digits.entries()){
     const [base,,bend,tip]=digit.joints;
     let depth=dot3(add3(wrist,add3(scale3(base,.28),add3(scale3(bend,.35),scale3(tip,.37)))),ray);
@@ -189,7 +333,7 @@ export function drawHandView(g:Graphics,view:View,pose:HandStudyPose) {
       depth=paperDepth+((i===4)===front?1:-1);
     }
     const onPaper=paperDepth!==undefined && (i===0||i===4) && depth>paperDepth;
-    pieces.push({depth,paint:()=>finger(g,view,digit,wrist,i,onPaper)});
+    pieces.push({depth,paint:()=>finger(g,view,digit,wrist,i,skinLight,onPaper,paper!==undefined)});
   }
   pieces.sort((a,b)=>a.depth-b.depth);
   for(const piece of pieces) piece.paint();
