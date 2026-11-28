@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import {clipConvex} from '../src/core/eye';
 import {checkContact,type ObjectGeometry} from '../src/core/relations';
 import {retimeTimeline} from '../src/core/time';
 import type {Point2} from '../src/core/spatial';
-import {handoffFrames,handoffPose} from '../src/examples/bookbinder/handoff-motion';
+import {handoffFaceFrames,handoffFrames,handoffPose} from '../src/examples/bookbinder/handoff-motion';
+import {bookbinderEye} from '../src/examples/bookbinder/face-acting';
 import {bookbinderHandoffSettings,bookbinderPressSettings} from '../src/examples/bookbinder/handoff-settings';
 import {pressPose,solvePressLinks} from '../src/examples/bookbinder/press-scene';
 
@@ -89,6 +91,47 @@ const fastArm=handoffPose(fast.actionTime(time/1.5)).rightArm;
 assert.equal(slowArm.flexion,fastArm.flexion);
 assert.equal(slowArm.sleeveCompression,fastArm.sleeveCompression);
 assert.ok(slowArm.sleeveCompression>0);
+
+const face=(frame:number)=>at(frame).artist.face;
+const eye=(frame:number)=>bookbinderEye(face(frame));
+const {spine,palm,blinkClosed,blinkOpens,blinkOpen,settled}=handoffFaceFrames;
+assert.deepEqual(at(spine).right.origin,rest.right.origin);
+assert.ok(face(spine).gaze[1]>face(0).gaze[1]+.45);
+assert.deepEqual(at(palm).left.origin,rest.left.origin);
+assert.ok(face(palm).gaze[0]<face(palm-6).gaze[0]-.35);
+// Keep the head back during the close pass, then nod towards the table.
+assert.ok(at(marks.leftContact).artist.headPitch!<at(marks.pickup).artist.headPitch!);
+assert.ok(at(marks.land).artist.headPitch!>at(marks.leftContact).artist.headPitch!);
+for(const frame of [marks.rightContact,marks.leftContact,marks.transfer,marks.land]){
+  assert.ok(eye(frame).open>.65);
+  assert.ok(eye(frame).pupil.length>10);
+}
+for(const frame of [blinkClosed,blinkOpens]){
+  assert.equal(at(frame).owner,'table');
+  assert.equal(eye(frame).open,0);
+  assert.equal(eye(frame).aperture.length+eye(frame).pupil.length+eye(frame).glint.length,0);
+}
+assert.ok(eye(blinkOpen).open>.9);
+assert.ok(face(marks.land).smile<.1&&face(settled).smile>.6);
+assert.deepEqual(face(settled),face(durationInFrames-1));
+
+const polygonArea=(points:Point2[])=>Math.abs(points.reduce((sum,[x,y],i)=>{
+  const [a,b]=points[(i+1)%points.length];
+  return sum+x*b-y*a;
+},0));
+for(let frame=0;frame<durationInFrames;frame+=.25){
+  const {aperture,pupil,glint}=eye(frame);
+  if(aperture.length===0) continue;
+  // The aperture and pupil retain the same boundary after clipping,
+  // including the narrow opening on each side of the blink.
+  for(const [points,boundary] of [[pupil,aperture],[glint,pupil]]){
+    if(!points.length) continue;
+    const clipped=clipConvex(points,boundary);
+    assert.ok(clipped.length>0);
+    close(polygonArea(clipped),polygonArea(points));
+  }
+}
+console.log('PASS handoff face: eye lead before each reach, aperture clipping, blink after support and settled expression');
 
 const roots:number[]=[], guide:number[]=[];
 for(let frame=0;frame<bookbinderPressSettings.durationInFrames;frame++){

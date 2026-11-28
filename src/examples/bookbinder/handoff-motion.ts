@@ -1,11 +1,12 @@
 import {cubicPoint} from '../../core/contour';
 import {createGripTrack, handFrameForGrip} from '../../core/grip';
 import {solvePlanarLimb} from '../../core/kinematics';
-import {localPoint, type LocalFrame2D, type Point2} from '../../core/spatial';
+import {localPoint,transformPoint,type LocalFrame2D,type Point2} from '../../core/spatial';
 import {mix,tween} from '../../core/time';
-import {artistShoulder, type ArtistPose} from './artist';
+import {artistNearEye,artistShoulder,type ArtistPose} from './artist';
 import {atlasGripGeometry, gripPads, projectAtlas} from './grip-art';
 import {leftSupportArt, leftSupportBookPads, leftSupportBookPalm} from './handoff-hand';
+import type {BookbinderExpression} from './face-acting';
 
 export const handoffFrames={
   rightContact:46,pickup:50,hold:78,leftContact:98,transfer:103,
@@ -62,6 +63,27 @@ const leftTrack=createGripTrack({
   pickup:at(f.transfer),release:at(f.land),handAt:leftAt,
 });
 
+export const handoffFaceFrames={
+  spine:9,palm:64,table:126,blinkClosed:169,blinkOpens:170,blinkOpen:176,settled:202,
+} as const;
+
+function expressionAt(time:number,actor:ArtistPose,atlas:LocalFrame2D,left:LocalFrame2D):BookbinderExpression {
+  const f=handoffFaceFrames;
+  const spine=localPoint([-25,-39],atlas);
+  const receiving=blend(localPoint([25,0],left),localPoint([-13,1],atlas),ease(time,77,99));
+  const table=localPoint([-8,-1],tableEnd);
+  const target=blend(blend(spine,receiving,ease(time,58,f.palm)),table,ease(time,119,f.table));
+  const [x,y]=transformPoint(artistNearEye(actor),handoffArtist);
+  const distance=Math.max(20,Math.hypot(target[0]-x,target[1]-y));
+  const direction:Point2=[(target[0]-x)/distance,(target[1]-y)/distance];
+  const gaze=blend(blend([.12,.015],direction,ease(time,4,f.spine)),[.26,-.10],ease(time,179,195));
+  const focus=.51*ease(time,12,36)*(1-ease(time,163,176))
+    +.43*ease(time,67,91)*(1-ease(time,108,124));
+  const blink=ease(time,166,f.blinkClosed)*(1-ease(time,f.blinkOpens,f.blinkOpen));
+  const smile=.07+.76*ease(time,175,191)-.15*ease(time,194,f.settled);
+  return {gaze,focus,blink,smile};
+}
+
 export const sleeveCompression=(flexion:number)=>tween(flexion,.52,1.75);
 
 export function handoffPose(time:number) {
@@ -79,8 +101,12 @@ export function handoffPose(time:number) {
   const palmTurns=ease(time,81,96)*(1-ease(time,180,195));
   const thumbOpens=ease(time,68,84)*(1-ease(time,178,196));
   const approach=ease(time,11,36)*(1-ease(time,178,200));
-  const actor:ArtistPose={facing:1,view:'threeQuarter',yaw:.47,headYaw:.42-.11*approach,walking:false,phase:0,
-    torsoPitch:.185*approach};
+  const relief=ease(time,174,196);
+  const nod=.103*ease(time,10,27)*(1-ease(time,50,84))
+    +.016*ease(time,67,90)+.129*ease(time,122,157)-.155*relief;
+  const body:ArtistPose={facing:1,view:'threeQuarter',yaw:.47,
+    headYaw:.42-.11*approach+.238*relief,headPitch:nod,walking:false,phase:0,torsoPitch:.185*approach};
+  const actor={...body,face:expressionAt(time,body,atlas,leftTarget)};
   function arm(side:'right'|'left',hand:LocalFrame2D) {
     const shoulder=artistShoulder(actor,side);
     const wrist:Point2=[(hand.origin[0]-handoffArtist.origin[0])/handoffArtist.scale,

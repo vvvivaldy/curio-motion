@@ -1,6 +1,7 @@
 import type { Graphics } from 'pixi.js';
 import { sampleRelaxedArm, type ArmSwingDrive, type RelaxedArmSpec } from '../../core/relaxed-arm';
 import { rotatePoint, type Vec3 } from '../../core/spatial';
+import {bookbinderEye,bookbinderEyeSite,type BookbinderExpression} from './face-acting';
 
 type View = 'profile' | 'front' | 'threeQuarter' | 'back';
 export interface ArtistLeg {
@@ -48,6 +49,10 @@ export interface ArtistPose {
   yaw?: number;
   /** Absolute head heading in the same coordinate system as yaw. */
   headYaw?: number;
+  /** A nod about the neck, in radians. Positive moves the nose down. */
+  headPitch?: number;
+  /** Independent gaze and expression for the authored handoff. */
+  face?:BookbinderExpression;
   nearLeg?: ArtistLeg;
   farLeg?: ArtistLeg;
   /** Unloaded hip hinge and knee bend. */
@@ -486,9 +491,26 @@ function drawShirt(g: Graphics, yaw: number, project: Space, detailed: boolean) 
   fabric.decal(g,-136,-.50,q => {q.oval(0,0,2.5,2.5,colors.brass,1);});
 }
 
-function headArt(g: Graphics, yaw: number, centre: Point) {
-  const c = Math.cos(yaw), s = Math.sin(yaw);
-  const space: Space = (side, y, front) => [centre[0] + front * c - side * s, centre[1] + y + 160];
+function headSpace(yaw:number,centre:Point,pitch:number):Space {
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  const cp=Math.cos(pitch),sp=Math.sin(pitch);
+  return (side,y,front)=>{
+    const height=y+160;
+    return [centre[0]+(front*cp-height*sp)*c-side*s,centre[1]+height*cp+front*sp];
+  };
+}
+
+export function artistNearEye(pose:ArtistPose):Point {
+  const rig=poseSpace(pose);
+  const centre=rig.projectUpper(0,-160,0);
+  const near=Math.cos(rig.headYaw)>=0?1:-1;
+  const surface=curvedSurface(head,rig.headYaw,headSpace(rig.headYaw,centre,pose.headPitch??0));
+  return surface.point(bookbinderEyeSite.height,near*bookbinderEyeSite.angle,.45);
+}
+
+export function drawBookbinderHead(g:Graphics,yaw:number,centre:Point,pitch=0,expression?:BookbinderExpression) {
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  const space=headSpace(yaw,centre,pitch);
   const p = pen(g, flat), face = curvedSurface(head, yaw, space);
   function ear(side: Side) {
     const pivot = space(26 * side,-176,-6), near = side * c;
@@ -528,48 +550,89 @@ function headArt(g: Graphics, yaw: number, centre: Point) {
       return [a,y+fall*u*u-1.6*Math.sin(Math.PI*u)];
     }), colors.hairLight, 1.13, .35);
   }
-  const relief = smooth(Math.max(0,Math.min(1,(s+.45)/.44)));
-  if (relief > 0) {
-    const pureProfile = Math.abs(c);
-    const bridge = space(0,-188,21), sideWall = space(-3.8,-183,22.2);
-    const wide = 3.7 * (1 - pureProfile), base = space(wide,-174,21);
-    const ridge = space(0,-183,22+7*relief), tip = space(0,-178.5,22+14*relief);
-    const low = space(2.2*(1-pureProfile),-174.2,22+9*relief);
-    const under = space(-wide,-173,23+3*relief);
-    p.m(...sideWall).q(...bridge,...ridge).q(...space(0,-181,24+12*relief),...tip)
-      .q(...space(0,-175.4,22+15*relief),...low).q(...under,...base)
-      .q(...space(-2,-177,19),...sideWall).shape(colors.skin,0);
-    p.m(...bridge).q(...ridge,...tip).q(...space(1,-174,21+16*relief),...low)
-      .line(colors.skinShadow,.65+pureProfile*.85);
+  function drawNose(){
+    const relief = smooth(Math.max(0,Math.min(1,(s+.45)/.44)));
+    if (relief > 0) {
+      const pureProfile = Math.abs(c);
+      const bridge = space(0,-188,21), sideWall = space(-3.8,-183,22.2);
+      const wide = 3.7 * (1 - pureProfile), base = space(wide,-174,21);
+      const ridge = space(0,-183,22+7*relief), tip = space(0,-178.5,22+14*relief);
+      const low = space(2.2*(1-pureProfile),-174.2,22+9*relief);
+      const under = space(-wide,-173,23+3*relief);
+      p.m(...sideWall).q(...bridge,...ridge).q(...space(0,-181,24+12*relief),...tip)
+        .q(...space(0,-175.4,22+15*relief),...low).q(...under,...base)
+        .q(...space(-2,-177,19),...sideWall).shape(colors.skin,0);
+      p.m(...bridge).q(...ridge,...tip).q(...space(1,-174,21+16*relief),...low)
+        .line(colors.skinShadow,.65+pureProfile*.85);
+    }
   }
+  if(!expression) drawNose();
+  const glasses=(q:Pen)=>q.m(-8.2,-2.1).q(-.5,-5.6,7.7,-2.4).q(9.5,1,6.5,4.1).q(.3,6.5,-5.7,4)
+    .q(-9,2,-8.2,-2.1).line(colors.brass,1.6);
+  const glassesArm=(side:number)=>face.trace(p,range(.83,1.65,24)
+    .map(a=>[a*side,-186.1+5*(a-.83)]),colors.brass,1.27,.56);
   for (const side of [-1,1]) {
-    face.decal(g,-171,side * 1.05,q => {
-      q.m(-8,-3).q(-3,-7,3,-6).q(10,-3,7,1).q(1,6,-6,3).q(-8,1,-8,-3).shape(colors.skinLight,0);
+    const smile=expression?.smile??0;
+    face.decal(g,-171-1.7*smile,side*1.05,q=>{
+      q.m(-8,-3).q(-3,-7-smile,3,-6-.5*smile).q(10,-3,7,1).q(1,6,-6,3)
+        .q(-8,1,-8,-3).shape(colors.skinLight,0);
       q.m(-4,2).l(-3,2).m(0,2.5).l(1,2.5).m(3,1.5).l(4,1.5).line(colors.skinShadow,.75);
     });
-    face.decal(g,-184.3,side * .60,q => {
-      q.m(-7,-7).q(-1,-9.7,6,-8.3).line(colors.hair,1.5);
-      q.m(-5.8,0).q(.2,-3.6,5.6,0).q(1.2,2,-3.2,1.1).shape(colors.bone,0);
-      q.oval(1.2*c,-.1,1.6,2,ink);
-      q.oval(1.2*c+.55,-.8,.55,.6,0xf2e7d7);
-      q.m(-8.2,-2.1).q(-.5,-5.6,7.7,-2.4).q(9.5,1,6.5,4.1).q(.3,6.5,-5.7,4)
-        .q(-9,2,-8.2,-2.1).line(colors.brass,1.6);
+    face.decal(g,bookbinderEyeSite.height,side*bookbinderEyeSite.angle,q=>{
+      if(!expression){
+        q.m(-7,-7).q(-1,-9.7,6,-8.3).line(colors.hair,1.5);
+        q.m(-5.8,0).q(.2,-3.6,5.6,0).q(1.2,2,-3.2,1.1).shape(colors.bone,0);
+        q.oval(1.2*c,-.1,1.6,2,ink);
+        q.oval(1.2*c+.55,-.8,.55,.6,0xf2e7d7);
+        glasses(q);
+        return;
+      }
+      const {gaze,focus}=expression;
+      q.m(-7,-7+.52*focus-side*.91*focus)
+        .q(-.8,-10.2+2.1*focus-.8*smile,6,-8.3+1.45*focus+side*.91*focus)
+        .line(colors.hair,1.63);
+      const eye=bookbinderEye(expression);
+      const local=([x,y]:Point):Point=>[x,y+.78*(1-(x/6)**2)*(1-eye.open)+.21*x*gaze[1]];
+      if(eye.aperture.length) closed(q,eye.aperture.map(local),0xf1dfbf);
+      if(eye.pupil.length) closed(q,eye.pupil.map(local),ink);
+      if(eye.glint.length) closed(q,eye.glint.map(local),0xfff1d9);
+      const [first,...rest]=eye.lid.map(local);
+      q.m(...first);
+      for(const point of rest) q.l(...point);
+      q.line(0x5b392f,eye.open<.05?1.18:.78);
     });
-    face.trace(p, range(.83,1.65,24).map(a=>[a*side,-186.1+5*(a-.83)]), colors.brass,1.27,.56);
+    if(!expression) glassesArm(side);
+  }
+  if(expression){
+    drawNose();
+    for(const side of [-1,1]){
+      face.decal(g,bookbinderEyeSite.height,side*bookbinderEyeSite.angle,glasses);
+      glassesArm(side);
+    }
   }
   face.decal(g,-179,0,q => {
     q.m(-13,-4).q(-5,-7,0,-5).q(6,-7,13,-4).line(colors.brass,1.25);
     q.m(0,-3).q(0,1,-3,4).q(0,6,4,4).line(colors.skinShadow,1.2);
-    q.m(-7,10).q(2,12,8,8.5).m(-1,13).q(2.5,13,4.5,12.3).line(colors.skinShadow,1.18);
+    if(!expression) q.m(-7,10).q(2,12,8,8.5).m(-1,13).q(2.5,13,4.5,12.3).line(colors.skinShadow,1.18);
   });
+  if(expression){
+    const {smile,focus}=expression;
+    // In profile the visible corner wraps farther around the cheek.
+    const span=.54+.40*Math.abs(c)**5+.13*smile-.10*focus;
+    const lips=(angle:number)=>-167.3+.66*(1-(angle/span)**2)-2.4*smile*(angle/span)**2;
+    face.trace(p,range(-span-.025,span+.025,46).map(a=>[a,lips(a)]),0x784738,1.38,.62);
+    face.trace(p,range(-span*.43,span*.48,20).map(a=>[a,lips(a)+2.2+.35*focus]),colors.skinShadow,.82,.58);
+  }
   face.decal(g,-170.5,Math.PI,q => {
     q.m(-9,-2).q(-2,-7,5,-5).q(12,-3,13,2).q(5,5,-3,4).q(-10,3,-9,-2)
       .shape(colors.hair,1.3);
     q.m(-5,0).q(3,1,10,-1).line(colors.hairLight,1.25);
   });
   // Profile lips follow the near side and disappear at the rear tangent.
-  face.decal(g,-164,.96,q=>q.m(-2,0).q(1.5,1,5,-.7).line(colors.skinShadow,1.12));
-  face.decal(g,-164,-.96,q=>q.m(-2,0).q(1.5,1,5,-.7).line(colors.skinShadow,1.12));
+  if(!expression){
+    face.decal(g,-164,.96,q=>q.m(-2,0).q(1.5,1,5,-.7).line(colors.skinShadow,1.12));
+    face.decal(g,-164,-.96,q=>q.m(-2,0).q(1.5,1,5,-.7).line(colors.skinShadow,1.12));
+  }
   ear(near);
 }
 
@@ -738,7 +801,7 @@ export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphic
   limb(world,[headBase,mixPoint(headBase,neckBase,.48),neckBase],[10,9,11],colors.skin,1.55);
   drawShirt(g,rig.yaw,rig.projectSpine,detailed);
   drawArm(g,rig,near,0,sleeveOverlay,detailed);
-  headArt(g,rig.headYaw,headBase);
+  drawBookbinderHead(g,rig.headYaw,headBase,pose.headPitch,pose.face);
 }
 
 function mixPoint(a: Point, b: Point, t: number): Point {
