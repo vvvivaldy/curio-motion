@@ -114,8 +114,8 @@ function pen(g: Graphics, transform: Transform) {
       if (width) g.stroke({ color: outline, width, join: 'round', cap: 'round' });
       return p;
     },
-    line(color: number, width = 1.3) {
-      g.stroke({ color, width, join: 'round', cap: 'round' }); return p;
+    line(color: number, width = 1.3, alpha = 1) {
+      g.stroke({ color, width, alpha, join: 'round', cap: 'round' }); return p;
     },
     oval(x: number, y: number, rx: number, ry: number, fill: number, width = 0) {
       const k = .55228475;
@@ -327,11 +327,11 @@ function curvedSurface(rings: Ring[], yaw: number, project: Space) {
       paint();
     }
   };
-  const trace = (p: Pen, values: Array<Point>, color: number, width = 1.2, offset = .5) => {
+  const trace = (p: Pen, values: Array<Point>, color: number, width = 1.2, offset = .5, minExposure = 0) => {
     let from: Point | undefined;
     let drawn = false;
     for (const [angle, y] of values) {
-      if (exposed(y, angle) <= 0) { from = undefined; continue; }
+      if (exposed(y, angle) <= minExposure) { from = undefined; continue; }
       const at = point(y, angle, offset);
       if (from) { p.l(...at); drawn = true; }
       else p.m(...at);
@@ -339,13 +339,17 @@ function curvedSurface(rings: Ring[], yaw: number, project: Space) {
     }
     if (drawn) p.line(color, width);
   };
-  const decal = (g: Graphics, y: number, angle: number, art: (q: Pen) => void) => {
+  const decalSpace = (y: number, angle: number): Transform | undefined => {
     const visibility = exposed(y, angle);
     if (visibility < .015) return;
     const xScale = Math.min(1, visibility * 2.8);
     const [w, d] = profileAt(rings, y);
     const radius = Math.hypot(w * Math.cos(angle), d * Math.sin(angle));
-    art(pen(g, (x, v) => point(y + v, angle + x * xScale / radius, .45)));
+    return (x, v) => point(y + v, angle + x * xScale / radius, .45);
+  };
+  const decal = (g: Graphics, y: number, angle: number, art: (q: Pen) => void) => {
+    const transform = decalSpace(y, angle);
+    if (transform) art(pen(g, transform));
   };
   const envelope = (p: Pen, fill: number, width: number) => {
     const sides = rings.map(([y,w,d]) => {
@@ -368,7 +372,7 @@ function curvedSurface(rings: Ring[], yaw: number, project: Space) {
     }
     paint();
   };
-  return { point, decal, envelope, strip, trace, band };
+  return { point, decal, decalSpace, envelope, strip, trace, band };
 }
 
 function poseSpace(pose: ArtistPose, externalLegs = false) {
@@ -554,29 +558,48 @@ export function drawBookbinderHead(g:Graphics,yaw:number,centre:Point,pitch=0,ex
     const relief = smooth(Math.max(0,Math.min(1,(s+.45)/.44)));
     if (relief > 0) {
       const pureProfile = Math.abs(c);
-      const bridge = space(0,-188,21), sideWall = space(-3.8,-183,22.2);
-      const wide = 3.7 * (1 - pureProfile), base = space(wide,-174,21);
+      const bridge = space(0,-188,21);
+      const sideWall = expression ? space(near*7,-183,18.4) : space(-3.8,-183,22.2);
+      const wide = 3.7 * (1 - pureProfile);
+      const base = expression ? space(near*4.1,-174,18.6) : space(wide,-174,21);
       const ridge = space(0,-183,22+7*relief), tip = space(0,-178.5,22+14*relief);
       const low = space(2.2*(1-pureProfile),-174.2,22+9*relief);
       const under = space(-wide,-173,23+3*relief);
       p.m(...sideWall).q(...bridge,...ridge).q(...space(0,-181,24+12*relief),...tip)
         .q(...space(0,-175.4,22+15*relief),...low).q(...under,...base)
-        .q(...space(-2,-177,19),...sideWall).shape(colors.skin,0);
-      p.m(...bridge).q(...ridge,...tip).q(...space(1,-174,21+16*relief),...low)
-        .line(colors.skinShadow,.65+pureProfile*.85);
+        .q(...space(expression?near*6:-2,-177,19),...sideWall).shape(colors.skin,0);
+      if(expression){
+        // Let the lens recess behind the volume. Outline only the exposed nose tip;
+        // the short inner mark belongs to the same nose, below the frame.
+        if(pureProfile>.001) p.m(...ridge).q(...space(0,-181,24+12*relief),...tip)
+          .q(...space(1,-174,21+16*relief),...low).line(colors.skinShadow,pureProfile*1.16);
+        p.m(...space(near*3,-181,22.4)).q(...space(near*2.9,-176.7,24),...space(near*3.7,-174.6,23.8))
+          .q(...space(near*5.2,-173,23.7),...space(near*6.1,-174.6,23.5)).line(colors.skinShadow,1.1);
+      } else {
+        p.m(...bridge).q(...ridge,...tip).q(...space(1,-174,21+16*relief),...low)
+          .line(colors.skinShadow,.65+pureProfile*.85);
+      }
     }
   }
   if(!expression) drawNose();
-  const glasses=(q:Pen)=>q.m(-8.2,-2.1).q(-.5,-5.6,7.7,-2.4).q(9.5,1,6.5,4.1).q(.3,6.5,-5.7,4)
-    .q(-9,2,-8.2,-2.1).line(colors.brass,1.6);
+  const glasses=(q:Pen,alpha=1)=>q.m(-8.2,-2.1).q(-.5,-5.6,7.7,-2.4).q(9.5,1,6.5,4.1).q(.3,6.5,-5.7,4)
+    .q(-9,2,-8.2,-2.1).line(colors.brass,1.6,alpha);
   const glassesArm=(side:number)=>face.trace(p,range(.83,1.65,24)
     .map(a=>[a*side,-186.1+5*(a-.83)]),colors.brass,1.27,.56);
   for (const side of [-1,1]) {
     const smile=expression?.smile??0;
-    face.decal(g,-171-1.7*smile,side*1.05,q=>{
-      q.m(-8,-3).q(-3,-7-smile,3,-6-.5*smile).q(10,-3,7,1).q(1,6,-6,3)
-        .q(-8,1,-8,-3).shape(colors.skinLight,0);
-      q.m(-4,2).l(-3,2).m(0,2.5).l(1,2.5).m(3,1.5).l(4,1.5).line(colors.skinShadow,.75);
+    face.decal(g,-171-1.7*smile,side*(expression?1.17:1.05),q=>{
+      if(expression){
+        q.m(-7,-2.8).q(-3,-5.7,2.6,-5.4).q(8,-3.6,6.3,.9).q(3.5,3.9,-3.7,2.7)
+          .q(-7.9,1.4,-7,-2.8).shape(mixRgb(colors.skin,colors.skinLight,.58),0);
+        for(const [x,y] of [[-3,1],[.1,1.9],[3.1,1.25]]) {
+          q.oval(x,y,.39,.34,colors.skinShadow);
+        }
+      } else {
+        q.m(-8,-3).q(-3,-7,3,-6).q(10,-3,7,1).q(1,6,-6,3)
+          .q(-8,1,-8,-3).shape(colors.skinLight,0);
+        q.m(-4,2).l(-3,2).m(0,2.5).l(1,2.5).m(3,1.5).l(4,1.5).line(colors.skinShadow,.75);
+      }
     });
     face.decal(g,bookbinderEyeSite.height,side*bookbinderEyeSite.angle,q=>{
       if(!expression){
@@ -588,9 +611,9 @@ export function drawBookbinderHead(g:Graphics,yaw:number,centre:Point,pitch=0,ex
         return;
       }
       const {gaze,focus}=expression;
-      q.m(-7,-7+.52*focus-side*.91*focus)
-        .q(-.8,-10.2+2.1*focus-.8*smile,6,-8.3+1.45*focus+side*.91*focus)
-        .line(colors.hair,1.63);
+      q.m(-6.2,-5.4+.24*focus-side*.44*focus)
+        .q(-.8,-8+1.05*focus-.28*smile,5.4,-6.1+.6*focus+side*.44*focus)
+        .line(0x593a33,1.36);
       const eye=bookbinderEye(expression);
       const local=([x,y]:Point):Point=>[x,y+.78*(1-(x/6)**2)*(1-eye.open)+.21*x*gaze[1]];
       if(eye.aperture.length) closed(q,eye.aperture.map(local),0xf1dfbf);
@@ -604,24 +627,39 @@ export function drawBookbinderHead(g:Graphics,yaw:number,centre:Point,pitch=0,ex
     if(!expression) glassesArm(side);
   }
   if(expression){
+    const {height,angle}=bookbinderEyeSite;
+    const farFrame=face.decalSpace(height,-near*angle);
+    const nearFrame=face.decalSpace(height,near*angle);
+    // The farther rim comes into view beyond the bridge as the head turns.
+    const farRim=smooth(saturate((Math.abs(s)-.64)/.26));
+    if(farFrame&&farRim>0) glasses(pen(g,farFrame),farRim);
     drawNose();
-    for(const side of [-1,1]){
-      face.decal(g,bookbinderEyeSite.height,side*bookbinderEyeSite.angle,glasses);
-      glassesArm(side);
+    if(nearFrame){
+      const nearInner=near===1?nearFrame(-8.2,-2.1):nearFrame(7.7,-2.4);
+      const farInner=farFrame?.(near===1?7.7:-8.2,near===1?-2.4:-2.1);
+      const saddle=space(0,-186.3,23.5);
+      const [x,y]=mixPoint(nearInner,saddle,.54);
+      const control=mixPoint([x,y-.95],space(0,-188.9,24),farRim);
+      const end=farInner?mixPoint(saddle,farInner,farRim):saddle;
+      p.m(...nearInner).q(...control,...end).line(colors.brass,1.16);
+      glasses(pen(g,nearFrame));
+      glassesArm(near);
     }
+  } else {
+    face.decal(g,-179,0,q => {
+      q.m(-13,-4).q(-5,-7,0,-5).q(6,-7,13,-4).line(colors.brass,1.25);
+      q.m(0,-3).q(0,1,-3,4).q(0,6,4,4).line(colors.skinShadow,1.2);
+      q.m(-7,10).q(2,12,8,8.5).m(-1,13).q(2.5,13,4.5,12.3).line(colors.skinShadow,1.18);
+    });
   }
-  face.decal(g,-179,0,q => {
-    q.m(-13,-4).q(-5,-7,0,-5).q(6,-7,13,-4).line(colors.brass,1.25);
-    q.m(0,-3).q(0,1,-3,4).q(0,6,4,4).line(colors.skinShadow,1.2);
-    if(!expression) q.m(-7,10).q(2,12,8,8.5).m(-1,13).q(2.5,13,4.5,12.3).line(colors.skinShadow,1.18);
-  });
   if(expression){
     const {smile,focus}=expression;
     // In profile the visible corner wraps farther around the cheek.
-    const span=.54+.40*Math.abs(c)**5+.13*smile-.10*focus;
-    const lips=(angle:number)=>-167.3+.66*(1-(angle/span)**2)-2.4*smile*(angle/span)**2;
-    face.trace(p,range(-span-.025,span+.025,46).map(a=>[a,lips(a)]),0x784738,1.38,.62);
-    face.trace(p,range(-span*.43,span*.48,20).map(a=>[a,lips(a)+2.2+.35*focus]),colors.skinShadow,.82,.58);
+    const span=.48+.29*Math.abs(c)**5+.125*smile-.075*focus;
+    const lips=(angle:number)=>-167.4+.76*(1-(angle/span)**2)-2.85*smile*(angle/span)**2;
+    face.trace(p,range(-span,span,48).map(a=>[a,lips(a)]),0x784738,1.24,.26,.48);
+    face.trace(p,range(-span*.29,span*.31,24).map(a=>[a,lips(a)+2.35+.35*focus]),
+      mixRgb(colors.skin,colors.skinShadow,.75),.74,.22,.53);
   }
   face.decal(g,-170.5,Math.PI,q => {
     q.m(-9,-2).q(-2,-7,5,-5).q(12,-3,13,2).q(5,5,-3,4).q(-10,3,-9,-2)
