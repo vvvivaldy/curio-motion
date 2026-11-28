@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {add3,affineProject,dot3,sub3} from '../src/core/frame3';
 import {relativeAngle} from '../src/core/kinematics';
+import {isPinchPadCovered} from '../src/examples/hand-motion-study/art';
 import {handMotionStudySettings,handStudyViews} from '../src/examples/hand-motion-study/settings';
 import {handStudyPose,paperHalfThickness,paperNormal,studyMarks,tipOf,type Digit} from '../src/examples/hand-motion-study/pose';
 
@@ -42,7 +43,13 @@ for(let frame=0;frame<durationInFrames;frame+=.125){
       assert.ok(gap>=-tolerance);
       if(pose.paper.held) close(gap,0);
     }
-    if(pose.paper.held) gripContacts++;
+    if(pose.paper.held){
+      for(const view of handStudyViews){
+        assert.ok(isPinchPadCovered(pose,{...view,scale:1.78,origin:[0,0]}),
+          `The back pad protrudes from the card in ${view.title} at frame ${frame}`);
+      }
+      gripContacts++;
+    }
     if(frame<=studyMarks.pinchLift||frame>=studyMarks.pinchLand){
       close(Math.hypot(...sub3(pose.paper.grip,pose.paper.rest)),0);
     }else assert.ok(pose.paper.held&&pose.paper.grip[1]>=pose.paper.rest[1]);
@@ -50,7 +57,13 @@ for(let frame=0;frame<durationInFrames;frame+=.125){
 }
 assert.ok(pressContacts>0&&gripContacts>0);
 assert.ok(largestThumbBend<34*Math.PI/180,'Projected thumb joint acquires a sharp kink');
+const sideView={...handStudyViews[2],scale:1.78,origin:[0,0] as const};
+const heldThumb=at(studyMarks.pinchHeld).digits[4].joints;
+const [thumbBase,thumbPad]=[heldThumb[0],heldThumb[3]].map(point=>affineProject(point,sideView));
+const thumbSpan=Math.hypot(thumbPad[0]-thumbBase[0],thumbPad[1]-thumbBase[1]);
+const show26ThumbSpan=101.30316584193164;
+assert.ok(thumbSpan/show26ThumbSpan>=.6&&thumbSpan/show26ThumbSpan<=.75);
 assert.equal(at(studyMarks.pressDeep).button?.travel,7);
 close(at(studyMarks.pinchHeld).paper!.grip[1]-at(studyMarks.pinchHeld).paper!.rest[1],24);
 console.log('PASS hand motion study: fixed phalange lengths, isolated button contact and opposing paper pads',
-  {samples:durationInFrames*8,pressContacts,gripContacts,largestThumbBendDegrees:largestThumbBend*180/Math.PI});
+  {samples:durationInFrames*8,pressContacts,gripContacts,sideThumbRatio:thumbSpan/show26ThumbSpan,largestThumbBendDegrees:largestThumbBend*180/Math.PI});

@@ -18,8 +18,10 @@ export interface Digit {
 const along=(a:Vec3,b:Vec3,t:number)=>add3(a,scale3(sub3(b,a),t));
 const relax=[.32,.43,.54,.70] as const;
 const thumbRoot:Vec3=[-19,24,4];
-const thumbRadii=[10.4,7.3,5.7,4.65] as const;
-const thumbLengths=[22,19,17] as const;
+const thumbRadii=[9.4,6.8,5.1,4.3] as const;
+const thumbLengths=[18,13.5,11.5] as const;
+const pinchCurl=1.465;
+const foldedFingers=[1.06,1.13,1.2] as const;
 export const paperNormal:Vec3=unit3([-.79,0,.61]);
 export const paperAcross:Vec3=cross3([0,1,0],paperNormal);
 export const paperHalfThickness=.48;
@@ -42,25 +44,25 @@ function articulate(curl:readonly number[], fan:number):Digit[] {
 
 function thumb(fan:number,fold:number,opposition=0,index?:Digit):Digit {
   const mcpAxis=index
-    ? along([-.20,.755,.625],[-.17,.77,.61],opposition)
+    ? [-.17,.44,.882] as Vec3
     : along([-.52,.82,.16],[-.86,.48,.16],fan);
   const mcp=add3(thumbRoot,scale3(unit3(mcpAxis),thumbLengths[0]));
-  let tip=add3(mcp,along([-10-4*fan,30,5],[8,22,17],fold));
+  let tip=add3(mcp,along([-7-3*fan,21,3.5],[5.6,15.4,11.9],fold));
   if(index){
     const gap=index.radii[3]+thumbRadii[3]+2*paperHalfThickness;
     const pressed=add3(tipOf(index),scale3(paperNormal,gap));
-    const released=add3(pressed,add3(scale3(paperNormal,4.8),[0,-4.3,0]));
+    const released=add3(pressed,add3(scale3(paperNormal,4.15),[0,-4,0]));
     // Open beside the edge along the pad normal, with a small downward release.
     tip=along(released,pressed,opposition);
   }
-  const bend:Vec3=index?[-.16,.78,-.49]:[-.9,.22,.38];
+  const bend:Vec3=index?[-.1,-.63,.64]:[-.9,.22,.38];
   const ip=solveTwoBone(mcp,tip,thumbLengths[1],thumbLengths[2],bend);
   return {joints:[thumbRoot,mcp,ip,tip],radii:thumbRadii};
 }
 
 const pressContactIndex=articulate([.095,.79,.86,.94],.18)[0];
 const pressRoot:Vec3=add3(tipOf(pressContactIndex),[0,13+pressContactIndex.radii[3],0]);
-const pinchContactIndex=articulate([1.08,.59,.72,.85],.13)[0];
+const pinchContactIndex=articulate([pinchCurl,...foldedFingers],.13)[0];
 const pinchPaperRoot=add3(tipOf(pinchContactIndex),scale3(paperNormal,pinchContactIndex.radii[3]+paperHalfThickness));
 
 export const studyMarks={
@@ -101,7 +103,7 @@ export function handStudyPose(time:number):HandStudyPose {
   }
   const close=tween(frame,167,studyMarks.pinchTouch)*(1-tween(frame,studyMarks.pinchRelease,258));
   const lift=24*tween(frame,studyMarks.pinchLift,studyMarks.pinchHeld)*(1-tween(frame,229,studyMarks.pinchLand));
-  const digits=articulate([mix(.68,1.08,close),.59,.72,.85],.13);
+  const digits=articulate([mix(1.37,pinchCurl,close),...foldedFingers],.13);
   return {action:'pinch',digits:[...digits,thumb(.12,.15,close,pinchContactIndex)],turn:0,
-    wrist:add3([0,lift-4*(1-close),0],scale3(paperNormal,-2*(1-close))),paper:{grip:add3(pinchPaperRoot,[0,lift,0]),rest:pinchPaperRoot,held:frame>=studyMarks.pinchTouch&&frame<=studyMarks.pinchRelease}};
+    wrist:add3([0,lift-4*(1-close),0],scale3(paperNormal,-2.75*(1-close))),paper:{grip:add3(pinchPaperRoot,[0,lift,0]),rest:pinchPaperRoot,held:frame>=studyMarks.pinchTouch&&frame<=studyMarks.pinchRelease}};
 }

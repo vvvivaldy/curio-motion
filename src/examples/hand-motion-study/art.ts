@@ -269,39 +269,58 @@ function button(g:Graphics,view:View,root:Vec3,travel:number) {
 const paperPoint=(root:Vec3,x:number,y:number,depth:number)=>add3(add3(root,scale3(paperAcross,x)),
   add3([0,y,0],scale3(paperNormal,depth)));
 
+const tagBottom=-7;
+const tagRight=16;
+const tagOutline:readonly Point2[]=[[tagRight,32],[-31,32],[-48,21],[-48,tagBottom],[tagRight,tagBottom]];
+
+function tagFace(root:Vec3,depth:number) {
+  return tagOutline.map(([x,y])=>paperPoint(root,x,y,depth));
+}
+
 function ticketStand(g:Graphics,view:View,root:Vec3) {
   const at=(x:number,y:number,z:number)=>paperPoint(root,x,y,z);
-  const top=[at(-49,-31,-4),at(-26,-31,-4),at(-26,-31,3),at(-49,-31,3)];
-  const a=at(-46,-31,-2),b=at(-31,-31,-2),c=at(-31,-64,-2),d=at(-46,-64,-2);
+  const foot=tagBottom-57;
+  const top=[at(-49,tagBottom,-4),at(-26,tagBottom,-4),at(-26,tagBottom,3),at(-49,tagBottom,3)];
+  const a=at(-46,tagBottom,-2),b=at(-31,tagBottom,-2),c=at(-31,foot,-2),d=at(-46,foot,-2);
   const front=dot3(paperNormal,affineViewRay(view))>0;
   const face=[a,b,c,d].map(point=>add3(point,scale3(paperNormal,front?3:-3)));
-  surface(g,[at(-53,-64,-6),at(-24,-64,-6),at(-24,-64,4),at(-53,-64,4)],view,0xb19869);
+  surface(g,[at(-53,foot,-6),at(-24,foot,-6),at(-24,foot,4),at(-53,foot,4)],view,0xb19869);
   surface(g,face,view,0xaf9166);
   surface(g,top,view,0xd8bb82);
+}
+
+export function isPinchPadCovered(pose:HandStudyPose,view:AffineView) {
+  const {paper}=pose;
+  if(!paper) return false;
+  const projection={...view,flip:false};
+  const front=dot3(paperNormal,affineViewRay(view))>0;
+  const backDigit=pose.digits[front?0:4];
+  const outline=tagFace(paper.grip,front?paperHalfThickness:-paperHalfThickness).map(p=>project(p,projection));
+  const pad=ball(add3(pose.wrist,tipOf(backDigit)),backDigit.radii[3]);
+  return projectedHull([pad],projection,1.15)
+    .every(p=>clipConvex([p],outline).length>0);
 }
 
 function ticket(g:Graphics,view:View,grip:Vec3,thumbPad:Vec3,thumbRadius:number) {
   const front=dot3(paperNormal,affineViewRay(view))>=0;
   const at=(x:number,y:number,depth=0)=>paperPoint(grip,x,y,depth);
-  const shape=(depth:number)=>[at(7,8,depth),at(-31,8,depth),at(-48,-3,depth),
-    at(-48,-31,depth),at(7,-31,depth)];
   const thickness=front?paperHalfThickness:-paperHalfThickness;
-  surface(g,shape(-thickness),view,0x735e4d);
-  surface(g,shape(thickness),view,front?0x2e5851:0x497466);
+  surface(g,tagFace(grip,-thickness),view,0x735e4d);
+  surface(g,tagFace(grip,thickness),view,front?0x2e5851:0x497466);
   const fine=thickness*1.02;
   if(front){
     const gap=dot3(sub3(thumbPad,grip),paperNormal)-thumbRadius-paperHalfThickness;
     const centreY=thumbPad[1]-grip[1];
     const shadow=Array.from({length:20},(_,i)=>{
       const angle=i*Math.PI/10;
-      return project(at(-1+4.8*Math.cos(angle),centreY-1+4.9*Math.sin(angle),fine),view);
+      return project(at(-1+4.8*Math.cos(angle),Math.max(tagBottom+.45,centreY-1+4.9*Math.sin(angle)),fine),view);
     });
     g.poly(shadow.flat()).fill({color:0x142b26,alpha:.12+.33*(1-tween(gap,0,3))});
   }
-  line(g,[at(-35,0,fine),at(-9,0,fine)],view,0xdfc994,1.8);
-  line(g,[at(-36,-9,fine),at(-7,-9,fine)],view,0xd5c592,1.25);
-  line(g,[at(-35,-15,fine),at(-20,-15,fine)],view,0xc0c6a2,1.15);
-  const hole=Array.from({length:13},(_,i)=>at(-38+2.2*Math.cos(i*Math.PI/6),-4+2.2*Math.sin(i*Math.PI/6),fine));
+  line(g,[at(-35,24,fine),at(-9,24,fine)],view,0xdfc994,1.8);
+  line(g,[at(-36,15,fine),at(-7,15,fine)],view,0xd5c592,1.25);
+  line(g,[at(-35,8,fine),at(-20,8,fine)],view,0xc0c6a2,1.15);
+  const hole=Array.from({length:13},(_,i)=>at(-38+2.2*Math.cos(i*Math.PI/6),18+2.2*Math.sin(i*Math.PI/6),fine));
   surface(g,hole,view,0xd9bc86,.6);
 }
 
