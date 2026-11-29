@@ -70,7 +70,7 @@ function arm(g:Graphics,part:LighthousePose['arms'][number],p:Projection,near:bo
 }
 
 function body(g:Graphics,pose:LighthousePose,p:Projection) {
-  const {root,heading} = pose;
+  const {torsoRoot:root,heading} = pose;
   const local = (lat:number,y:number,fwd:number) => p(localPoint(root,heading,lat,y,fwd));
   const band = (height:number,width:number,depth:number,forward:number) => {
     const ring = Array.from({length:48},(_,i) => {
@@ -142,7 +142,7 @@ function body(g:Graphics,pose:LighthousePose,p:Projection) {
 }
 
 function head(g:Graphics,pose:LighthousePose,p:Projection) {
-  const {root,heading,headHeading,cameraX} = pose;
+  const {torsoRoot:root,heading,headHeading,cameraX} = pose;
   const center = localPoint(root,heading,0,266,6);
   const [cx,cy] = p(center);
   const scale = projectionScale(center[2]);

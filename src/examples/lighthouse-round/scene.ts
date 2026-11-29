@@ -16,10 +16,10 @@ export const lighthouseRoundScene:SceneDefinition<LighthousePose,ReturnType<type
   settings:lighthouseRoundSettings,
   pose:lighthousePose,
   createDrawing,
-  draw({root,harbor,shadows,box,keeper,foreground},pose) {
+  draw({root,harbor,shadows,box,keeper,foreground},pose,{time}) {
     const p = (world:Parameters<typeof project>[0]) => project(world,pose.cameraX);
     for (const layer of [harbor,shadows,box,keeper,foreground]) layer.clear();
-    paintHarbor(harbor,p);
+    paintHarbor(harbor,p,time);
     paintShadows(shadows,p,pose);
     paintCrate(box,p);
     paintKeeper(keeper,pose);

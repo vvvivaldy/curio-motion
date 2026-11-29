@@ -63,13 +63,36 @@ function sea(g:Graphics,p:Projection) {
   }
 }
 
-function lighthouse(g:Graphics,p:Projection) {
+const lantern = {x:925,y:491,z:1480};
+
+function lanternSweep(g:Graphics,p:Projection,angle:number) {
+  const ray = (reach:number,edge:number) => p([
+    lantern.x+reach*Math.cos(angle),
+    lantern.y+edge*(12+reach*.065),
+    lantern.z+reach*Math.sin(angle),
+  ]);
+  const frontLight = (1-Math.sin(angle))*.5;
+  const range = 1180;
+  const slices = 14;
+  for (const [spread,strength,color,falloff] of [[1,.24,0xfff0ba,1.7],[.56,.29,0xfff6d2,2.4]] as const) {
+    for (let i=0;i<slices;i++) {
+      const from = i/slices*range, to = (i+1)/slices*range;
+      const fade = (1-(i+.5)/slices)**falloff;
+      g.poly([ray(from,-spread),ray(to,-spread),ray(to,spread),ray(from,spread)].flat())
+        .fill({color,alpha:strength*fade*(.93+.31*frontLight)});
+    }
+  }
+}
+
+function lighthouse(g:Graphics,p:Projection,time:number) {
   const island = (pts:readonly Vec3[],fill:number) => polygon(g,pts.map(p),fill);
   island([[595,-65,1470],[656,-21,1500],[727,14,1460],[804,31,1470],[955,26,1450],[1030,3,1440],
     [1162,6,1490],[1250,-28,1420],[1316,-52,1420],[1290,-72,1390],[650,-74,1400]],0x576f6b);
   island([[595,-65,1470],[721,-43,1390],[814,-52,1360],[938,-34,1380],[1087,-52,1360],
     [1243,-48,1370],[1316,-52,1420],[1290,-79,1390],[653,-79,1400]],0x4b6665);
-  const z=1480,x=925;
+  const {x,z} = lantern;
+  const angle = time/8.4*(2*Math.PI)+.42;
+  lanternSweep(g,p,angle);
   const face = (pts:readonly Point2[],color:number,pen?:Pen) =>
     polygon(g,pts.map(([dx,y])=>p([x+dx,y,z])),color,pen);
   const towerPen = {color:0x56635d,width:1.45};
@@ -83,6 +106,9 @@ function lighthouse(g:Graphics,p:Projection) {
   face([[-7,229],[7,229],[7,255],[-7,255]],0x586765);
   face([[-44,454],[43,454],[36,525],[-36,525]],0xfae2a3,towerPen);
   face([[7,458],[36,458],[31,521],[8,521]],0xffebb9);
+  const glow = p([x+18*Math.cos(angle),lantern.y,z]);
+  const frontLight = (1-Math.sin(angle))*.5;
+  g.ellipse(...glow,4.5+frontLight*2,7.4).fill({color:0xfff5cc,alpha:.45+frontLight*.4});
   for (const offset of [-23,0,22]) line(g,[p([x+offset,455,z]),p([x+offset,525,z])],{color:0x646559,width:1.5});
   face([[-58,437],[60,437],[60,452],[-58,452]],0x586460,towerPen);
   face([[-50,525],[50,525],[7,556],[-8,556]],0x596a68,towerPen);
@@ -116,6 +142,8 @@ function boards(g:Graphics,p:Projection) {
   line(g,[floor(pier.left,pier.far),floor(pier.right,pier.far)],{color:0x6b6452,width:4});
 }
 
+const ropeSeat = (high:number) => high-31;
+
 function rail(g:Graphics,p:Projection,posts:readonly number[],z:number,high:number) {
   const band = (x:number,x2:number,y:number,width:number,front:number,rear:number,fill:number) =>
     polygon(g,[p([x,y,front]),p([x2,y,front]),p([x2,y+width,rear]),p([x,y+width,rear])],
@@ -124,7 +152,7 @@ function rail(g:Graphics,p:Projection,posts:readonly number[],z:number,high:numb
     const x1=posts[i], x2=posts[i+1];
     band(x1,x2,high-13,12,z+2,z+14,0x907d62);
     band(x1,x2,high-13,12,z+2,z+2,0x746a57);
-    const a=p([x1,high-32,z]),b=p([x2,high-32,z]);
+    const a=p([x1,ropeSeat(high),z]),b=p([x2,ropeSeat(high),z]);
     const mid=p([(x1+x2)/2,high-57,z]);
     for (const [color,width] of [[0x665b4d,5.4],[0xd0ab76,3.4]] as const) {
       g.moveTo(...a).quadraticCurveTo(...mid,...b).stroke({color,width,cap:'round'});
@@ -132,17 +160,45 @@ function rail(g:Graphics,p:Projection,posts:readonly number[],z:number,high:numb
   }
   for (const x of posts){
     const point = (dx:number,y:number,dz=0) => p([x+dx,y,z+dz]);
-    polygon(g,[point(-8,0),point(8,0),point(18,6,13),point(18,high+9,14),point(8,high+14),point(-8,high+12)],
-      0x6e6552,{color:ink,width:1.6});
-    polygon(g,[point(-8,0),point(8,0),point(8,high+11),point(-8,high+12)],0x958264);
-    polygon(g,[point(-8,high+12),point(8,high+12),point(18,high+19,14),point(2,high+19,14)],
-      0xbca27b,{color:ink,width:1.4});
+    const top = high+12;
+    const nearLeft = point(-8,top), nearRight = point(8,top);
+    const farRight = point(17,top,14), farLeft = point(1,top,14);
+    const frontBaseLeft = point(-8,0), frontBaseRight = point(8,0), rearBaseRight = point(17,0,14);
+    const postPen = {color:ink,width:1.45};
+    polygon(g,[frontBaseRight,rearBaseRight,farRight,nearRight],0x6e6552,postPen);
+    polygon(g,[frontBaseLeft,frontBaseRight,nearRight,nearLeft],0x958264,postPen);
+    polygon(g,[nearLeft,nearRight,farRight,farLeft],0xbca27b,postPen);
     line(g,[point(-3,high-8),point(-4,16)],{color:0xbe9b71,width:1.2,alpha:.7});
-    for(const y of [high-23,high-33]) line(g,[point(-8,y),point(8,y-2)],{color:0xb79b6f,width:2.1});
+    for(const y of [ropeSeat(high)+8,ropeSeat(high)]) {
+      line(g,[point(-8,y),point(8,y-1),point(17,y-1,14)],{color:0xb79b6f,width:2.1});
+    }
   }
 }
 
-export function paintHarbor(g:Graphics,p:Projection) {
+function birds(g:Graphics,p:Projection,time:number) {
+  const flock = [
+    {x:-1010,y:562,z:2320,span:60,phase:.3,speed:114},
+    {x:-873,y:607,z:2440,span:52,phase:1.8,speed:109},
+    {x:-688,y:531,z:2580,span:46,phase:3.1,speed:106},
+  ];
+  for (const {x,y,z,span,phase,speed} of flock) {
+    const beat = time*9.5+phase;
+    const glide = .35+.65*(.5+.5*Math.sin(time*1.1+phase))**2;
+    const wing = Math.sin(beat)*.49*glide;
+    const [sx,sy] = p([x+time*speed,y+10*Math.sin(time*.95+phase)+2*Math.sin(beat)*glide,z]);
+    const width = span*projectionScale(z);
+    const at = (dx:number,dy:number):Point2 => [sx+width*dx,sy+width*dy];
+    const color = 0x536c6b;
+    g.moveTo(...at(-.08,0)).quadraticCurveTo(...at(-.45,-.22-wing*.50),...at(-1,-.14-wing))
+      .quadraticCurveTo(...at(-.57,.04-wing*.54),...at(-.13,.10)).closePath().fill(color);
+    g.moveTo(...at(.03,-.07)).quadraticCurveTo(...at(.43,-.29-wing*.54),...at(.76,-.30-wing*.86))
+      .quadraticCurveTo(...at(.59,-.07-wing*.56),...at(.07,.05)).closePath().fill(color);
+    g.moveTo(...at(-.31,.13)).quadraticCurveTo(...at(.10,-.13),...at(.44,-.08))
+      .quadraticCurveTo(...at(.31,.07),...at(-.31,.13)).closePath().fill(color);
+  }
+}
+
+export function paintHarbor(g:Graphics,p:Projection,time:number) {
   for (let i=0; i<56; i++) g.rect(0,i*6,1280,6.2).fill(hue(skyA,skyB,i/55));
   const sun = p([540,495,3420]);
   g.circle(...sun,66).fill({color:0xffe8b0,alpha:.21});
@@ -152,12 +208,8 @@ export function paintHarbor(g:Graphics,p:Projection) {
   }
   coast(g,p);
   sea(g,p);
-  lighthouse(g,p);
-  for (const [x,y,size] of [[-1010,545,1],[-890,586,.72],[-738,522,.56]] as const) {
-    const [a,b] = p([x,y,2320]);
-    g.moveTo(a-22*size,b+1).quadraticCurveTo(a-9*size,b-8*size,a,b+2)
-      .quadraticCurveTo(a+10*size,b-9*size,a+21*size,b-2).stroke({color:0x5a7270,width:1.7,cap:'round'});
-  }
+  lighthouse(g,p,time);
+  birds(g,p,time);
   boards(g,p);
   rail(g,p,[-1050,-695,-326,88,491,862,1215],pier.far,92);
 }
@@ -225,8 +277,8 @@ export function paintForeground(g:Graphics,p:Projection) {
     line(g,points.map(p),{color:0xb59a71,width:8});
     line(g,points.map(([x,y,z])=>p([x,y+2,z])),{color:0xd0b487,width:2.2});
   };
-  rope([[-780,45,-280],[-622,23,-266],[-530,29,-259],[-444,43,-254]]);
+  rope([[-780,45,-280],[-622,13,-266],[-530,16,-259],[-446,ropeSeat(56),-254]]);
   rail(g,p,[-446],-254,56);
-  rope([[378,46,-242],[473,22,-266],[552,21,-277],[677,49,-289]]);
+  rope([[378,ropeSeat(58),-242],[473,16,-266],[552,13,-277],[677,49,-289]]);
   rail(g,p,[378],-242,58);
 }

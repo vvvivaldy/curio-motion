@@ -36,9 +36,9 @@ const walk = {start:.62,end:11.20,ramp:.67};
 const stepCount = 22;
 const stepTime = (walk.end - walk.start) / stepCount;
 const passingTurnStep = 11;
-const standingHipHeight = 174;
-const walkingHipHeight = 165;
-export const legLengths = [75,79] as const;
+const standingHipHeight = 161;
+const walkingHipHeight = 149.5;
+export const legLengths = [69,73] as const;
 const stepWidth = 14;
 
 function routeAt(station:number) {
@@ -133,6 +133,7 @@ export function lighthousePose(time:number) {
     (1-tween(station,straight+turnLength-49,straight+turnLength+40));
   const hipHeight = mix(standingHipHeight,walkingHipHeight-6.5*turning,moving);
   const root = localPoint([body.x,0,body.z],body.heading,sway,elevation,0);
+  const torsoRoot = localPoint(root,body.heading,0,-13,0);
   const headHeading = routeAt(travelDistance(time + .16)).heading - .095*Math.cos(Math.PI*gait)*moving;
   const cameraX = mix(-172-cameraSlide/2,-172+cameraSlide/2,tween(time,.1,11.85));
   const legs = sides.map(side => {
@@ -145,7 +146,7 @@ export function lighthousePose(time:number) {
   const arms = sides.map(side => {
     const sign = sideSign[side];
     const drive = Math.cos(Math.PI*(gait-.10))*moving*sign;
-    const shoulder = localPoint(root,body.heading,26*sign,231,3);
+    const shoulder = localPoint(torsoRoot,body.heading,26*sign,231,3);
     const angle = .08 + .21*drive;
     const elbow = localPoint(shoulder,body.heading,2.3*sign,-37*Math.cos(angle),37*Math.sin(angle));
     const lower = angle + .25 + .055*drive;
@@ -153,7 +154,7 @@ export function lighthousePose(time:number) {
     const knuckles = localPoint(wrist,body.heading,1*sign,-12*Math.cos(lower),12*Math.sin(lower));
     return {side,shoulder,elbow,wrist,knuckles};
   });
-  return {cameraX,root,heading:body.heading,headHeading,legs,arms,far:body.z > crate.back};
+  return {cameraX,root,torsoRoot,heading:body.heading,headHeading,legs,arms,far:body.z > crate.back};
 }
 
 export type LighthousePose = ReturnType<typeof lighthousePose>;
