@@ -70,7 +70,7 @@ export function makeBench(root:Container, detailed = false) {
   return {table:table.container,...makeAtlasCover(table.container,detailed)};
 }
 
-export function makeAtlasCover(root:Container,detailed = false) {
+export function makeAtlasCover(root:Container,detailed = false,finish = false) {
   const book = createIllustratedObject(root,{id:'ledger',frame:{origin:[0,-4],angle:0,scale:1},anchors:{base:[0,0]},regions:{title:{x:-21,y:-44,width:42,height:16}}});
   const b = book.art;
   b.roundRect(-27,-67,54,67,2).fill(0x2e534b).stroke({color:0x263e39,width:1.5});
@@ -91,6 +91,16 @@ export function makeAtlasCover(root:Container,detailed = false) {
     b.poly([1.5,-26,3,-21.3,7.4,-20,3,-18.6,1.5,-14.1,-.05,-18.6,-4.4,-20,-.05,-21.3])
       .fill(0xc1ad7c);
     b.circle(1.5,-20,1.05).fill(0x3b6458);
+  }
+  if(finish) {
+    // The cover has a pressed border and rubbed edges, inset from the silhouette and the lettering.
+    b.roundRect(-18.5,-60.5,40,55,1.5).stroke({color:0x193e38,width:1.12,alpha:.83});
+    b.moveTo(19.7,-57).quadraticCurveTo(20.5,-52.6,20.5,-46)
+      .moveTo(20.5,-26).quadraticCurveTo(20.5,-19,19.8,-13)
+      .stroke({color:0x85937a,width:.82,alpha:.72,cap:'round'});
+    b.moveTo(-15.1,-8.4).quadraticCurveTo(-7.2,-7.4,-.1,-7.4)
+      .moveTo(8.5,-7.4).quadraticCurveTo(13.8,-7.5,17.3,-8.9)
+      .stroke({color:0x98a085,width:.72,alpha:.43,cap:'round'});
   }
   const title = book.addLabel({id:'book-title',text:'ATLAS',region:'title',fontSize:10,minFontSize:6,padding:1,style:{fill:0xf2d9a2,letterSpacing:.3}});
   if (detailed) title.resolution = 3;

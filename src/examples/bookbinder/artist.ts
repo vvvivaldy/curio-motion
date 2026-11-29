@@ -434,7 +434,7 @@ export function artistRightShoulder(pose: ArtistPose): Point {
   return artistShoulder(pose, 'right');
 }
 
-function drawShirt(g: Graphics, yaw: number, project: Space, detailed: boolean) {
+function drawShirt(g: Graphics, yaw: number, project: Space, detailed: boolean, finish: boolean) {
   const p = pen(g, flat), shirt = curvedSurface(torso, yaw, project);
   shirt.envelope(p, colors.linen, 2.0);
   shirt.strip(p, range(-152, -77, 30), () => [1.44,3.12], colors.linenDark);
@@ -457,9 +457,13 @@ function drawShirt(g: Graphics, yaw: number, project: Space, detailed: boolean) 
   if (detailed) {
     // The fold and inset hem follow the same curved cloth as the apron.
     fabric.strip(p, range(-103,-70,15), y => [.50 + .10*Math.cos(y*.11), .86 + .10*Math.cos(y*.11)], 0x53736a, .48);
-    for (let start = -1.62; start < 1.53; start += .21) {
-      fabric.trace(p, range(start,start+.11,2).map(angle => [angle,-70.6 - Math.cos(angle)]),
-        0x91a28b,.66,.55);
+    for (let start = -1.62; start < 1.53; start += finish ? .28 : .21) {
+      fabric.trace(p, range(start,start+(finish?.16:.11),2).map(angle => [angle,-70.6 - Math.cos(angle)]),
+        0x91a28b,finish?.84:.66,.55);
+    }
+    if(finish){
+      fabric.trace(p,range(-1.65,1.65,60).map(a=>[a,-73-1.1*Math.cos(a)]),0x304d48,.72,.51);
+      fabric.trace(p,range(.94,1.09,22).map((a,i)=>[a,-113+i*1.68]),0x759085,.85,.84);
     }
     fabric.trace(p, range(-.64,-.53,10).map((angle,i) => [angle,-126 + 12*i/10]), 0x769087,.72,.46);
   }
@@ -700,7 +704,7 @@ function palm(g: Graphics, wrist: Point, axis: Point, side: Side, reach: number,
   if (side === 1) p.m(-7.5,6).q(-6.8,6.5,-6.2,7.4).line(colors.bone,1.5);
 }
 
-function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0, sleeveOverlay?:Graphics, detailed = false) {
+function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, opening = 0, sleeveOverlay?:Graphics, detailed = false, finish = false) {
   const { projectUpper: project, reach, bend, armDrive, armSwing, depth } = rig;
   const p = pen(g, flat);
   const effort = side === 1 ? reach * (1 - .80 * bend) : 0;
@@ -758,9 +762,13 @@ function drawArm(g: Graphics, rig: ReturnType<typeof poseSpace>, side: Side, ope
       .q(...cloth(.19,-4.1),...cloth(.15,-6)).shape(warmFold,0);
     sleevePen.m(...cloth(.22,5.8)).q(...cloth(.48,2.7),...cloth(.64,5.5))
       .line(mixRgb(colors.linenDark,colors.linen,.42),.68);
+    const seam=(offset:number)=>cloth(.68+(finish ? (1-(offset/8)**2)*(.046+.013*compression) : 0),offset);
+    if(finish) sleevePen.m(...seam(-7.6)).q(...seam(0),...seam(7.6))
+      .line(mixRgb(colors.linenDark,colors.linen,.58),.56);
     for (const offset of [-6,-3,0,3,6]) {
-      sleevePen.m(...cloth(.68,offset-.72)).l(...cloth(.68,offset+.72))
-        .line(mixRgb(colors.linenDark,colors.linenLight,.38),.74);
+      const half=finish?.94:.72;
+      sleevePen.m(...seam(offset-half)).l(...seam(offset+half))
+        .line(mixRgb(colors.linenDark,colors.linenLight,.38),finish?.91:.74);
     }
   }
   sleevePen.m(...add(cuff,scaled(n,-8))).q(...add(cuff,scaled(a,2)),...add(cuff,scaled(n,8)))
@@ -778,7 +786,8 @@ function mixRgb(a: number, b: number, t: number) {
   return channel(16)<<16 | channel(8)<<8 | channel(0);
 }
 
-export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphics, detailed = false): void {
+export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphics, detail:boolean|'workshop'=false): void {
+  const finish=detail==='workshop',detailed=Boolean(detail);
   const { facing, walking } = pose;
   const rig = poseSpace(pose), world = pen(g, flat);
   const drawLeg = (side: Side) => {
@@ -833,12 +842,12 @@ export function drawArtist(g: Graphics, pose: ArtistPose, sleeveOverlay?:Graphic
   const farArmOpening = pose.view === 'threeQuarter'
     ? 2 * Math.max(0,-rig.lateralX) * Math.abs(rig.forwardX) * (1 - rig.bend)
     : 0;
-  drawArm(g,rig,far,farArmOpening,sleeveOverlay,detailed);
+  drawArm(g,rig,far,farArmOpening,sleeveOverlay,detailed,finish);
   const headBase = rig.projectUpper(0,-160,0);
   const neckBase = rig.projectUpper(0,-145,-1);
   limb(world,[headBase,mixPoint(headBase,neckBase,.48),neckBase],[10,9,11],colors.skin,1.55);
-  drawShirt(g,rig.yaw,rig.projectSpine,detailed);
-  drawArm(g,rig,near,0,sleeveOverlay,detailed);
+  drawShirt(g,rig.yaw,rig.projectSpine,detailed,finish);
+  drawArm(g,rig,near,0,sleeveOverlay,detailed,finish);
   drawBookbinderHead(g,rig.headYaw,headBase,pose.headPitch,pose.face);
 }
 

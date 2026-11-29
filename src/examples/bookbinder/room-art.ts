@@ -71,7 +71,7 @@ function courtyard(g:Graphics) {
   }
 }
 
-function frameAndWall(g:Graphics,wallBase:number) {
+function frameAndWall(g:Graphics,wallBase:number,finish=false) {
   const {x,y,w,h}=windowBox;
   const zone=0xded1af;
   g.rect(-240,-160,1440,160+y).fill(zone);
@@ -107,7 +107,7 @@ function frameAndWall(g:Graphics,wallBase:number) {
   // A narrow peg rail and the bindery's hanging awls.
   g.rect(325,91,165,15).fill(0x9b7454);
   g.rect(325,91,165,3).fill(0xc4a67e);
-  for(const [px,size] of [[341,33],[355,25],[370,37],[387,23],[469,31]]) {
+  for(const [px,size] of [[341,33],[355,25],[370,finish?23:37],[387,23],[469,31]]) {
     g.circle(px,101,2).fill(0x543b30);
     g.roundRect(px-3,105,6,size,2).fill(px%2?0x735545:0xa8774e);
     line(g,[[px,104+size],[px-1,114+size]],0x536460,1.5);
@@ -211,7 +211,7 @@ function plankFloor(g:Graphics,project:Project,wallDepth:number,lit=false) {
   face(g,[[daylight,ground,wallDepth],[daylight+268,ground,wallDepth],[daylight+526,ground,-318],[daylight+122,ground,-318]],project,0xffe4a9,.29);
 }
 
-function desk(g:Graphics,project:Project,legacyShadow=true) {
+function desk(g:Graphics,project:Project,legacyShadow=true,finish=false) {
   const {left,right,back,front}=deskRange;
   face(g,[[left-9,ground,front-8],[right+6,ground,front-8],[right+22,ground,back+42],[left+15,ground,back+42]],project,0x503d32,.18);
   for(const z of [back-12,front+12]){
@@ -228,13 +228,35 @@ function desk(g:Graphics,project:Project,legacyShadow=true) {
   face(g,[[left,worktop,front],[right,worktop,front],[right,worktop,back],[left,worktop,back]],project,0xc99a64);
   face(g,[[left,worktop,front],[right,worktop,front],[right,worktop-12,front],[left,worktop-12,front]],project,wood);
   line(g,[project([left,worktop,0]),project([right,worktop,0])],0xe2bb85,1.5);
-  for(let i=0;i<13;i++){
-    const x=left+6+i*15,z=13+(i*37)%115;
-    line(g,[project([x,worktop,z]),project([x+Math.min(32,right-x-1),worktop,z+1.8])],0x925f40,.8,.62);
-  }
-  for(let i=0;i<5;i++){
-    const x=left+12+i*38;
-    line(g,[project([x,worktop-5-i%3,0]),project([x+28,worktop-6-i%3,0])],0xd6a779,.8,.64);
+  if(finish){
+    const [x0,y0]=project([0,worktop,45]),[x1,y1]=project([0,worktop+1,45]);
+    const unit=Math.hypot(x1-x0,y1-y0);
+    for(const [from,to,depth,wave] of [[-66,117,18,2],[-67,91,39,-2],[-34,120,63,2.4],
+      [-67,70,91,2.7],[-20,120,112,-2.2],[-67,109,140,1.9]]){
+      const points=Array.from({length:13},(_,i)=>{
+        const u=i/12;
+        return project([from+(to-from)*u,worktop,depth+wave*Math.sin(u*Math.PI*2)]);
+      });
+      line(g,points,0x906343,Math.max(.85,.69*unit),.53);
+    }
+    const knot=(size:number)=>Array.from({length:21},(_,i)=>{
+      const a=i/20*Math.PI*2;
+      return project([94+size*9*Math.cos(a),worktop,36+size*6*Math.sin(a)]);
+    });
+    for(const size of [1,.55]) line(g,knot(size),0x9b6d47,Math.max(.7,.51*unit),.57);
+    for(const [from,to,y] of [[-68,21,-111],[27,123,-113],[-49,123,-115]]){
+      line(g,[[from,y,0] as Vec3,[(from+to)/2,y-.55,0] as Vec3,[to,y+.4,0] as Vec3].map(project),
+        0xedc698,Math.max(.85,.60*unit),.58);
+    }
+  } else {
+    for(let i=0;i<13;i++){
+      const x=left+6+i*15,z=13+(i*37)%115;
+      line(g,[project([x,worktop,z]),project([x+Math.min(32,right-x-1),worktop,z+1.8])],0x925f40,.8,.62);
+    }
+    for(let i=0;i<5;i++){
+      const x=left+12+i*38;
+      line(g,[project([x,worktop-5-i%3,0]),project([x+28,worktop-6-i%3,0])],0xd6a779,.8,.64);
+    }
   }
   if (legacyShadow) g.ellipse(...project([-96,ground+.2,0]),29,4).fill({color:0x51402e,alpha:.26});
 }
@@ -373,7 +395,7 @@ export const deskRange={left:-75,right:130,front:0,back:158} as const;
 // Keep the paper stock behind the turning lane, before the cabinet.
 export const roomStockDepth=326;
 
-export function createRoomCameraArt(root:Container,action:Container,walker?:Graphics) {
+export function createRoomCameraArt(root:Container,action:Container,walker?:Graphics,finish=false) {
   const depths=[...roomDepths[10].slice(0,6),roomStockDepth,...roomDepths[10].slice(7)];
   const wallDepth=depths[3], cabinetDepth=depths[5], stockDepth=depths[6];
   const floor=layer(root);
@@ -385,7 +407,7 @@ export function createRoomCameraArt(root:Container,action:Container,walker?:Grap
     layer(outside,g=>{g.rect(-850,-550,2600,1400).fill(0xa2c0bd);sky(g);}),
     layer(outside,rooftops),layer(outside,courtyard),
   ];
-  const wall=layer(root,g=>frameAndWall(g,roomProject([0,ground,wallDepth],0)[1]));
+  const wall=layer(root,g=>frameAndWall(g,roomProject([0,ground,wallDepth],0)[1],finish));
   const shelf=layer(root,shelves);
   const cabinetSides=layer(root);
   const cabinetFace=layer(root,g=>cabinetFront(g,737,roomProject([0,ground,cabinetDepth],0)[1]-93));
@@ -406,7 +428,7 @@ export function createRoomCameraArt(root:Container,action:Container,walker?:Grap
     mask.clear().rect(wall.x+x*wall.scale.x,wall.y+y*wall.scale.y,w*wall.scale.x,h*wall.scale.y).fill(0xffffff);
     plankFloor(floor.clear(),project,wallDepth,true);
     cabinetVolume(cabinetSides.clear(),cabinetDepth,project);
-    desk(table.clear(),project,false);
+    desk(table.clear(),project,false,finish);
     receiver.clear();
     for(const point of contacts.boots) softShadow(receiver,point,19,18,.64,project);
     for(const z of [12,146]){

@@ -26,6 +26,7 @@ import { seriousBoarSettings } from './serious-boar/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
  'hand-motion-study':{beta:true,hidden:true,title:'Кисть в движении',settings:handMotionStudySettings,film:'',reference:null,description:'Одна пространственная поза в трёх проекциях. Раскрытие пальцев, нажатие и захват бирки.'},
+ 'bookbinder-workshop-finish':{beta:true,hidden:true,title:'Переплётчик · мастерская крупным планом',settings:bookbinderHandoffSettings,film:'',reference:null,description:'Наезд от общего вида мастерской к перехвату атласа. Полотно, дерево, бумага и переплёт.'},
  'bookbinder-handoff':{beta:true,hidden:true,title:'Переплётчик · перехват атласа',settings:bookbinderHandoffSettings,film:'',reference:null,description:'Передача атласа с бокового хвата на поддержку снизу.'},
  'bookbinder-press':{beta:true,hidden:true,title:'Мастерская · шарнир переплётного пресса',settings:bookbinderPressSettings,film:'',reference:null,description:'Два звена на подвижном основании держат ползун пресса на направляющей.'},
  'bookbinder-room-step':{beta:true,hidden:true,title:'Мастерская · боковой шаг и обход камерой',settings:bookbinderRoomStepSettings,film:'',reference:null,description:'Перенос веса поперёк взгляда и дуга камеры вокруг спокойной стойки.'},

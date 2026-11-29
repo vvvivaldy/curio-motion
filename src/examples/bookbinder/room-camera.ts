@@ -19,6 +19,11 @@ export function cameraForGrip(time:number):RoomLens {
   return {x:mix(-74,-24,move),z:-mix(954,731,move),focal:roomFocal,yaw:mix(-.015,.047,move)};
 }
 
+export function cameraForWorkshop(time:number):RoomLens {
+  const move=tween(time,.32,4.75);
+  return {x:mix(-76,-45,move),z:-mix(1190,574,move),focal:1220,yaw:mix(-.015,.027,move)};
+}
+
 export function cameraForTrial(time:number,trial:LensTrial):RoomLens {
   const move=tween(time,.35,3.55);
   const distance=trial==='zoom'?frontDistance:mix(frontDistance,nearDistance,move);

@@ -21,7 +21,7 @@ export function projectAtlas([x,y,z]:readonly [number,number,number]):Point2 {
 
 const ink=0x302728, skin=0xc88260, highlight=0xe2a47b, crease=0x845442;
 
-export function addAtlasVolume(atlas:Container, detailed = false) {
+export function addAtlasVolume(atlas:Container, detailed = false, finish = false) {
   const volume=new Graphics();
   const [x0,x1]=atlasGripGeometry.width;
   const [top,base]=atlasGripGeometry.height;
@@ -30,13 +30,32 @@ export function addAtlasVolume(atlas:Container, detailed = false) {
     .stroke({color:0x263e39,width:1.15,join:'round'});
   polygon([p(x0,top,D),p(x1,top,D),p(x1,base,D),p(x0,base,D)],0x385649);
   polygon([p(x0,top,D),p(x0,top,0),p(x0,base,0),p(x0,base,D)],0x3f6052);
+  if(finish) {
+    // Broad tones inside the existing spine silhouette suggest a rounded binding.
+    for(const [far,near,color] of [[12.7,9.6,0x39574b],[9.6,5.2,0x4c6d5e],[5.2,2.5,0x617e6b]]) {
+      volume.poly([p(x0,top+1.5,far),p(x0,top+1.5,near),
+        p(x0,base-1.5,near),p(x0,base-1.5,far)].flat()).fill(color);
+    }
+  }
   polygon([p(x0,top,D),p(x1,top,D),p(x1,top,0),p(x0,top,0)],0xb9af82);
   // Paper sits inside the two green board edges.
   polygon([p(x0+1,top+.5,D-2),p(x1-1,top+.5,D-2),
     p(x1-1,top+.5,2),p(x0+1,top+.5,2)],0xdcd0a3);
-  for(const z of detailed ? [3.6,5.7,7.9,10.3] : [4,7,10]) {
-    volume.moveTo(...p(x0+2,top+.52,z)).lineTo(...p(x1-2,top+.52,z))
-      .stroke({color: detailed && z === 7.9 ? 0xc0ae84 : 0xac9e79,width:.48,cap:'round'});
+  if(finish) {
+    // Two broad paper groups and interrupted flecks stay inside the block.
+    for(const [far,near,color] of [[11.5,9.5,0xcabb8e],[8.6,6,0xe9ddb0],[4.7,2.65,0xf0e2b8]]) {
+      volume.poly([p(x0+1.8,top+.5,far),p(x1-1.8,top+.5,far),
+        p(x1-1.8,top+.5,near),p(x0+1.8,top+.5,near)].flat()).fill(color);
+    }
+    for(const [first,last,depth] of [[-23,-3,8.9],[2,23,8.5],[-20,12,5.25],[17,23,5]]) {
+      volume.moveTo(...p(first,top+.52,depth)).lineTo(...p(last,top+.52,depth+.12))
+        .stroke({color:0xa89a73,width:.53,alpha:.51,cap:'round'});
+    }
+  } else {
+    for(const z of detailed ? [3.6,5.7,7.9,10.3] : [4,7,10]) {
+      volume.moveTo(...p(x0+2,top+.52,z)).lineTo(...p(x1-2,top+.52,z))
+        .stroke({color: detailed && z === 7.9 ? 0xc0ae84 : 0xac9e79,width:.48,cap:'round'});
+    }
   }
   if (detailed) {
     volume.moveTo(...p(x0,top+3,D-1.4)).lineTo(...p(x0,base-3,D-1.4))
