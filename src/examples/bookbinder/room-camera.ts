@@ -1,3 +1,4 @@
+import {projectPerspective} from '../../core/perspective';
 import type {Point2, Vec3} from '../../core/spatial';
 import {mix, tween} from '../../core/time';
 import {roomEye, roomFocal} from './room-perspective';
@@ -38,9 +39,8 @@ export function cameraForWalk(time:number):RoomLens {
   return {x:mix(-54,43,move),z:-978,focal:roomFocal,yaw:mix(-.028,.022,move)};
 }
 
-export function projectAligned([x,y,z]:Vec3,camera:RoomLens):Point2 {
-  const scale=camera.focal/(z-camera.z);
-  return [roomEye[0]+(x-camera.x)*scale,roomEye[1]-y*scale];
+export function projectAligned(point:Vec3,camera:RoomLens):Point2 {
+  return projectPerspective(point,camera,roomEye);
 }
 
 export function projectThroughLens([x,y,z]:Vec3,camera:RoomLens):Point2 {

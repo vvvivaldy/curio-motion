@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/lighthouse-round/whole.svg",
+    "sha256": "303f1c4ed0e051f8e99e02741dd09493a0abe776ad57a64370bfe26548127e5c",
+    "provenance": "Локальный цельный рисунок из задания архитектора для независимой постановки",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/lighthouse-round.action.txt",
+    "sha256": "1c3812de3b02751c60d419af4c835f3e1cfb80560b16355ac5ff38f326797040",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

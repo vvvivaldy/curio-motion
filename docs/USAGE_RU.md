@@ -1,6 +1,6 @@
 # Как пользоваться Curio Motion с агентом
 
-[Установка и команды](DEVELOPMENT.md) · [Инструкции агента](../AGENT_START_HERE_RU.md) · [Поддержка 1.0](SUPPORT_RU.md)
+[Установка и команды](DEVELOPMENT.md) · [Инструкции агента](../AGENT_START_HERE_RU.md) · [Рецепты 2,5D](AUTHORING_25D_RU.md) · [Поддержка 1.0](SUPPORT_RU.md)
 
 ## Настроить папку один раз
 

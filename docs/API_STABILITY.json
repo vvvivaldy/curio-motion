@@ -92,6 +92,10 @@
       "default": "experimental",
       "stable": []
     },
+    "src/core/perspective.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/relations.ts": {
       "default": "experimental",
       "stable": []

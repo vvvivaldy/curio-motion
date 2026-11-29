@@ -261,6 +261,12 @@ The [human-chair motion](../src/examples/human-chair/motion.ts) uses existing `s
 
 `core/hinge.ts` offers `solveHingeLimb` above the existing free `solveTwoBone`. The caller supplies a rigid shoulder/hip frame, directed unit hinge normal, branch sign, signed flexion range and plane tolerance. It returns solved geometry with the exact target, or blocked reach/off-plane/singular/joint-limit. It never fixes a conflict by projecting the target, flipping the elbow, clamping a joint or moving a held contact. A shoulder reaching outside the torso's sagittal plane needs its own authored orientation. The shared helper does not infer anatomical limits or correct staging.
 
+## Aligned perspective for 2.5D
+
+`core/perspective.ts` projects points from a world with Y up and depth increasing away from the camera. Use the same `PerspectiveCamera` for the floor, environment vertices and planted contacts. X, optional Y and Z describe camera position in world units. `focal` is the focal length in output pixels and the optical centre passed to `projectPerspective` is a Y-down pixel pair. `perspectiveScale(depth,camera)` gives the pixels per world unit at that depth. Points must be in front of the camera and project to finite coordinates.
+
+The helper is experimental. It covers aligned projection with camera translation. Draw order, clipping, camera paths, pitch and yaw remain with the scene. The workshop keeps its own whole-image yaw pass. [Recipes and runnable comparisons](AUTHORING_25D_RU.md)
+
 ## Opt-in opaque paper surface clipping
 
 `core/paper-visibility.ts` accepts explicitly authored `PaperTriangle3` surfaces and the same affine camera. `visibleTriangleFragments` clips each target by the actual per-pixel affine depth of overlapping triangles; an occluder may hide only half of one forearm. A root-depth or average-depth sort cannot express this. IDs must identify unique triangles. `coplanarRank` breaks ties only within the supplied depth tolerance; it must not force a hidden hand through the body.

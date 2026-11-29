@@ -51,6 +51,8 @@ Author blocking, then transitions and deliberate holds. `pose(time)` is pure and
 
 ## Spatial character controls before a full film
 
+For a new 2.5D scene, use the [runnable recipes and review checkpoints](../../../docs/AUTHORING_25D_RU.md). Choose a depth convention, define world-space contacts and check the occlusion change at a clear silhouette before animating the camera.
+
 When a scene uses depth/turning, keep one explicit rigid body space and permanent anatomical left/right IDs. The torso, shoulder/hip roots, tail and authored views must agree. Compose relative neck/head orientation from that body space; keep gaze separate. Consult the opt-in `Frame3`, directed hinge and opaque paper surface contracts in `docs/API.md`; older 2D examples keep their original defaults.
 
 Author clean front, profile, back and action-extreme drawings before the full timeline. A numerical yaw does not create a convincing side/back drawing. Preserve the accepted character's identifying features, proportions and paper style when repairing hidden views. A turning head must not move the torso or silently switch an entire arm layer.
