@@ -1,3 +1,5 @@
+import {stoneYardScene} from './stone-yard/scene';
+import {robotDropStudyScene} from './robot-drop-study/scene';
 import {workshopDoorScene} from './workshop-door/scene';
 import {yardCraneScene} from './yard-crane/scene';
 import {lighthouseRoundScene} from './lighthouse-round/scene';
@@ -50,6 +52,8 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
  'workshop-door':entry('WorkshopDoor',workshopDoorScene),
+ 'stone-yard':entry('StoneYard',stoneYardScene),
+ 'robot-drop-study':entry('RobotDropStudy',robotDropStudyScene),
  'yard-crane':entry('YardCrane',yardCraneScene),
  'lighthouse-round':entry('LighthouseRound',lighthouseRoundScene),
  'hand-motion-study':entry('HandMotionStudy',handMotionStudyScene),

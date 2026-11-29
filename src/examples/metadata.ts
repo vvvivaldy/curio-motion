@@ -1,3 +1,5 @@
+import {stoneYardSettings} from './stone-yard/settings';
+import {robotDropStudySettings} from './robot-drop-study/settings';
 import {workshopDoorSettings} from './workshop-door/settings';
 import {yardCraneSettings} from './yard-crane/settings';
 import {lighthouseRoundSettings} from './lighthouse-round/settings';
@@ -29,6 +31,8 @@ import { seriousBoarSettings } from './serious-boar/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
  'workshop-door':{beta:true,title:'Дверь в мастерской',settings:workshopDoorSettings,film:'',reference:null,description:'Створка поворачивается вокруг петель во время проезда камеры.'},
+ 'stone-yard':{beta:true,title:'Каменотёс во дворе',settings:stoneYardSettings,film:'',reference:null,description:'Удар, полёт осколков и рассеивание пыли у каменного блока.'},
+ 'robot-drop-study':{beta:true,title:'Капля из лейки робота',settings:robotDropStudySettings,film:'',reference:null,description:'Капля выходит из движущегося носика и долетает до открытой земли.'},
  'yard-crane':{beta:true,title:'Кран на стройплощадке',settings:yardCraneSettings,film:'',reference:null,description:'Поворот стрелы, ход тележки и передача груза на поддон.'},
  'lighthouse-round':{beta:true,title:'Обход у маяка',settings:lighthouseRoundSettings,film:'',reference:null,description:'Смотрительница проходит по двум сторонам ящика с верёвкой. Камера смещается вдоль пирса.'},
  'hand-motion-study':{beta:true,hidden:true,title:'Кисть в движении',settings:handMotionStudySettings,film:'',reference:null,description:'Одна пространственная поза в трёх проекциях. Раскрытие пальцев, нажатие и захват бирки.'},

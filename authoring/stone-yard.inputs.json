@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/stone-yard/whole.svg",
+    "sha256": "18a5257b629a0358b08cb452f8c71c39e0a36ac3a4f70ba49a3c675a49cd66bb",
+    "provenance": "Оригинальный цельный постановочный эскиз Curio Motion к пункту 6.3",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/stone-yard.action.txt",
+    "sha256": "0410bbcc4249f2423f494b8f34369e06a2fe07d5c1a2ebf2b78f4453ef649520",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

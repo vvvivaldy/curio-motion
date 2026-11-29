@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/robot-drop-study/whole.svg",
+    "sha256": "918699241360ea7d5f66f2024504e6630f5f0c540d53ea54552754036db881b8",
+    "provenance": "Цельный векторный рисунок Янтарного робота 1.x из Curio Motion",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/robot-drop-study.action.txt",
+    "sha256": "552de075d96ac332be748fa709408bbd2e7ded2b681fc7365e377ebcf9ac44a2",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}
