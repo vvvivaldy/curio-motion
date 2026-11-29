@@ -5,7 +5,7 @@ import {roomCameraSettings,roomLensTrialSettings,roomWalkSettings} from './bookb
 import {bookbinderRoomMatrixSettings,bookbinderRoomSettings} from './bookbinder/room-settings';
 import {bookbinderMaterialsSettings} from './bookbinder/materials-settings';
 import {bookbinderLongJumpSettings} from './bookbinder/long-jump-settings';
-import {bookbinderJumpSettings} from './bookbinder/jump-settings';
+import {bookbinderJumpSettings,bookbinderLandingStudySettings} from './bookbinder/jump-settings';
 import {bookbinderGripSettings} from './bookbinder/grip-settings';
 import {bookbinderSettings} from './bookbinder/settings';
 import {raccoonCourierSettings} from './raccoon-courier/settings';
@@ -36,6 +36,7 @@ export const examples={
  'bookbinder-room-matrix':{beta:true,hidden:true,title:'Мастерская 2,5D · сравнение глубин',settings:bookbinderRoomMatrixSettings,film:'',reference:null,description:'Один проезд камеры с 2, 3, 4, 5, 6 и 10 планами.'},
  'bookbinder-materials':{beta:true,hidden:true,title:'Переплётчик · материалы и крупность',settings:bookbinderMaterialsSettings,film:'',reference:null,description:'Один жест на общем и крупном планах. Ткань, кожа, бумага и дерево.'},
  'bookbinder-long-jump':{beta:true,hidden:true,title:'Переплётчик · прыжок в длину',settings:bookbinderLongJumpSettings,film:'',reference:null,description:'Разбег, толчок одной ногой с планки и посадка в песок.'},
+ 'bookbinder-landing-study':{beta:true,hidden:true,title:'Переплётчик · две посадки',settings:bookbinderLandingStudySettings,film:'',reference:null,description:'Мягкая и тяжёлая посадки после одинакового прыжка вперёд.'},
  'bookbinder-forward-jump':{beta:true,hidden:true,title:'Переплётчик · прыжок вперёд',settings:bookbinderJumpSettings,film:'',reference:null,description:'Прыжок вперёд с места с переносом веса на новую опору.'},
  'bookbinder-jump':{beta:true,hidden:true,title:'Переплётчик · вес и прыжок',settings:bookbinderJumpSettings,film:'',reference:null,description:'Короткий прыжок с места, приземление с амортизацией и спокойная стойка.'},
  'bookbinder-grip':{beta:true,hidden:true,title:'Переплётчик · хват атласа',settings:bookbinderGripSettings,film:'',reference:null,description:'Боковой хват за корешок, подъём, наклон и возврат книги на стол.'},

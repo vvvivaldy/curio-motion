@@ -1,7 +1,7 @@
 import {solveTwoBone} from '../../core/kinematics';
 import {sampleRelaxedArm} from '../../core/relaxed-arm';
 import type {Vec3} from '../../core/spatial';
-import {sampleSpringImpulse} from '../../core/spring';
+import {sampleSpringImpulse,type SpringImpulse} from '../../core/spring';
 import {clamp, mix, sampleTravel, tween} from '../../core/time';
 import {artistHip, artistShoulder, bookbinderRelaxedArm, bootAnkleHeight, profileBootToe, type ArtistPose} from './artist';
 import {floorPoint, studioCamera} from './floor';
@@ -24,6 +24,19 @@ export const landing = {
   start: atFrame(contact), velocity: impactVelocity,
   frequencyHz: 2.15, dampingRatio: .47, duration: atFrame(springSettled) - atFrame(contact), fade: atFrame(3),
 } as const;
+export const heavyLanding = {
+  ...landing, frequencyHz: .86, dampingRatio: .96, duration: atFrame(40), fade: atFrame(11),
+} as const;
+
+interface LandingStyle {
+  impulse: SpringImpulse;
+  recoverAt: number;
+  catchHold: number;
+  catchEnd: number;
+}
+const lightStyle = {impulse: landing, recoverAt: 71, catchHold: 56, catchEnd: 70};
+const heavyStyle = {impulse: heavyLanding, recoverAt: 83, catchHold: 61, catchEnd: 83};
+
 const camera = studioCamera;
 const actorX = 169, actorDepth = 29;
 const stance = {near: {x: -9, z: 10}, far: {x: 12, z: -10}} as const;
@@ -47,14 +60,14 @@ function forwardPelvisX(time: number, lowering: number, pushSeconds: number) {
   return mix(touchdownX, forwardDistance, u * u * (3 - 2 * u)) + travelVelocity * seconds * u * (1 - u) ** 2;
 }
 
-function sampleJump(time: number, traveling: boolean) {
+function sampleJump(time: number, traveling: boolean, style: LandingStyle = lightStyle) {
   const phase = (first: number, last: number) => tween(time, atFrame(first), atFrame(last));
   const lowering = phase(prepare, crouch);
   const rise = phase(crouch, takeoff);
-  const recover = phase(contact, 71);
+  const recover = phase(contact, style.recoverAt);
   const flight = time > atFrame(takeoff) && time < atFrame(contact);
   const u = (time - atFrame(takeoff)) / flightDuration;
-  const spring = sampleSpringImpulse(time, landing);
+  const spring = sampleSpringImpulse(time, style.impulse);
   const pushSeconds = atFrame(takeoff - crouch);
   let pelvisHeight: number;
   if (time <= atFrame(crouch)) {
@@ -126,7 +139,7 @@ function sampleJump(time: number, traveling: boolean) {
     const armPhase = (first: number, last: number) => phase(first + lag, last + lag);
     const backswing = armPhase(15, 28) * (1 - armPhase(28, 36));
     const forward = armPhase(28, 40) * (1 - armPhase(45, 58));
-    const catchBalance = armPhase(46, 54) * (1 - armPhase(56, 70));
+    const catchBalance = armPhase(46, 54) * (1 - armPhase(style.catchHold, style.catchEnd));
     const elbowBend = .47 * forward + .27 * catchBalance - .17 * backswing;
     const {upper, forearm} = bookbinderRelaxedArm;
     const fk = sampleRelaxedArm({
@@ -147,7 +160,7 @@ function sampleJump(time: number, traveling: boolean) {
     };
     return {elbow: place(fk.elbow), wrist: place(fk.wrist), palmAxis: project(fk.handDirection)};
   }
-  const hands = time >= atFrame(15) && time < atFrame(71.25) ? {
+  const hands = time >= atFrame(15) && time < atFrame(style.catchEnd + 1.25) ? {
     rightArm: arm('right'), leftArm: arm('left'),
   } : {};
   return {x, y: floorY + bodyShift * camera.scale, artist: {...anatomy, ...hands},
@@ -160,4 +173,8 @@ export function jumpPose(time: number) {
 
 export function forwardJumpPose(time: number) {
   return sampleJump(time, true);
+}
+
+export function heavyForwardJumpPose(time: number) {
+  return sampleJump(time, true, heavyStyle);
 }

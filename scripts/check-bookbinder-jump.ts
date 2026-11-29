@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {mkdirSync, writeFileSync} from 'node:fs';
+import type {SpringImpulse} from '../src/core/spring';
 import {artistHip, artistShoulder, type ArtistPose} from '../src/examples/bookbinder/artist';
 import {studioCamera} from '../src/examples/bookbinder/floor';
-import {forwardJumpPose, jumpFrames, jumpPose, landing} from '../src/examples/bookbinder/jump-motion';
-import {bookbinderJumpSettings} from '../src/examples/bookbinder/jump-settings';
+import {forwardJumpPose, heavyForwardJumpPose, heavyLanding, jumpFrames, jumpPose, landing} from '../src/examples/bookbinder/jump-motion';
+import {bookbinderJumpSettings,bookbinderLandingStudySettings} from '../src/examples/bookbinder/jump-settings';
 
 import {drawnOutsoles} from './lib/bookbinder-outsoles';
 
@@ -22,16 +23,20 @@ const subframes = 16;
 const {scale} = studioCamera;
 const epsilon = 1e-8;
 
-function checkJump(key: string, sample: typeof jumpPose, travelPx = 0) {
-  const stats = {samples: (durationInFrames - 1) * subframes + 1, samplingHz: subframes * fps,
+function checkJump(key: string, sample: typeof jumpPose, travelPx = 0, {
+  impulse = landing,
+  stillFrame = settled,
+  lengthInFrames = durationInFrames,
+}: {impulse?: SpringImpulse; stillFrame?: number; lengthInFrames?: number} = {}) {
+  const stats = {samples: (lengthInFrames - 1) * subframes + 1, samplingHz: subframes * fps,
     maxFloorPenetrationPx: 0, maxSupportToeErrorPx: 0, maxFlatDriftPx: 0,
     minAirborneClearanceAtExportFramesPx: Infinity, maxAirborneClearancePx: 0,
     maxBoneLengthError: 0, minimumKneeFlexionDegrees: Infinity, maximumKneeFlexionDegrees: 0,
-    maximumCompression: 0, maximumRebound: 0};
+    maximumCompression: 0, peakCompressionFrame: contact as number, maximumRebound: 0};
   const initial = sample(0);
   const backswingLean = trunkInclination(sample(crouch / fps).artist);
   if (travelPx) assert.ok(backswingLean >= 27 && backswingLean <= 33, 'Readable forward hinge at the backswing');
-  const destination = sample(settled / fps);
+  const destination = sample(stillFrame / fps);
   assert.ok(Math.abs(destination.x - initial.x - travelPx) < epsilon);
   for (const side of ['far', 'near'] as const) {
     assert.ok(Math.abs(destination.feet[side].pivotX - initial.feet[side].pivotX - travelPx) < epsilon);
@@ -89,10 +94,13 @@ function checkJump(key: string, sample: typeof jumpPose, travelPx = 0) {
     }
     if (pose.spring.offset < -epsilon) reboundStarted = true;
     if (reboundStarted) assert.ok(pose.spring.offset <= epsilon, 'Landing must have a single rebound');
-    if (frame >= jumpFrames.springSettled) assert.deepEqual(pose.spring, {offset: 0, velocity: 0});
-    stats.maximumCompression = Math.max(stats.maximumCompression, pose.spring.offset);
+    if (frame / fps >= impulse.start + impulse.duration) assert.deepEqual(pose.spring, {offset: 0, velocity: 0});
+    if (pose.spring.offset > stats.maximumCompression) {
+      stats.maximumCompression = pose.spring.offset;
+      stats.peakCompressionFrame = frame;
+    }
     stats.maximumRebound = Math.max(stats.maximumRebound, -pose.spring.offset);
-    if (frame >= settled) assert.deepEqual(pose, destination, 'The body must return to its exact still hold');
+    if (frame >= stillFrame) assert.deepEqual(pose, destination, 'The body must return to its exact still hold');
     const trunkDegrees = trunkInclination(pose.artist);
     if (travelPx && frame >= crouch && frame <= contact) {
       assert.ok(Math.abs(trunkDegrees - backswingLean) <= 3, `Hold the backswing lean at frame ${frame}`);
@@ -122,15 +130,36 @@ function checkJump(key: string, sample: typeof jumpPose, travelPx = 0) {
     if (travelPx) assert.ok(fromX > 100 && toX > 100, 'Carried momentum through takeoff and landing');
     return {frame, before, after, fromX, toX};
   });
-  assert.ok(Math.abs(joins[1].after + landing.velocity) < .01);
+  assert.ok(Math.abs(joins[1].after + impulse.velocity) < .01);
   const release = takeoff / fps;
   const releaseSpeed = sample(release + derivativeDelta).clearance / derivativeDelta;
   assert.ok(Math.abs(releaseSpeed) < .01, 'The planted toe must release with zero vertical speed');
-  assert.ok(stats.maximumCompression > 8 && stats.maximumRebound > 1 && stats.maximumRebound < stats.maximumCompression / 3);
+  assert.ok(stats.maximumCompression > 8 && stats.maximumRebound < stats.maximumCompression / 3);
   mkdirSync('qa', {recursive: true});
-  writeFileSync(`qa/${key}-support.json`, JSON.stringify({stats, travelPx, landing, joins, releaseSpeed, frames: reportFrames}, null, 2));
+  writeFileSync(`qa/${key}-support.json`, JSON.stringify({stats, travelPx, landing: impulse, joins, releaseSpeed, frames: reportFrames}, null, 2));
   console.log(`PASS ${key}: actual Pixi outsole paths, foot lock, airborne clearance, knee branch, speed joins and exact hold`, stats);
+  return stats;
 }
 
-checkJump('bookbinder-jump', jumpPose);
-checkJump('bookbinder-forward-jump', forwardJumpPose, 84 * scale);
+const stationary = checkJump('bookbinder-jump', jumpPose);
+const soft = checkJump('bookbinder-forward-jump', forwardJumpPose, 84 * scale);
+const heavy = checkJump('bookbinder-heavy-landing', heavyForwardJumpPose, 84 * scale, {
+  impulse: heavyLanding, stillFrame: 90, lengthInFrames: bookbinderLandingStudySettings.durationInFrames,
+});
+assert.ok(stationary.maximumRebound > 1 && soft.maximumRebound > 1);
+assert.ok(heavy.maximumCompression > soft.maximumCompression * 1.6);
+assert.ok(heavy.peakCompressionFrame > soft.peakCompressionFrame + 2);
+assert.equal(heavy.maximumRebound, 0);
+for (let tick = 0; tick <= contact * subframes; tick++) {
+  const time = tick / (subframes * fps);
+  assert.deepEqual(heavyForwardJumpPose(time), forwardJumpPose(time), 'Both treatments must match through first contact');
+}
+for (let frame = contact; frame < bookbinderLandingStudySettings.durationInFrames; frame++) {
+  const time = frame / fps;
+  const softPose = forwardJumpPose(time), heavyPose = heavyForwardJumpPose(time);
+  assert.equal(softPose.pelvisX, heavyPose.pelvisX);
+  for (const side of ['near', 'far'] as const) {
+    assert.equal(softPose.feet[side].pivotX, heavyPose.feet[side].pivotX);
+  }
+}
+assert.deepEqual(heavyForwardJumpPose(90 / fps), forwardJumpPose(90 / fps), 'Both landings finish in the same pose');
