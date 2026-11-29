@@ -32,7 +32,7 @@ import { seriousBoarSettings } from './serious-boar/settings';
 export const examples={
  'workshop-door':{beta:true,title:'Дверь в мастерской',settings:workshopDoorSettings,film:'',reference:null,description:'Створка поворачивается вокруг петель во время проезда камеры.'},
  'stone-yard':{beta:true,title:'Каменотёс во дворе',settings:stoneYardSettings,film:'',reference:null,description:'Удар, полёт осколков и рассеивание пыли у каменного блока.'},
- 'robot-drop-study':{beta:true,title:'Капля из лейки робота',settings:robotDropStudySettings,film:'',reference:null,description:'Капля выходит из движущегося носика и долетает до открытой земли.'},
+ 'robot-drop-study':{beta:true,title:'Полив в оранжерее',settings:robotDropStudySettings,film:'',reference:null,description:'Робот поливает растение. Струя падает на грунт, её хвост долетает после выпрямления лейки.'},
  'yard-crane':{beta:true,title:'Кран на стройплощадке',settings:yardCraneSettings,film:'',reference:null,description:'Поворот стрелы, ход тележки и передача груза на поддон.'},
  'lighthouse-round':{beta:true,title:'Обход у маяка',settings:lighthouseRoundSettings,film:'',reference:null,description:'Смотрительница проходит по двум сторонам ящика с верёвкой. Камера смещается вдоль пирса.'},
  'hand-motion-study':{beta:true,hidden:true,title:'Кисть в движении',settings:handMotionStudySettings,film:'',reference:null,description:'Одна пространственная поза в трёх проекциях. Раскрытие пальцев, нажатие и захват бирки.'},

@@ -1,20 +1,65 @@
 import {Container, Graphics} from 'pixi.js';
+import type {Point2} from '../../core/spatial';
 import type {SceneDefinition} from '../../core/stage';
-import {drawGarden, drawRobot} from '../amber-robot/illustration';
-import {robotPose, soil} from '../amber-robot/motion';
-import {dropsAt} from './motion';
+import {tween} from '../../core/time';
+import {drawRobot} from '../amber-robot/illustration';
+import {drawPlantBench} from './bench';
+import {paintGreenhouse} from './garden';
+import {wateringSpout} from './layout';
+import {pours, waterAt, waterRelease, wateringRobot} from './motion';
 import {robotDropStudySettings} from './settings';
 
 interface Drawing {
-  back: Graphics;
+  view: Container;
+  far: Graphics;
+  bench: Graphics;
   robot: Graphics;
   water: Graphics;
 }
 
+const firstContact = waterRelease(pours[0], pours[0].start).contact;
 type Pose = ReturnType<typeof pose>;
 
 function pose(time: number) {
-  return {robot: {...robotPose(time), water: []}, drops: dropsAt(time)};
+  return {robot: wateringRobot(time), water: waterAt(time), track: tween(time, .1, 9.7),
+    wetness: tween(time, firstContact, firstContact + .55)};
+}
+
+function ribbon(g: Graphics, stream: Pose['water'][number]['stream']) {
+  if (stream.length < 2) return;
+  const edges = (shift: number, scale: number) => stream.map(({point, width}, i): Point2 => {
+    const [x, y] = point;
+    const [beforeX, beforeY] = stream[Math.max(0, i - 1)].point;
+    const [afterX, afterY] = stream[Math.min(i + 1, stream.length - 1)].point;
+    const dx = afterX - beforeX, dy = afterY - beforeY;
+    const span = Math.hypot(dx, dy);
+    if (span === 0) return point;
+    const offset = width * (shift + scale) / span;
+    return [x - dy * offset, y + dx * offset];
+  });
+  g.poly([...edges(0, -.54), ...edges(0, .54).reverse()].flat()).fill(0x4c91ae);
+  g.poly([...edges(-.13, -.20), ...edges(-.13, .20).reverse()].flat()).fill(0xa0d3dc);
+}
+
+function paintWater(g: Graphics, water: Pose['water']) {
+  g.clear();
+  for (const {stream, impact} of water) {
+    ribbon(g, stream);
+    if (!impact || impact.power <= 0) continue;
+    const {point: [x, y], power, phase} = impact;
+    const spread = 4.8 + .95 * Math.sin(phase);
+    g.ellipse(x, y, spread + 2.2, 1.9)
+      .stroke({color: 0xb5dce1, width: 1.3, alpha: .63 * power});
+    for (const side of [-1, 1]) {
+      const pulse = .55 + .45 * Math.sin(phase + side * .6) ** 2;
+      const span = (5 + 4 * pulse) * power;
+      g.moveTo(x, y).quadraticCurveTo(x + side * span * .55, y - 4 - 5 * pulse,
+        x + side * span, y - 2 - 3 * pulse)
+        .stroke({color: 0x79b9cb, width: 1.65, alpha: power * .95, cap: 'round'});
+      g.ellipse(x + side * (span + 1), y - 4 - 3 * pulse, 1.7, 1.15)
+        .fill({color: 0xbbdce2, alpha: power * pulse});
+    }
+  }
 }
 
 export const robotDropStudyScene: SceneDefinition<Pose, Drawing> = {
@@ -22,31 +67,19 @@ export const robotDropStudyScene: SceneDefinition<Pose, Drawing> = {
   pose,
   createDrawing(root) {
     const view = new Container();
-    const back = new Graphics(), robot = new Graphics(), water = new Graphics();
-    view.position.set(-126, -105);
-    view.scale.set(1.10);
-    view.addChild(back, robot, water);
+    view.scale.set(1.08);
+    const far = new Graphics(), room = new Graphics(), bench = new Graphics();
+    const robot = new Graphics(), water = new Graphics();
+    paintGreenhouse(far, room);
+    view.addChild(far, room, bench, water, robot);
     root.addChild(view);
-    return {back, robot, water};
+    return {view, far, bench, robot, water};
   },
-  draw({back, robot, water}, {robot: actor, drops}) {
-    drawGarden(back);
-    drawRobot(robot, actor);
-    water.clear();
-    for (const drop of drops) {
-      const [x, y] = drop.point;
-      if (drop.kind === 'soil') {
-        const soilLeft = soil[0] + 15 - 36;
-        const radius = Math.min(2 + 33 * drop.age, x - soilLeft - 1.6);
-        water.ellipse(x, y, radius, 1 + 6 * drop.age)
-          .stroke({color: 0xb5dce1, alpha: drop.alpha * .9, width: 1.6});
-        continue;
-      }
-      const size = drop.kind === 'feed' ? .6 + drop.age * .4 : 1;
-      water.save().rotateTransform(drop.angle).translateTransform(x, y);
-      water.ellipse(0, 0, 4.1 * size, 2.65 * size).fill({color: 0x528ba4, alpha: drop.alpha});
-      water.ellipse(-.7, -.8, 2 * size, .7 * size).fill({color: 0xc8f1ed, alpha: drop.alpha});
-      water.restore();
-    }
+  draw({view, far, bench, robot, water}, actor) {
+    view.position.set(-100 - 18 * actor.track, -88);
+    far.x = -3 + 12 * actor.track;
+    drawPlantBench(bench, actor.wetness);
+    paintWater(water, actor.water);
+    drawRobot(robot, actor.robot, wateringSpout);
   },
 };

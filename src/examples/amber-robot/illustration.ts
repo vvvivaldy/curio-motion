@@ -65,23 +65,23 @@ function gripper(g:Graphics,frame:LocalFrame2D,close:number) {
     circle(g,[4,0],3,0xc88743,0);
   });
 }
-function can(g:Graphics,frame:LocalFrame2D) {
+function can(g:Graphics,frame:LocalFrame2D,spout:CubicContour) {
   local(g,frame,()=>{
     // Stroke both sides of the handle; the actual curve is also the gripper target.
     for(const [width,color] of [[11,INK],[6,TEAL]]) {
       g.moveTo(...canHandle.start);for(const c of canHandle.curves)g.bezierCurveTo(...c.c1,...c.c2,...c.to);
       g.closePath().stroke({color,width,join:'round'});
     }
-    contour(g,canSpout,TEAL);
+    contour(g,spout,TEAL);
     contour(g,canBody,TEAL);
     g.moveTo(-25,-9).quadraticCurveTo(-29,20,-21,32).stroke({color:0x8eb09c,width:5,cap:'round'});
     g.ellipse(0,-20,34,8).fill(0x9cbaa6).stroke({color:INK,width:2.5});
     g.ellipse(0,-20,21,4).fill(0x4c7169);
-    const mouth=canSpout.curves[1];
-    g.moveTo(...canSpout.curves[0].to).bezierCurveTo(...mouth.c1,...mouth.c2,...mouth.to).stroke({color:INK,width:4,cap:'round'});
+    const mouth=spout.curves[1];
+    g.moveTo(...spout.curves[0].to).bezierCurveTo(...mouth.c1,...mouth.c2,...mouth.to).stroke({color:INK,width:4,cap:'round'});
   });
 }
-export function drawRobot(g:Graphics,q:RobotPose) {
+export function drawRobot(g:Graphics,q:RobotPose,spout=canSpout) {
   g.clear();
   const model=robotModel(q.view);
   for(const [i,leg] of q.legs.entries()) {
@@ -115,7 +115,7 @@ export function drawRobot(g:Graphics,q:RobotPose) {
     g.moveTo(vx-9,15).quadraticCurveTo(vx+1,21,vx+12,15).stroke({color:0x9cbaa6,width:2.5,cap:'round'});
     circle(g,[-55,39],3,0xc88743,0);circle(g,[46,39],3,0xc88743,0);
   });
-  can(g,q.can);
+  can(g,q.can,spout);
   for(const drop of q.water) {
     if(drop.impact)g.ellipse(...drop.point,2+drop.age*38,1+drop.age*6).stroke({color:0x6ca4b3,alpha:drop.alpha,width:2});
     else g.ellipse(...drop.point,2.4,4).fill({color:0x6c9dab,alpha:drop.alpha});

@@ -36,10 +36,10 @@ const vec=(p:Point2):Vec3=>[p[0],p[1],0];
 const solve=(a:Point2,b:Point2,l1:number,l2:number,pole:number):Point2=>{
   const p=solveTwoBone(vec(a),vec(b),l1,l2,[pole,0,0]);return [p[0],p[1]];
 };
-export function robotPose(t:number) {
+export function robotRigAt(t:number, can:LocalFrame2D) {
   const reach=tween(t,.65,1.45)*(1-tween(t,7.5,8.25));
   const close=tween(t,1.5,1.85)*(1-tween(t,7.2,7.5));
-  const can=canAt(t),support=supportBalance(feet.map((ground,i)=>({ground,load:i===0?1-.3*reach:1+.3*reach})));
+  const support=supportBalance(feet.map((ground,i)=>({ground,load:i===0?1-.3*reach:1+.3*reach})));
   const body:LocalFrame2D={origin:[400+(support.center[0]-400)*.9,450+8*reach],angle:.08*reach,scale:1};
   const nod=excursion(t,8.45,8.7,9.05);
   const head:LocalFrame2D={origin:localPoint([0,-174],body),angle:body.angle+.1*nod,scale:1};
@@ -60,6 +60,9 @@ export function robotPose(t:number) {
       frame:{origin:farWrist,angle:1.4,scale:1} as LocalFrame2D,close:0},
     {shoulder:nearShoulder,wrist:hand.origin,elbow:nearLimb.joint,frame:hand,close}];
   const blink=Math.max(...[.42,2.6,6.45,8.73].map(at=>excursion(t,at-.08,at,at+.1)));
-  return {t,body,head,view,legs,arms,can,grip,reach,close,blink,nod,support,nearLimb,water:waterAt(t)};
+  return {t,body,head,view,legs,arms,can,grip,reach,close,blink,nod,support,nearLimb};
+}
+export function robotPose(t:number) {
+  return {...robotRigAt(t,canAt(t)),water:waterAt(t)};
 }
 export type RobotPose=ReturnType<typeof robotPose>;
