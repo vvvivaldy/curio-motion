@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/mill-weather/whole.svg",
+    "sha256": "916c40d3f425d171f0175cf19956dd69ffca04e8edf02e81cccb2705ea42496e",
+    "provenance": "Цельный постановочный эскиз Curio Motion к пункту 6.4",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/mill-weather.action.txt",
+    "sha256": "932233fb5ee870def11776bff98a037d8c3ec90b31a0733ec91de989584c8265",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

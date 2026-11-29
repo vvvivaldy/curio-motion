@@ -1,0 +1,148 @@
+{
+  "version": 2,
+  "id": "harbor-weather",
+  "composition": "HarborWeather",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 144
+  },
+  "input": "authoring/harbor-weather.inputs.json",
+  "actionFiles": [
+    "authoring/harbor-weather.action.txt"
+  ],
+  "observations": [
+    "Цельный цветовой эскиз показывает пирс, дальний маяк и короткие гребни на воде."
+  ],
+  "assumptions": [
+    "Используем геометрию пирса. Камера сначала стоит, затем смещается. Три опоры стоят на уровне воды."
+  ],
+  "actionBeats": [
+    "Гребни проходят по воде между опорами. Светлые штрихи следуют связанной с ними линии.",
+    "Луч сканирует пространство от той же точки фонаря, а башня перекрывает его в нужных ракурсах."
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "harbor-model",
+          "description": "Три неподвижные опоры и фонарь читаются на общем кадре.",
+          "required": true,
+          "frames": [
+            0,
+            61
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Опоры и маяк"
+        },
+        {
+          "frame": 61,
+          "label": "Начало проезда"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "harbor-beats",
+          "description": "Движение гребней заметно до движения камеры, луч вращается от фонаря.",
+          "required": true,
+          "frames": [
+            12,
+            36,
+            89
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 12,
+          "label": "Камера стоит"
+        },
+        {
+          "frame": 36,
+          "label": "Гребни прошли"
+        },
+        {
+          "frame": 89,
+          "label": "Луч на проезде"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "harbor-water",
+          "description": "Блики двигаются вместе с гребнями, расположение опор в мире сохраняется.",
+          "required": true,
+          "frames": [
+            24,
+            49,
+            91,
+            139
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 24,
+          "label": "Движение до проезда",
+          "radius": 1
+        },
+        {
+          "frame": 49,
+          "label": "Конец удержания",
+          "radius": 1
+        },
+        {
+          "frame": 91,
+          "label": "Проезд",
+          "radius": 1
+        },
+        {
+          "frame": 139,
+          "label": "Дальняя сторона луча",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "harbor-film",
+          "description": "На MP4 читаются движение воды, неподвижные опоры и вращение подвешенного в фонаре света.",
+          "required": true,
+          "frames": [
+            24,
+            54,
+            89,
+            141
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 24,
+          "label": "Гребни"
+        },
+        {
+          "frame": 54,
+          "label": "Вход камеры"
+        },
+        {
+          "frame": 89,
+          "label": "Луч"
+        },
+        {
+          "frame": 141,
+          "label": "Финальный кадр"
+        }
+      ]
+    }
+  }
+}

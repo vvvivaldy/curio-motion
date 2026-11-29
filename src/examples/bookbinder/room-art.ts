@@ -317,7 +317,8 @@ function foregroundRight(g:Graphics,reveal=false) {
   line(g,[[935,373],[935,394]],0x736956,2);
 }
 
-export function createRoomArt(root:Container,count:RoomPlanCount,createAction:(parent:Container)=>Container) {
+export function createRoomArt(root:Container,count:RoomPlanCount,createAction:(parent:Container)=>Container,
+  addWindowArt?:(outside:Container)=>void) {
   const depths=roomDepths[count];
   const scene=new Container();
   root.addChild(scene);
@@ -327,6 +328,7 @@ export function createRoomArt(root:Container,count:RoomPlanCount,createAction:(p
   const windowMask=layer(scene);
   outside.mask=windowMask;
   const layers=[layer(outside,sky),layer(outside,rooftops),layer(outside,courtyard)];
+  addWindowArt?.(outside);
   const wallBase=roomProject([0,ground,depths[3]],0)[1];
   const wall=layer(scene,g=>frameAndWall(g,wallBase)), shelf=layer(scene,shelves);
   const drawers=layer(scene), stock=layer(scene), table=layer(scene);

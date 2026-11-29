@@ -1,0 +1,154 @@
+{
+  "version": 2,
+  "id": "window-gust",
+  "composition": "WindowGust",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 120
+  },
+  "input": "authoring/window-gust.inputs.json",
+  "actionFiles": [
+    "authoring/window-gust.action.txt"
+  ],
+  "observations": [
+    "Цельный эскиз задаёт вид из мастерской и ветку с листом за стеклом."
+  ],
+  "assumptions": [
+    "Используем существующий интерьер мастерской. Рама перекрывает сад, лист и ветку."
+  ],
+  "actionBeats": [
+    "Порыв сгибает ветку, её основание стоит на месте.",
+    "Лист отделяется от кончика веточки и уходит из проёма.",
+    "Ветка постепенно успокаивается."
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "window-model",
+          "description": "Ветка и нужный лист читаются внутри проёма, рама остаётся ближе.",
+          "required": true,
+          "frames": [
+            0,
+            49
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Ветка в покое"
+        },
+        {
+          "frame": 49,
+          "label": "Сильный порыв"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "window-beats",
+          "description": "Спокойная ветка, сгиб, отрыв и выход листа различимы.",
+          "required": true,
+          "frames": [
+            23,
+            53,
+            65,
+            94
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 23,
+          "label": "Слабый порыв"
+        },
+        {
+          "frame": 53,
+          "label": "До отрыва"
+        },
+        {
+          "frame": 65,
+          "label": "Лист в полёте"
+        },
+        {
+          "frame": 94,
+          "label": "Ветка успокаивается"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "window-leaf",
+          "description": "Лист начинает свободный полёт вокруг f54 из нарисованного кончика. Основание ветки неподвижно при проезде.",
+          "required": true,
+          "frames": [
+            52,
+            54,
+            56,
+            68
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 52,
+          "label": "Перед отрывом",
+          "radius": 1
+        },
+        {
+          "frame": 54,
+          "label": "Отрыв",
+          "radius": 1
+        },
+        {
+          "frame": 56,
+          "label": "Просвет",
+          "radius": 1
+        },
+        {
+          "frame": 68,
+          "label": "Поворот листа",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "window-film",
+          "description": "В MP4 лист различим в общем кадре, ветка остаётся за рамой.",
+          "required": true,
+          "frames": [
+            48,
+            54,
+            66,
+            118
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 48,
+          "label": "Въезд в порыв"
+        },
+        {
+          "frame": 54,
+          "label": "Стык"
+        },
+        {
+          "frame": 66,
+          "label": "Полёт"
+        },
+        {
+          "frame": 118,
+          "label": "Последний кадр"
+        }
+      ]
+    }
+  }
+}

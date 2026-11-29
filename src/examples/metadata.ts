@@ -1,3 +1,7 @@
+import {windowGustSettings} from './window-gust/settings';
+import {harborWeatherSettings} from './harbor-weather/settings';
+import {millWeatherSettings} from './mill-weather/settings';
+import {forgeGlowSettings} from './forge-glow/settings';
 import {stoneYardSettings} from './stone-yard/settings';
 import {robotDropStudySettings} from './robot-drop-study/settings';
 import {workshopDoorSettings} from './workshop-door/settings';
@@ -31,6 +35,10 @@ import { seriousBoarSettings } from './serious-boar/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
  'workshop-door':{beta:true,title:'Дверь в мастерской',settings:workshopDoorSettings,film:'',reference:null,description:'Створка поворачивается вокруг петель во время проезда камеры.'},
+ 'window-gust':{beta:true,title:'Порыв у окна',settings:windowGustSettings,film:'',reference:null,description:'Ветка сгибается от ветра, лист отделяется от кончика и вылетает за окно.'},
+ 'harbor-weather':{beta:true,title:'Вода и свет на пирсе',settings:harborWeatherSettings,film:'',reference:null,description:'Подвижные гребни и блики между неподвижных опор, луч привязан к фонарю маяка.'},
+ 'mill-weather':{beta:true,title:'Ветер у мельницы',settings:millWeatherSettings,film:'',reference:null,description:'Вымпел и ветка отвечают на порыв. Гребни идут по протоке, колесо приводит вал.'},
+ 'forge-glow':{beta:true,title:'Свет горна во дворе',settings:forgeGlowSettings,film:'',reference:null,description:'Отблеск огня держится на кладке и прерывается тенью стойки.'},
  'stone-yard':{beta:true,title:'Каменотёс во дворе',settings:stoneYardSettings,film:'',reference:null,description:'Удар, полёт осколков и рассеивание пыли у каменного блока.'},
  'robot-drop-study':{beta:true,title:'Полив в оранжерее',settings:robotDropStudySettings,film:'',reference:null,description:'Робот поливает растение. Струя падает на грунт, её хвост долетает после выпрямления лейки.'},
  'yard-crane':{beta:true,title:'Кран на стройплощадке',settings:yardCraneSettings,film:'',reference:null,description:'Поворот стрелы, ход тележки и передача груза на поддон.'},

@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/forge-glow/whole.svg",
+    "sha256": "ef78de45fb4243cf7c39f2c9d4e47b251d4d61f75b7f062c408036b687b2386c",
+    "provenance": "Цельный постановочный эскиз Curio Motion к пункту 6.4",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/forge-glow.action.txt",
+    "sha256": "fb5e15712b34799f2bb16ef12dfa908328ee59a5314d365eb6b57c2cbea0ba6d",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/harbor-weather/whole.svg",
+    "sha256": "f8a5141704d841ad839cf2cb645ce40f92f95c62370ff714d885e85ae771061a",
+    "provenance": "Цельный постановочный эскиз Curio Motion к пункту 6.4",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/harbor-weather.action.txt",
+    "sha256": "d8c3e7217c673a5e5dd25229cc42c2280fb43fe642cbfdecf4abb28d3ed7fdb2",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

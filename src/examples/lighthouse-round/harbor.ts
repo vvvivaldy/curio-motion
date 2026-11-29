@@ -39,10 +39,11 @@ function coast(g:Graphics,p:Projection) {
     [-1490,129],[-1190,104],[-740,114],[-460,74],[100,97],[505,51],[950,61],[1390,38],[2360,82],[4050,60]],0x819e98);
 }
 
-function sea(g:Graphics,p:Projection) {
+function sea(g:Graphics,p:Projection,details?: () => void) {
   for (let i=0; i<44; i++) {
     g.rect(0,332 + i*8,1280,8.5).fill(hue(0x99b6b0,0x416f75,i/43));
   }
+  if (details) { details(); return; }
   const reflections: readonly (readonly [number,number,number])[] = [
     [-900,770,122],[-672,753,83],[-490,1400,190],[-296,1070,139],[-132,570,45],[-26,1570,178],
     [42,679,95],[168,943,54],[310,533,104],[343,1800,107],[533,688,85],[736,804,76],[932,585,133],
@@ -63,14 +64,19 @@ function sea(g:Graphics,p:Projection) {
   }
 }
 
-const lantern = {x:925,y:491,z:1480};
+export const lantern = {x:925,y:491,z:1480};
+export const lanternAngleAt = (time:number) => time/8.4*(2*Math.PI)+.42;
 
-function lanternSweep(g:Graphics,p:Projection,angle:number) {
-  const ray = (reach:number,edge:number) => p([
+export function lanternRayPoint(angle:number,reach:number,edge:number):Vec3 {
+  return [
     lantern.x+reach*Math.cos(angle),
     lantern.y+edge*(12+reach*.065),
     lantern.z+reach*Math.sin(angle),
-  ]);
+  ];
+}
+
+function lanternSweep(g:Graphics,p:Projection,angle:number,gain:number) {
+  const ray = (reach:number,edge:number) => p(lanternRayPoint(angle,reach,edge));
   const frontLight = (1-Math.sin(angle))*.5;
   const range = 1180;
   const slices = 14;
@@ -79,20 +85,20 @@ function lanternSweep(g:Graphics,p:Projection,angle:number) {
       const from = i/slices*range, to = (i+1)/slices*range;
       const fade = (1-(i+.5)/slices)**falloff;
       g.poly([ray(from,-spread),ray(to,-spread),ray(to,spread),ray(from,spread)].flat())
-        .fill({color,alpha:strength*fade*(.93+.31*frontLight)});
+        .fill({color,alpha:gain*strength*fade*(.93+.31*frontLight)});
     }
   }
 }
 
-function lighthouse(g:Graphics,p:Projection,time:number) {
+function lighthouse(g:Graphics,p:Projection,time:number,lightGain:number) {
   const island = (pts:readonly Vec3[],fill:number) => polygon(g,pts.map(p),fill);
   island([[595,-65,1470],[656,-21,1500],[727,14,1460],[804,31,1470],[955,26,1450],[1030,3,1440],
     [1162,6,1490],[1250,-28,1420],[1316,-52,1420],[1290,-72,1390],[650,-74,1400]],0x576f6b);
   island([[595,-65,1470],[721,-43,1390],[814,-52,1360],[938,-34,1380],[1087,-52,1360],
     [1243,-48,1370],[1316,-52,1420],[1290,-79,1390],[653,-79,1400]],0x4b6665);
   const {x,z} = lantern;
-  const angle = time/8.4*(2*Math.PI)+.42;
-  lanternSweep(g,p,angle);
+  const angle = lanternAngleAt(time);
+  lanternSweep(g,p,angle,lightGain);
   const face = (pts:readonly Point2[],color:number,pen?:Pen) =>
     polygon(g,pts.map(([dx,y])=>p([x+dx,y,z])),color,pen);
   const towerPen = {color:0x56635d,width:1.45};
@@ -198,7 +204,7 @@ function birds(g:Graphics,p:Projection,time:number) {
   }
 }
 
-export function paintHarbor(g:Graphics,p:Projection,time:number) {
+export function paintHarbor(g:Graphics,p:Projection,time:number,effects?: {water?: () => void; lightGain?:number}) {
   for (let i=0; i<56; i++) g.rect(0,i*6,1280,6.2).fill(hue(skyA,skyB,i/55));
   const sun = p([540,495,3420]);
   g.circle(...sun,66).fill({color:0xffe8b0,alpha:.21});
@@ -207,8 +213,8 @@ export function paintHarbor(g:Graphics,p:Projection,time:number) {
     line(g,[p([x,y,3330]),p([x+width,y,3330])],{color:0xf4e5c7,width:2.3,alpha:.66});
   }
   coast(g,p);
-  sea(g,p);
-  lighthouse(g,p,time);
+  sea(g,p,effects?.water);
+  lighthouse(g,p,time,effects?.lightGain??1);
   birds(g,p,time);
   boards(g,p);
   rail(g,p,[-1050,-695,-326,88,491,862,1215],pier.far,92);

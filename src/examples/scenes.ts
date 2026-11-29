@@ -1,3 +1,7 @@
+import {windowGustScene} from './window-gust/scene';
+import {harborWeatherScene} from './harbor-weather/scene';
+import {millWeatherScene} from './mill-weather/scene';
+import {forgeGlowScene} from './forge-glow/scene';
 import {stoneYardScene} from './stone-yard/scene';
 import {robotDropStudyScene} from './robot-drop-study/scene';
 import {workshopDoorScene} from './workshop-door/scene';
@@ -52,6 +56,10 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
  'workshop-door':entry('WorkshopDoor',workshopDoorScene),
+ 'window-gust':entry('WindowGust',windowGustScene),
+ 'harbor-weather':entry('HarborWeather',harborWeatherScene),
+ 'mill-weather':entry('MillWeather',millWeatherScene),
+ 'forge-glow':entry('ForgeGlow',forgeGlowScene),
  'stone-yard':entry('StoneYard',stoneYardScene),
  'robot-drop-study':entry('RobotDropStudy',robotDropStudyScene),
  'yard-crane':entry('YardCrane',yardCraneScene),

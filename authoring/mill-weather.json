@@ -1,0 +1,154 @@
+{
+  "version": 2,
+  "id": "mill-weather",
+  "composition": "MillWeather",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 192
+  },
+  "input": "authoring/mill-weather.inputs.json",
+  "actionFiles": [
+    "authoring/mill-weather.action.txt"
+  ],
+  "observations": [
+    "Цельный эскиз показывает протоку между двумя берегами, мельницу с колесом, ветку и вымпел."
+  ],
+  "assumptions": [
+    "Течение идёт слева направо. Реальная подводная часть колеса скрыта плоскостью воды. Камера сначала стоит."
+  ],
+  "actionBeats": [
+    "Ветка сгибается, а край вымпела подхватывает тот же порыв с задержкой.",
+    "Гребни и блики бегут по протоке. Погружённые лопасти вращаются по течению.",
+    "Ось в опоре остаётся на месте во время проезда."
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "mill-model",
+          "description": "Силуэты мельницы, колеса и вымпела различимы. Видны оба берега.",
+          "required": true,
+          "frames": [
+            0,
+            38
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Мельница в покое"
+        },
+        {
+          "frame": 38,
+          "label": "Действие в кадре"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "mill-beats",
+          "description": "Ветер, гребни и вращение заметны при фиксированной камере.",
+          "required": true,
+          "frames": [
+            12,
+            39,
+            105,
+            151
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 12,
+          "label": "До порыва"
+        },
+        {
+          "frame": 39,
+          "label": "Первый порыв"
+        },
+        {
+          "frame": 105,
+          "label": "Второй порыв"
+        },
+        {
+          "frame": 151,
+          "label": "После порыва"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "mill-attachment",
+          "description": "У ветки и ткани неподвижные крепления. Вращение колеса и вала соосно, низ скрыт водой.",
+          "required": true,
+          "frames": [
+            38,
+            82,
+            111,
+            161
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 38,
+          "label": "Ветка и вымпел",
+          "radius": 1
+        },
+        {
+          "frame": 82,
+          "label": "Разгон",
+          "radius": 1
+        },
+        {
+          "frame": 111,
+          "label": "Максимум второго порыва",
+          "radius": 1
+        },
+        {
+          "frame": 161,
+          "label": "Проезд",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "mill-film",
+          "description": "Движение воды, ветки, вымпела и вала видно в общем кадре.",
+          "required": true,
+          "frames": [
+            26,
+            46,
+            112,
+            186
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 26,
+          "label": "До проезда"
+        },
+        {
+          "frame": 46,
+          "label": "Порыв"
+        },
+        {
+          "frame": 112,
+          "label": "Поворот и флаг"
+        },
+        {
+          "frame": 186,
+          "label": "Камера в конце"
+        }
+      ]
+    }
+  }
+}
