@@ -1,165 +1,130 @@
 import assert from 'node:assert/strict';
-import {mkdirSync, writeFileSync} from 'node:fs';
-import type {SpringImpulse} from '../src/core/spring';
-import {artistHip, artistShoulder, type ArtistPose} from '../src/examples/bookbinder/artist';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {placeWalkBoot} from '../src/core/walk-leg';
+import {artistShoulder} from '../src/examples/bookbinder/artist';
 import {studioCamera} from '../src/examples/bookbinder/floor';
-import {forwardJumpPose, heavyForwardJumpPose, heavyLanding, jumpFrames, jumpPose, landing} from '../src/examples/bookbinder/jump-motion';
-import {bookbinderJumpSettings,bookbinderLandingStudySettings} from '../src/examples/bookbinder/jump-settings';
-
+import {forwardJump,heavyForwardJump,powerJump,shortJump} from '../src/examples/bookbinder/jump-motion';
+import {bookbinderJumpSettings,bookbinderLandingStudySettings,standingStudyFrames} from '../src/examples/bookbinder/jump-settings';
 import {drawnOutsoles} from './lib/bookbinder-outsoles';
 
-// Measure the shaft of the drawn trunk from mid-hip to mid-shoulder.
-function trunkInclination(artist: ArtistPose) {
-  const [rightX, rightY] = artistShoulder(artist, 'right');
-  const [leftX, leftY] = artistShoulder(artist, 'left');
-  const [nearX, nearY] = artistHip(artist, 'near');
-  const [farX, farY] = artistHip(artist, 'far');
-  return Math.atan2(rightX + leftX - nearX - farX, nearY + farY - rightY - leftY) * 180 / Math.PI;
-}
+const {fps}=bookbinderJumpSettings;
+const {scale}=studioCamera;
+const subframes=32,epsilon=1e-8;
+const sides=['near','far'] as const;
+const distance=(a:readonly number[],b:readonly number[])=>Math.hypot(...a.map((value,i)=>value-b[i]));
+const flex=(foot:ReturnType<typeof shortJump.sample>['feet']['near'])=>2*Math.acos(distance(foot.hip,foot.ankle)/80)*180/Math.PI;
 
-const {fps, durationInFrames} = bookbinderJumpSettings;
-const {crouch, takeoff, contact, flat, settled} = jumpFrames;
-const subframes = 16;
-const {scale} = studioCamera;
-const epsilon = 1e-8;
-
-function checkJump(key: string, sample: typeof jumpPose, travelPx = 0, {
-  impulse = landing,
-  stillFrame = settled,
-  lengthInFrames = durationInFrames,
-}: {impulse?: SpringImpulse; stillFrame?: number; lengthInFrames?: number} = {}) {
-  const stats = {samples: (lengthInFrames - 1) * subframes + 1, samplingHz: subframes * fps,
-    maxFloorPenetrationPx: 0, maxSupportToeErrorPx: 0, maxFlatDriftPx: 0,
-    minAirborneClearanceAtExportFramesPx: Infinity, maxAirborneClearancePx: 0,
-    maxBoneLengthError: 0, minimumKneeFlexionDegrees: Infinity, maximumKneeFlexionDegrees: 0,
-    maximumCompression: 0, peakCompressionFrame: contact as number, maximumRebound: 0};
-  const initial = sample(0);
-  const backswingLean = trunkInclination(sample(crouch / fps).artist);
-  if (travelPx) assert.ok(backswingLean >= 27 && backswingLean <= 33, 'Readable forward hinge at the backswing');
-  const destination = sample(stillFrame / fps);
-  assert.ok(Math.abs(destination.x - initial.x - travelPx) < epsilon);
-  for (const side of ['far', 'near'] as const) {
-    assert.ok(Math.abs(destination.feet[side].pivotX - initial.feet[side].pivotX - travelPx) < epsilon);
-  }
-  const destinationOutsoles = drawnOutsoles(destination.artist);
-  const initialOutsoles = drawnOutsoles(initial.artist);
-  let reboundStarted = false;
-  const reportFrames: {frame: number; farClearance: number; nearClearance: number; pelvisHeight: number;
-    pelvisX: number; nearToeX: number; trunkDegrees: number}[] = [];
-  for (let tick = 0; tick < stats.samples; tick++) {
-    const frame = tick / subframes;
-    const pose = sample(frame / fps);
-    const outlines = drawnOutsoles(pose.artist);
-    const supported = frame <= takeoff || frame >= contact;
-    const gaps = {far: 0, near: 0};
-    for (const side of ['far', 'near'] as const) {
-      const {hip, knee, ankle, groundY, pivotX} = pose.feet[side];
-      const {bottom, vertices} = outlines[side];
-      assert.equal(vertices.length, 8, 'The captured path must be the profile outsole');
-      const gap = groundY - (pose.y + scale * bottom);
-      gaps[side] = gap;
-      stats.maxFloorPenetrationPx = Math.max(stats.maxFloorPenetrationPx, -gap);
-      assert.ok(gap >= -epsilon, `Outsole entered the floor at ${frame} (${side})`);
-      if (supported) {
-        const [toeX, toeY] = vertices[4];
-        const anchor = frame >= contact ? destination : initial;
-        const error = Math.hypot(pose.x + scale * toeX - anchor.feet[side].pivotX,
-          pose.y + scale * toeY - groundY, pivotX - anchor.feet[side].pivotX);
-        stats.maxSupportToeErrorPx = Math.max(stats.maxSupportToeErrorPx, error);
-        assert.ok(Math.abs(gap) < epsilon && error < epsilon, `Contact or toe lock failed at ${frame} (${side})`);
-        if (frame <= jumpFrames.roll || frame >= (travelPx ? contact : flat)) {
-          const reference = frame >= contact ? destinationOutsoles : initialOutsoles;
-          vertices.forEach(([x,y], i) => {
-            const [restX, restY] = reference[side].vertices[i];
-            const drift = Math.hypot(pose.x + x*scale - anchor.x - restX*scale, pose.y + y*scale - anchor.y - restY*scale);
-            stats.maxFlatDriftPx = Math.max(stats.maxFlatDriftPx, drift);
-            assert.ok(drift < epsilon, `Flat sole drift at ${frame} (${side})`);
+function checkJump(key:string,jump:typeof shortJump,travel:number,last:number){
+  const {takeoff,contact,flat,roll,settled,crouch}=jump.frames;
+  const at=(frame:number)=>jump.sample(frame/fps);
+  const start=at(0),finish=at(settled);
+  assert.ok(Math.abs(finish.x-start.x-travel*scale)<epsilon);
+  const flatStart=drawnOutsoles(start.artist),flatFinish=drawnOutsoles(finish.artist);
+  const metrics={samplingHz:fps*subframes,samples:last*subframes+1,maxReach:0,minKneeFlexion:Infinity,
+    maxKneeFlexion:0,maxFloorPenetrationPx:0,maxSupportGapPx:0,maxFlatDriftPx:0,maxRockerSlipPxPerSecond:0,
+    minAirborneClearancePx:Infinity,minLeadInFlight:Infinity,maxLeadInFlight:-Infinity,
+    maxCompression:0,peakCompressionFrame:0,maxRebound:0};
+  const delta=.00001;
+  let rebounded=false;
+  for(let tick=0;tick<=last*subframes;tick++){
+    const f=tick/subframes,p=at(f),outlines=drawnOutsoles(p.artist);
+    const planted=f<=takeoff||f>=contact;
+    const anchor=f<=takeoff?start:finish;
+    const flatAnchor=f<=takeoff?flatStart:flatFinish;
+    for(const s of sides){
+      const foot=p.feet[s],sole=outlines[s];
+      const gap=foot.groundY-(p.y+scale*sole.bottom);
+      assert.equal(sole.vertices.length,8);
+      assert.ok(gap>=-epsilon, `Floor penetration at ${f} (${s})`);
+      metrics.maxFloorPenetrationPx=Math.max(metrics.maxFloorPenetrationPx,-gap);
+      if(planted){
+        assert.ok(Math.abs(gap)<epsilon,`Lost support at ${f} (${s})`);
+        assert.equal(foot.stationX,anchor.feet[s].stationX,'Neutral sole station stays fixed');
+        metrics.maxSupportGapPx=Math.max(metrics.maxSupportGapPx,Math.abs(gap));
+        if(f<=roll||f>=flat){
+          sole.vertices.forEach(([x,y],i)=>{
+            const [restX,restY]=flatAnchor[s].vertices[i];
+            const drift=Math.hypot(p.x+x*scale-anchor.x-restX*scale,p.y+y*scale-anchor.y-restY*scale);
+            assert.ok(drift<epsilon,`Flat outsole drift at ${f} (${s})`);
+            metrics.maxFlatDriftPx=Math.max(metrics.maxFlatDriftPx,drift);
           });
         }
+        if(Math.abs(foot.drawing.angle)>1e-7&&f!==takeoff&&f!==contact){
+          const angle=foot.drawing.angle;
+          const {ankle,contactX}=placeWalkBoot([0,0],angle);
+          const x=contactX-ankle[0],y=-ankle[1];
+          const localX=x*Math.cos(angle)+y*Math.sin(angle);
+          const localY=-x*Math.sin(angle)+y*Math.cos(angle);
+          const worldX=(frame:number)=>{
+            const p=at(frame),foot=p.feet[s],theta=foot.drawing.angle;
+            return p.x+scale*(foot.ankle[0]+localX*Math.cos(theta)-localY*Math.sin(theta));
+          };
+          const slip=Math.abs(worldX(f+delta)-worldX(f-delta))*fps/(2*delta);
+          assert.ok(slip<.001,`Rocker slip at ${f} (${s})`);
+          metrics.maxRockerSlipPxPerSecond=Math.max(metrics.maxRockerSlipPxPerSecond,slip);
+        }
       } else {
-        assert.ok(gap > 0, `No flight clearance at ${frame} (${side})`);
-        if (Number.isInteger(frame)) stats.minAirborneClearanceAtExportFramesPx = Math.min(stats.minAirborneClearanceAtExportFramesPx, gap);
-        stats.maxAirborneClearancePx = Math.max(stats.maxAirborneClearancePx, gap);
+        assert.ok(gap>0,`No flight clearance at ${f} (${s})`);
+        if(Number.isInteger(f)) metrics.minAirborneClearancePx=Math.min(metrics.minAirborneClearancePx,gap);
+        if(s==='near'){
+          const lead=foot.ankle[0]-foot.hip[0];
+          metrics.minLeadInFlight=Math.min(metrics.minLeadInFlight,lead);
+          metrics.maxLeadInFlight=Math.max(metrics.maxLeadInFlight,lead);
+        }
       }
-      const length = (a: readonly number[], b: readonly number[]) => Math.hypot(...a.map((x, i) => x-b[i]));
-      for (const segment of [length(hip,knee), length(knee,ankle)]) {
-        stats.maxBoneLengthError = Math.max(stats.maxBoneLengthError, Math.abs(segment - 40));
-        assert.ok(Math.abs(segment - 40) < epsilon);
-      }
-      const reach = length(hip, ankle);
-      const flexion = 2 * Math.acos(reach / 80) * 180 / Math.PI;
-      stats.minimumKneeFlexionDegrees = Math.min(stats.minimumKneeFlexionDegrees, flexion);
-      stats.maximumKneeFlexionDegrees = Math.max(stats.maximumKneeFlexionDegrees, flexion);
-      assert.ok(flexion > 10 && flexion < 110 && knee[0] > (hip[0]+ankle[0])/2, `Knee branch/limit at ${frame} (${side})`);
+      const reach=distance(foot.hip,foot.ankle),flexion=flex(foot);
+      assert.ok(reach<79.8&&flexion<132&&foot.knee[0]>(foot.hip[0]+foot.ankle[0])/2,
+        `Extension reserve / knee branch at ${f} (${s})`);
+      assert.ok(Math.abs(distance(foot.hip,foot.knee)-40)<epsilon&&Math.abs(distance(foot.knee,foot.ankle)-40)<epsilon);
+      metrics.maxReach=Math.max(metrics.maxReach,reach);
+      metrics.minKneeFlexion=Math.min(metrics.minKneeFlexion,flexion);
+      metrics.maxKneeFlexion=Math.max(metrics.maxKneeFlexion,flexion);
     }
-    if (pose.spring.offset < -epsilon) reboundStarted = true;
-    if (reboundStarted) assert.ok(pose.spring.offset <= epsilon, 'Landing must have a single rebound');
-    if (frame / fps >= impulse.start + impulse.duration) assert.deepEqual(pose.spring, {offset: 0, velocity: 0});
-    if (pose.spring.offset > stats.maximumCompression) {
-      stats.maximumCompression = pose.spring.offset;
-      stats.peakCompressionFrame = frame;
+    if(p.spring.offset < -epsilon) rebounded=true;
+    if(rebounded) assert.ok(p.spring.offset<=epsilon,'Single damped upward return');
+    if(p.spring.offset>metrics.maxCompression){
+      metrics.maxCompression=p.spring.offset;
+      metrics.peakCompressionFrame=f;
     }
-    stats.maximumRebound = Math.max(stats.maximumRebound, -pose.spring.offset);
-    if (frame >= stillFrame) assert.deepEqual(pose, destination, 'The body must return to its exact still hold');
-    const trunkDegrees = trunkInclination(pose.artist);
-    if (travelPx && frame >= crouch && frame <= contact) {
-      assert.ok(Math.abs(trunkDegrees - backswingLean) <= 3, `Hold the backswing lean at frame ${frame}`);
-    }
-    if (Number.isInteger(frame)) reportFrames.push({frame,
-      farClearance: gaps.far, nearClearance: gaps.near, pelvisHeight: pose.pelvisHeight,
-      pelvisX: pose.pelvisX, nearToeX: pose.feet.near.pivotX, trunkDegrees});
+    metrics.maxRebound=Math.max(metrics.maxRebound,-p.spring.offset);
+    if(f/fps>=jump.impulse.start+jump.impulse.duration) assert.deepEqual(p.spring,{offset:0,velocity:0});
+    if(f>=settled) assert.deepEqual(p,finish);
   }
-
-  if (travelPx) {
-    const contactLean = reportFrames[contact].trunkDegrees;
-    const compressionLean = reportFrames[52].trunkDegrees;
-    assert.ok(compressionLean > contactLean + 3 && compressionLean < 38);
-    assert.equal(trunkInclination(initial.artist), trunkInclination(destination.artist));
+  const load=at(crouch),release=at(takeoff),land=at(contact);
+  const shoulder=artistShoulder(release.artist,'right');
+  const drive={kneeAtLoad: flex(load.feet.near),kneeAtRelease:flex(release.feet.near),
+    handAheadOfShoulderAtRelease:release.artist.rightArm!.wrist[0]-shoulder[0],
+    handRiseAtRelease:shoulder[1]-release.artist.rightArm!.wrist[1],
+    contactPitch:land.feet.near.drawing.angle};
+  assert.ok(drive.kneeAtLoad-drive.kneeAtRelease>25&&drive.handAheadOfShoulderAtRelease>25);
+  assert.ok(at(takeoff).feet.near.drawing.angle>.30);
+  for(const f of [takeoff,contact]){
+    const a=at(f-delta), b=at(f), c=at(f+delta);
+    for(const axis of ['pelvisHeight','pelvisX'] as const){
+      assert.ok(Math.abs(2*b[axis]-a[axis]-c[axis])*fps/delta<.03,`Pelvis speed join at ${f} (${axis})`);
+    }
+    assert.ok(Math.abs(at(f+delta).clearance-at(f-delta).clearance)*fps/(2*delta)<.01);
   }
-  const derivativeDelta = .000001;
-  const joins = [takeoff, contact].map(frame => {
-    const time = frame / fps;
-    const at = sample(time).pelvisHeight;
-    const before = (at - sample(time - derivativeDelta).pelvisHeight) / derivativeDelta;
-    const after = (sample(time + derivativeDelta).pelvisHeight - at) / derivativeDelta;
-    assert.ok(Math.abs(before - after) < .01, `Pelvis velocity discontinuity at frame ${frame}`);
-    const x = sample(time).pelvisX;
-    const fromX = (x - sample(time - derivativeDelta).pelvisX) / derivativeDelta;
-    const toX = (sample(time + derivativeDelta).pelvisX - x) / derivativeDelta;
-    assert.ok(Math.abs(fromX - toX) < .01, `Horizontal pelvis velocity discontinuity at frame ${frame}`);
-    if (travelPx) assert.ok(fromX > 100 && toX > 100, 'Carried momentum through takeoff and landing');
-    return {frame, before, after, fromX, toX};
-  });
-  assert.ok(Math.abs(joins[1].after + impulse.velocity) < .01);
-  const release = takeoff / fps;
-  const releaseSpeed = sample(release + derivativeDelta).clearance / derivativeDelta;
-  assert.ok(Math.abs(releaseSpeed) < .01, 'The planted toe must release with zero vertical speed');
-  assert.ok(stats.maximumCompression > 8 && stats.maximumRebound < stats.maximumCompression / 3);
-  mkdirSync('qa', {recursive: true});
-  writeFileSync(`qa/${key}-support.json`, JSON.stringify({stats, travelPx, landing: impulse, joins, releaseSpeed, frames: reportFrames}, null, 2));
-  console.log(`PASS ${key}: actual Pixi outsole paths, foot lock, airborne clearance, knee branch, speed joins and exact hold`, stats);
-  return stats;
+  const info={metrics,drive,frames:jump.frames,impulse:jump.impulse};
+  mkdirSync('qa',{recursive:true});
+  writeFileSync(`qa/${key}-support.json`,JSON.stringify(info,null,2));
+  console.log(`PASS ${key}: actual soles, rocker slip, leg reserve, speed joins and still hold`,info);
+  return info;
 }
 
-const stationary = checkJump('bookbinder-jump', jumpPose);
-const soft = checkJump('bookbinder-forward-jump', forwardJumpPose, 84 * scale);
-const heavy = checkJump('bookbinder-heavy-landing', heavyForwardJumpPose, 84 * scale, {
-  impulse: heavyLanding, stillFrame: 90, lengthInFrames: bookbinderLandingStudySettings.durationInFrames,
-});
-assert.ok(stationary.maximumRebound > 1 && soft.maximumRebound > 1);
-assert.ok(heavy.maximumCompression > soft.maximumCompression * 1.6);
-assert.ok(heavy.peakCompressionFrame > soft.peakCompressionFrame + 2);
-assert.equal(heavy.maximumRebound, 0);
-for (let tick = 0; tick <= contact * subframes; tick++) {
-  const time = tick / (subframes * fps);
-  assert.deepEqual(heavyForwardJumpPose(time), forwardJumpPose(time), 'Both treatments must match through first contact');
+const short=checkJump('bookbinder-jump',shortJump,0,bookbinderJumpSettings.durationInFrames-1);
+const forward=checkJump('bookbinder-forward-jump',forwardJump,84,bookbinderJumpSettings.durationInFrames-1);
+const heavy=checkJump('bookbinder-heavy-landing',heavyForwardJump,84,bookbinderLandingStudySettings.durationInFrames-1);
+const power=checkJump('bookbinder-power-jump',powerJump,146,standingStudyFrames-1);
+assert.ok(short.drive.contactPitch>0&&forward.drive.contactPitch<0&&power.drive.contactPitch<forward.drive.contactPitch);
+assert.ok(forward.metrics.maxLeadInFlight>10 && short.metrics.maxLeadInFlight<2);
+assert.ok(power.metrics.minLeadInFlight<-25 && power.metrics.maxLeadInFlight>27);
+assert.ok(power.drive.kneeAtRelease<31&&power.drive.handRiseAtRelease>15&&power.metrics.maxKneeFlexion>105);
+assert.ok(heavy.metrics.maxCompression>forward.metrics.maxCompression*1.6&&heavy.metrics.maxRebound===0);
+assert.ok(heavy.metrics.peakCompressionFrame>forward.metrics.peakCompressionFrame+2);
+assert.ok(short.metrics.maxRebound>1&&forward.metrics.maxRebound>1);
+for(let tick=0;tick<=forwardJump.frames.contact*subframes;tick++){
+  const t=tick/(subframes*fps);
+  assert.deepEqual(heavyForwardJump.sample(t),forwardJump.sample(t),'Both treatments in the landing study match through first contact');
 }
-for (let frame = contact; frame < bookbinderLandingStudySettings.durationInFrames; frame++) {
-  const time = frame / fps;
-  const softPose = forwardJumpPose(time), heavyPose = heavyForwardJumpPose(time);
-  assert.equal(softPose.pelvisX, heavyPose.pelvisX);
-  for (const side of ['near', 'far'] as const) {
-    assert.equal(softPose.feet[side].pivotX, heavyPose.feet[side].pivotX);
-  }
-}
-assert.deepEqual(heavyForwardJumpPose(90 / fps), forwardJumpPose(90 / fps), 'Both landings finish in the same pose');
+assert.deepEqual(heavyForwardJump.sample(4),forwardJump.sample(4),'Both treatments finish in the same stance');

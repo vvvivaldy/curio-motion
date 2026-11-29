@@ -11,8 +11,10 @@ import {bookbinderLongJumpSettings} from './long-jump-settings';
 
 const {fps} = bookbinderLongJumpSettings;
 const seconds = (frame: number) => frame / fps;
-export const longJumpFrames = {start: 14, board: 53, loaded: 54, release: 57, apex: 66, lands: 78, brake: 87, still: 104};
-const {start, board, loaded, release, lands, brake} = longJumpFrames;
+export const longJumpFrames = {
+  start: 14, board: 53, loaded: 54, release: 57, apex: 66, reach: 76, lands: 78, loadedSand: 82, brake: 87, still: 104,
+};
+const {start, board, loaded, release, reach, lands, loadedSand, brake} = longJumpFrames;
 const ramp = 25, runSpeed = 330, startX = 83;
 function runAt(time: number) {
   // Keep the acceleration and constant-speed part of the travel profile.
@@ -54,8 +56,8 @@ const approachHeight = createTrajectory([
   [35,83], [36,81], [38.5,77.5], [41.2,83], [42,81], [44.5,77.5], [47,83],
   [48,81], [50.6,75.8], [52,81], [board,79], [loaded,loadedHeight],
 ].map(([frame, height]) => ({time: seconds(frame), position: [height, 0]})));
-const landingResponse = {start: seconds(lands), velocity: impactVelocity, frequencyHz: 2.2, dampingRatio: .51,
-  duration: seconds(93) - seconds(lands), fade: seconds(5)};
+const landingResponse = {start: seconds(lands), velocity: impactVelocity, frequencyHz: 1.65, dampingRatio: .76,
+  duration: seconds(98) - seconds(lands), fade: seconds(7)};
 
 function airborneStation(frame: number, lead: number) {
   return takeoffX + runSpeed * seconds(frame - release) + lead;
@@ -72,17 +74,19 @@ function flightFoot(keys: readonly (readonly [frame: number, station: number, li
 }
 
 const reaches = {
+  // The board foot trails through release, catches the free leg at the apex
+  // and reaches with it before either heel meets the sand.
   near: flightFoot([
     [release, boardStation, 0], [58.5, airborneStation(58.5,-37), 22],
-    [61, airborneStation(61,-34), 43], [65, airborneStation(65,-23), 58],
-    [69, airborneStation(69,3), 65], [73, airborneStation(73,42), 54],
-    [76, airborneStation(76,54), 35], [lands, touchdownX + lanes.near.landingLead, 0],
+    [61, airborneStation(61,-34), 43], [65, airborneStation(65,-12), 67],
+    [69, airborneStation(69,20), 72], [73, airborneStation(73,45), 54],
+    [reach, airborneStation(reach,54), 35], [lands, touchdownX + lanes.near.landingLead, 0],
   ]),
   far: flightFoot([
     [52, plants.far.at(-1)!.station, 0], [54, runAt(seconds(54)) - 23, 24], [55, runAt(seconds(55)) - 9, 32],
     [release, takeoffX + 21, 47], [61, airborneStation(61,34), 63],
-    [66, airborneStation(66,31), 73], [70, airborneStation(70,32), 63],
-    [74, airborneStation(74,52), 50], [76, airborneStation(76,52), 35],
+    [66, airborneStation(66,33), 73], [70, airborneStation(70,37), 67],
+    [74, airborneStation(74,51), 49], [reach, airborneStation(reach,52), 35],
     [lands, touchdownX + lanes.far.landingLead, 0],
   ]),
 };
@@ -108,7 +112,7 @@ function sampleFoot(time: number, side: Side) {
     return {station: position[0], lift, angle: toeRoll * (1 - phase(plant.leave, mix(plant.leave,next.arrival,.7))), planted: false};
   }
   const {position: [station, lift]} = reaches[side].sample(time);
-  const heel = .20 * phase(72, lands) * (1 - phase(lands, 82));
+  const heel = .28 * phase(72, reach) * (1 - phase(lands, loadedSand));
   const angle = side === 'near'
     ? boardToeRoll * (1 - phase(release, 66)) - heel
     : toeRoll * (1 - phase(plant.leave, 58)) - heel;
@@ -132,7 +136,7 @@ function bodyAt(time: number) {
   }
   const length = seconds(brake - lands), u = clamp(landed / length);
   const response = sampleSpringImpulse(time, landingResponse);
-  const recovery = tween(time, seconds(86), seconds(103));
+  const recovery = tween(time, seconds(87), seconds(103));
   return {x:mix(touchdownX, finishX, u*u*(3-2*u)) + runSpeed*length*u*(1-u)**2,
     height:touchdownHeight - response.offset + 18*recovery};
 }
@@ -143,8 +147,8 @@ export function longJumpPose(time: number) {
   const yaw = .26;
   const runLean = .25 * phase(8, 19) * (1 - phase(39, board));
   const takeoffLean = -.045 * phase(51, release) * (1 - phase(59,66));
-  const reachLean = .28 * phase(66, 77) * (1 - phase(82,101));
-  const landLean = .19 * phase(lands, 82) * (1 - phase(85,100));
+  const reachLean = .34 * phase(66, reach) * (1 - phase(loadedSand,101));
+  const landLean = .24 * phase(lands, loadedSand) * (1 - phase(brake,103));
   const lean = runLean + takeoffLean + reachLean + landLean;
   const actor: ArtistPose = {facing:1, phase:0, walking:false, view:'profile', yaw, headYaw:.24, torsoPitch:lean};
   const hipOffset = -body.height - artistHip(actor, 'near', true)[1];
@@ -169,11 +173,18 @@ export function longJumpPose(time: number) {
     const sign = side === 'right' ? 1 : -1;
     const running = phase(12,26);
     const opposite = -.125 - .86 * sign * Math.tanh((near.station - far.station) / 58) * running;
-    const boardDrive = phase(52, 58);
-    const sweep = phase(58, 68), reach = phase(72, lands), straighten = phase(83, 102);
-    const swing = mix(mix(opposite, sign === 1 ? 1.27 : -.64, boardDrive), 1.48, sweep);
-    const armPitch = mix(mix(swing, .55, reach), -.125, straighten);
-    const flexion = mix(mix(mix(.38, 1.16, running), .74, sweep), .38, straighten);
+    const lag = side === 'left' ? .65 : 0;
+    const boardDrive = phase(52, release);
+    const rise = phase(release + lag, 65 + lag);
+    const reachForward = phase(68 + lag, reach + lag);
+    const sweepBack = phase(77 + lag, 84 + lag);
+    const straighten = phase(86 + lag, 102);
+    const drive = mix(opposite, sign === 1 ? 1.39 : -.68, boardDrive);
+    const raised = mix(drive, 2.22, rise);
+    const reaching = mix(raised, 1.02, reachForward);
+    const armPitch = mix(mix(reaching, -.85, sweepBack), -.125, straighten);
+    const swingFlexion = mix(mix(.38, 1.16, running), .31, rise);
+    const flexion = mix(mix(swingFlexion, .57, sweepBack), .38, straighten);
     const {upper,forearm} = bookbinderRelaxedArm;
     const fk = sampleRelaxedArm({...bookbinderRelaxedArm, upper:{...upper,pitch:armPitch}, forearm:{...forearm,flexion}});
     const [sx,sy] = artistShoulder(anatomy, side);

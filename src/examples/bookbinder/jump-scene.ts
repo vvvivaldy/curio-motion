@@ -28,8 +28,9 @@ export const bookbinderJumpScene: SceneDefinition<ReturnType<typeof jumpPose>, R
   draw({shadow, person}, {x, y, artist, feet, clearance}) {
     shadow.clear();
     for (const foot of [feet.far, feet.near]) {
-      shadow.ellipse(foot.pivotX - 21, foot.groundY + 1.5, 27 + clearance * .12, 4 + clearance * .035)
-        .fill({color: 0x514638, alpha: .19 - clearance * .0034});
+      const x=foot.stationX+(foot.contactX-foot.stationX)*.66/(1+.16*foot.lift);
+      shadow.ellipse(x, foot.groundY + 1.5, 27 + clearance * .12, 4 + clearance * .035)
+        .fill({color: 0x514638, alpha: Math.max(.045,.19 - clearance * .0026)});
     }
     person.clear();
     person.position.set(x, y);

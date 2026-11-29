@@ -5,6 +5,7 @@ import {bookbinderRoomStepScene} from './bookbinder/room-step-scene';
 import {bookbinderRoomCameraScene,bookbinderRoomLensTrialsScene,bookbinderRoomWalkScene} from './bookbinder/room-camera-scene';
 import {bookbinderRoomMatrixScene,bookbinderRoomScene} from './bookbinder/room-scene';
 import {bookbinderMaterialsScene} from './bookbinder/materials-scene';
+import {bookbinderJumpStudyScene} from './bookbinder/jump-study-scene';
 import {bookbinderLandingStudyScene} from './bookbinder/landing-study-scene';
 import {bookbinderLongJumpScene} from './bookbinder/long-jump-scene';
 import {bookbinderForwardJumpScene, bookbinderJumpScene} from './bookbinder/jump-scene';
@@ -56,6 +57,7 @@ export const scenes={
  'bookbinder-room-matrix':entry('BookbinderRoomMatrix',bookbinderRoomMatrixScene),
  'bookbinder-materials':entry('BookbinderMaterials',bookbinderMaterialsScene),
  'bookbinder-long-jump':entry('BookbinderLongJump',bookbinderLongJumpScene),
+ 'bookbinder-jump-study':entry('BookbinderJumpStudy',bookbinderJumpStudyScene),
  'bookbinder-landing-study':entry('BookbinderLandingStudy',bookbinderLandingStudyScene),
  'bookbinder-forward-jump':entry('BookbinderForwardJump',bookbinderForwardJumpScene),
  'bookbinder-jump':entry('BookbinderJump',bookbinderJumpScene),

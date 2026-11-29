@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {mkdirSync, writeFileSync} from 'node:fs';
+import {artistShoulder} from '../src/examples/bookbinder/artist';
 import {field, fieldProjection, longJumpFrames, longJumpPose} from '../src/examples/bookbinder/long-jump-motion';
 import {bookbinderLongJumpSettings} from '../src/examples/bookbinder/long-jump-settings';
 import {drawnOutsoles} from './lib/bookbinder-outsoles';
 
 const {fps, durationInFrames} = bookbinderLongJumpSettings;
-const {board, loaded, release, lands, still} = longJumpFrames;
+const {board, loaded, release, apex, reach, lands, loadedSand, still} = longJumpFrames;
 const {scale} = fieldProjection;
 const epsilon = 1e-7, subframes = 16;
 const sample = (frame: number) => longJumpPose(frame / fps);
@@ -23,8 +24,30 @@ const push = {
 assert.ok(push.pelvisRisePx > 18 && push.kneeAtLoad - push.kneeAtRelease > 30,
   'The board support must visibly load and extend before release');
 assert.ok(push.toeRollAtReleaseDegrees >= 24 && launch.feet.near.planted && !sample(release+1).feet.near.planted);
+const high = sample(apex), airborneReach = sample(reach), sand = sample(loadedSand);
+const palms = (pose: typeof launch) => [['right', pose.artist.rightArm!], ['left', pose.artist.leftArm!]] as const;
+const animation = {
+  lowestWristRiseAtApexPx: Math.min(...palms(high).map(([side, arm]) =>
+    (artistShoulder(high.artist, side)[1] - arm.wrist[1])*scale)),
+  takeoffFootAdvanceInFlightPx: ((airborneReach.feet.near.ankle[0] - airborneReach.feet.near.hip[0])
+    - (sample(release + 1).feet.near.ankle[0] - sample(release + 1).feet.near.hip[0]))*scale,
+  minimumHeelLeadBeforeContactPx: Math.min(...Object.values(airborneReach.feet)
+    .map(foot => (foot.contactX - airborneReach.body.x)*scale)),
+  torsoFoldAfterContactDegrees: ((sand.artist.torsoPitch ?? 0) - (contact.artist.torsoPitch ?? 0))*180/Math.PI,
+  minimumWristSweepBehindShoulderPx: Math.min(...palms(sand).map(([side, arm]) =>
+    (artistShoulder(sand.artist, side)[0] - arm.wrist[0])*scale)),
+};
+assert.ok(animation.lowestWristRiseAtApexPx > 38 && animation.takeoffFootAdvanceInFlightPx > 70,
+  'The flight needs a lifted arm silhouette and the takeoff foot advances from behind the hips');
+assert.ok(animation.minimumHeelLeadBeforeContactPx > 38
+  && Object.values(airborneReach.feet).every(foot => foot.angle < -.24 && !foot.planted),
+  'Both heels have to lead while they are still in the air');
+assert.ok(animation.torsoFoldAfterContactDegrees > 12 && animation.minimumWristSweepBehindShoulderPx > 30
+  && contact.body.height - sand.body.height > 8,
+  'Chest and arm sweep absorb the landing over a loaded stance');
 const metrics = {samplingHz: fps * subframes, samples: (durationInFrames-1)*subframes+1, penultimateAirSamples: 0,
   maximumPenetrationPx: 0, maximumSupportGapPx: 0, maximumLegReach: 0, maximumKneeFlexionDegrees: 0, minimumBoardMarginPx: Infinity, maximumHeelSlipSpeed: 0, minimumFlightGapPx: Infinity,
+  minimumPalmClearancePx: Infinity,
   flightDistancePx: (contact.body.x-launch.body.x)*scale, boardToNearHeelPx: (contact.feet.near.contactX-field.boardRight)*scale};
 const frames = [];
 const previousPlant: Partial<Record<'near'|'far',number>> = {};
@@ -69,7 +92,20 @@ for (let tick = 0; tick < metrics.samples; tick++) {
     metrics.minimumBoardMarginPx = Math.min(metrics.minimumBoardMarginPx, margin);
   }
   if (frame > 52 && frame < board && !p.feet.near.planted && !p.feet.far.planted) metrics.penultimateAirSamples++;
-  if (frame >= lands) assert.ok(p.feet.near.planted && p.feet.far.planted);
+  if (frame >= lands) {
+    assert.ok(p.feet.near.planted && p.feet.far.planted);
+    for (const arm of [p.artist.rightArm, p.artist.leftArm]) {
+      if (!arm?.palmAxis) continue;
+      const length = Math.hypot(...arm.palmAxis);
+      const [x,y] = arm.palmAxis.map(value => value / length);
+      // The relaxed palm contour fits x in [-11,11] across the wrist and
+      // y in [-4,20] along it. Include the outline in the conservative bound.
+      const handBottom = p.hipOffset + arm.wrist[1] + Math.max(20*y,-4*y) + 11*Math.abs(x) + 1;
+      const clearance = (p.feet.far.z*fieldProjection.elevation - handBottom)*scale;
+      metrics.minimumPalmClearancePx = Math.min(metrics.minimumPalmClearancePx, clearance);
+      assert.ok(clearance > 15, `The hand approaches the floor during the landing sweep at ${frame}`);
+    }
+  }
   if (frame > lands && frame < 82) {
     // Follow the same material point on the boot for the derivative, rather
     // than following the changing point of contact along the curved heel.
@@ -111,5 +147,5 @@ const joins = [release, lands].map(frame => {
   return {frame,vx:(after.x-before.x)*fps/(2*delta),vy:(after.height-before.height)*fps/(2*delta)};
 });
 mkdirSync('qa',{recursive:true});
-writeFileSync('qa/bookbinder-long-jump-support.json',JSON.stringify({metrics,push,joins,frames},null,2));
-console.log('PASS bookbinder-long-jump: Pixi outlines, board contact, flight, landing and still pose',metrics,push);
+writeFileSync('qa/bookbinder-long-jump-support.json',JSON.stringify({metrics,push,animation,joins,frames},null,2));
+console.log('PASS bookbinder-long-jump: Pixi outlines, board contact, flight, landing and still pose',metrics,push,animation);
