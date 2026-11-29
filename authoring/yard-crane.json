@@ -1,0 +1,171 @@
+{
+  "version": 2,
+  "id": "yard-crane",
+  "composition": "YardCrane",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 264
+  },
+  "input": "authoring/yard-crane.inputs.json",
+  "actionFiles": [
+    "authoring/yard-crane.action.txt"
+  ],
+  "observations": [
+    "Эскиз показывает решётчатую стрелу, неподвижную башню, подвес и площадки."
+  ],
+  "assumptions": [
+    "Камера движется поперёк площадки. Крепление груза показано через одно жёсткое подъёмное ушко."
+  ],
+  "actionBeats": [
+    "Крюк опускается к блоку.",
+    "Подъём и перенос с поворотом стрелы и ходом тележки.",
+    "Постановка на поддон, удержание, отцепление и отход."
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "crane-shape",
+          "description": "Силуэты башни, стрелы, тележки и блока различимы на общих кадрах.",
+          "required": true,
+          "frames": [
+            0,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Кран и две опоры"
+        },
+        {
+          "frame": 119,
+          "label": "Блок в воздухе"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "crane-support",
+          "description": "На старте блок на первом поддоне, затем на тросе, затем на втором поддоне.",
+          "required": true,
+          "frames": [
+            39,
+            73,
+            198,
+            246
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 39,
+          "label": "Зацепление"
+        },
+        {
+          "frame": 73,
+          "label": "Подъём"
+        },
+        {
+          "frame": 198,
+          "label": "Опора"
+        },
+        {
+          "frame": 246,
+          "label": "Крюк отведён"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "crane-joints",
+          "description": "Тележка следует за стрелой, трос держится на тележке. Блок садится до отделения крюка.",
+          "required": true,
+          "frames": [
+            39,
+            76,
+            119,
+            157,
+            198,
+            211
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 39,
+          "label": "Зацепление",
+          "radius": 1
+        },
+        {
+          "frame": 76,
+          "label": "Начало поворота",
+          "radius": 1
+        },
+        {
+          "frame": 119,
+          "label": "Путь груза",
+          "radius": 1
+        },
+        {
+          "frame": 157,
+          "label": "Конец поворота",
+          "radius": 1
+        },
+        {
+          "frame": 198,
+          "label": "Посадка",
+          "radius": 1
+        },
+        {
+          "frame": 211,
+          "label": "Отцепление",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "crane-mp4",
+          "description": "В MP4 читается зазор после отделения крюка. Блок стоит на поддоне при движении камеры.",
+          "required": true,
+          "frames": [
+            73,
+            119,
+            198,
+            227,
+            263
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 73,
+          "label": "Блок поднят"
+        },
+        {
+          "frame": 119,
+          "label": "Перенос"
+        },
+        {
+          "frame": 198,
+          "label": "Постановка"
+        },
+        {
+          "frame": 227,
+          "label": "Отход"
+        },
+        {
+          "frame": 263,
+          "label": "Конечный кадр"
+        }
+      ]
+    }
+  }
+}

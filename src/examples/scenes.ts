@@ -1,3 +1,5 @@
+import {workshopDoorScene} from './workshop-door/scene';
+import {yardCraneScene} from './yard-crane/scene';
 import {lighthouseRoundScene} from './lighthouse-round/scene';
 import {handMotionStudyScene} from './hand-motion-study/scene';
 import {bookbinderHandoffScene,bookbinderWorkshopFinishScene} from './bookbinder/handoff-scene';
@@ -47,6 +49,8 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'workshop-door':entry('WorkshopDoor',workshopDoorScene),
+ 'yard-crane':entry('YardCrane',yardCraneScene),
  'lighthouse-round':entry('LighthouseRound',lighthouseRoundScene),
  'hand-motion-study':entry('HandMotionStudy',handMotionStudyScene),
  'bookbinder-workshop-finish':entry('BookbinderWorkshopFinish',bookbinderWorkshopFinishScene),

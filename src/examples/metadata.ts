@@ -1,3 +1,5 @@
+import {workshopDoorSettings} from './workshop-door/settings';
+import {yardCraneSettings} from './yard-crane/settings';
 import {lighthouseRoundSettings} from './lighthouse-round/settings';
 import {handMotionStudySettings} from './hand-motion-study/settings';
 import {bookbinderHandoffSettings,bookbinderPressSettings} from './bookbinder/handoff-settings';
@@ -26,6 +28,8 @@ import { seriousBoarV2Settings } from './serious-boar-v2/settings';
 import { seriousBoarSettings } from './serious-boar/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'workshop-door':{beta:true,title:'Дверь в мастерской',settings:workshopDoorSettings,film:'',reference:null,description:'Створка поворачивается вокруг петель во время проезда камеры.'},
+ 'yard-crane':{beta:true,title:'Кран на стройплощадке',settings:yardCraneSettings,film:'',reference:null,description:'Поворот стрелы, ход тележки и передача груза на поддон.'},
  'lighthouse-round':{beta:true,title:'Обход у маяка',settings:lighthouseRoundSettings,film:'',reference:null,description:'Смотрительница проходит по двум сторонам ящика с верёвкой. Камера смещается вдоль пирса.'},
  'hand-motion-study':{beta:true,hidden:true,title:'Кисть в движении',settings:handMotionStudySettings,film:'',reference:null,description:'Одна пространственная поза в трёх проекциях. Раскрытие пальцев, нажатие и захват бирки.'},
  'bookbinder-workshop-finish':{beta:true,hidden:true,title:'Переплётчик · мастерская крупным планом',settings:bookbinderHandoffSettings,film:'',reference:null,description:'Наезд от общего вида мастерской к перехвату атласа. Полотно, дерево, бумага и переплёт.'},

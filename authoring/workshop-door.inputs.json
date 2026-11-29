@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/workshop-door/whole.svg",
+    "sha256": "373b86ab509cd2f289f12f1a4ed22a408389e32f8fbdef4a73486887740737cf",
+    "provenance": "Цельный авторский векторный эскиз пробы оси",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/workshop-door.action.txt",
+    "sha256": "9c2c5639c39d04e8df0070f997beed99e8e1d5d504cb3d4bcbf8ba6994dc10eb",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}
