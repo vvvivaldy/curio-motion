@@ -1,3 +1,5 @@
+import {craftYardSettings} from './craft-yard/settings';
+import {rainStationSettings} from './rain-station/settings';
 import {windowGustSettings} from './window-gust/settings';
 import {harborWeatherSettings} from './harbor-weather/settings';
 import {millWeatherSettings} from './mill-weather/settings';
@@ -39,6 +41,8 @@ export const examples={
  'harbor-weather':{beta:true,title:'Вода и свет на пирсе',settings:harborWeatherSettings,film:'',reference:null,description:'Подвижные гребни и блики между неподвижных опор, луч привязан к фонарю маяка.'},
  'mill-weather':{beta:true,title:'Ветер у мельницы',settings:millWeatherSettings,film:'',reference:null,description:'Вымпел и ветка отвечают на порыв. Гребни идут по протоке, колесо приводит вал.'},
  'forge-glow':{beta:true,title:'Свет горна во дворе',settings:forgeGlowSettings,film:'',reference:null,description:'Отблеск огня держится на кладке и прерывается тенью стойки.'},
+ 'craft-yard':{beta:true,title:'Работа в ремесленном дворе',settings:craftYardSettings,film:'',reference:null,description:'Двое пилят бревно, помощник несёт заготовку, повар вращает вертел.'},
+ 'rain-station':{beta:true,title:'Дождливый вокзал',settings:rainStationSettings,film:'',reference:null,description:'Карта открывает турникет. Пассажиры ждут, проходят и обходят тележку.'},
  'stone-yard':{beta:true,title:'Каменотёс во дворе',settings:stoneYardSettings,film:'',reference:null,description:'Удар, полёт осколков и рассеивание пыли у каменного блока.'},
  'robot-drop-study':{beta:true,title:'Полив в оранжерее',settings:robotDropStudySettings,film:'',reference:null,description:'Робот поливает растение. Струя падает на грунт, её хвост долетает после выпрямления лейки.'},
  'yard-crane':{beta:true,title:'Кран на стройплощадке',settings:yardCraneSettings,film:'',reference:null,description:'Поворот стрелы, ход тележки и передача груза на поддон.'},

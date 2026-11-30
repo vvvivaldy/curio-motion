@@ -2,7 +2,7 @@ import type { Graphics } from 'pixi.js';
 import type { Vec3 } from '../../core/spatial';
 import { face, path3, type Project3 } from '../rigid-study-art';
 
-export function paintStoneYard(g: Graphics, project: Project3): void {
+export function paintStoneYard(g: Graphics, project: Project3, includeStock = true): void {
   const fill = (points: Vec3[], color: number) => face(g, project, points, color);
   const line = (points: Vec3[], color: number, width = 1) =>
     path3(g, project, points, { color, width });
@@ -80,6 +80,7 @@ export function paintStoneYard(g: Graphics, project: Project3): void {
     line([[innerX, innerY, 295], [outerX, outerY, 295]], 0x9d8367, 0.8);
   }
 
+  if (!includeStock) return;
   // Low stockpiles stay outside the figure's working space.
   const stock = (x: number, z: number, y: number, w: number, depth: number, height: number) => {
     const top = y + height;

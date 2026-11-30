@@ -24,6 +24,7 @@ import './check-spatial-controls';
 import './check-axis-studies';
 import './check-event-studies';
 import './check-weather-studies';
+import './check-people-studies';
 import './check-human-chair';
 import assert from 'node:assert/strict';
 import './check-time';

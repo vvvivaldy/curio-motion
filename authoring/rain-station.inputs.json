@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/rain-station/whole.svg",
+    "sha256": "5fb3846ec068d28f05ad06da45b8b4db4796e6516176a81cc396e61d774d980a",
+    "provenance": "Цельный постановочный эскиз Curio Motion к пункту 6.5",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/rain-station.action.txt",
+    "sha256": "4c8aa2156046add4f60afead0aff3aed8dc2a675f0ca40b589b3d1ab4e47e95e",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}
