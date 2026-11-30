@@ -49,6 +49,7 @@ import {ivoryCarrierScene,createCarrierScene} from './ivory-carrier/scene';
 import {createPixiStage,type SceneDefinition} from '../core/stage';
 import {pinkMonkeyScene} from './pink-monkey/scene';
 import {amberRobotScene} from './amber-robot/scene';
+import {amberRobot25dScene} from './amber-robot-25d/scene';
 import {seriousBoarV2Scene} from './serious-boar-v2/scene';
 import {seriousBoarScene} from './serious-boar/scene';
 import {createRemotionScene} from '../remotion/create-scene';
@@ -106,6 +107,7 @@ export const scenes={
  ...Object.fromEntries(carrierVariants.map(v=>[v.key,entry(v.id,createCarrierScene(v.design))])),
  'ivory-carrier':entry('IvoryCarrier',ivoryCarrierScene),
  'pink-monkey':entry('PinkMonkey',pinkMonkeyScene),
+ 'amber-robot-25d':entry('AmberRobot25d',amberRobot25dScene),
  'amber-robot':entry('AmberRobot',amberRobotScene),
  'serious-boar':entry('SeriousBoar',seriousBoarScene),
  'serious-boar-v2':entry('SeriousBoarV2',seriousBoarV2Scene),

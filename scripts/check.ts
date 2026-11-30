@@ -23,6 +23,7 @@ import './check-surface-clearance';
 import './check-spatial-controls';
 import './check-axis-studies';
 import './check-event-studies';
+import './check-amber-migration';
 import './check-weather-studies';
 import './check-people-studies';
 import './check-human-chair';
