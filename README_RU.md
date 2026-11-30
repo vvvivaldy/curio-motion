@@ -1,8 +1,8 @@
 # Curio Motion
 
-**Редактируемая 2D-анимация на TypeScript.** PixiJS рисует векторную геометрию; Remotion управляет кадрами, живым просмотром и экспортом MP4.
+**Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию; Remotion управляет кадрами, живым просмотром и экспортом MP4.
 
-[Выпуск 1.0.1 и архив исходников](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [English](README.md) · [Документация](docs/README.md)
+В этой версии собран **кандидат 2.0.0-rc.1**. [Переход с 1.x](docs/MIGRATION_2_RU.md) · [Выпуск 1.0.1 и архив исходников](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [English](README.md) · [Документация](docs/README.md)
 
 ## Запуск
 
@@ -24,6 +24,8 @@ npm run demo:raccoon
 
 | Пример | Живая сцена | Фильм |
 | --- | --- | --- |
+| Мастерская переплётчика в 2,5D | `/player.html?example=bookbinder-workshop-finish` | [8,5 секунды](docs/assets/bookbinder-workshop-25d.mp4) |
+| Янтарный робот в 2,5D | `/player.html?example=amber-robot-25d` | [10 секунд](docs/assets/amber-robot-25d.mp4) |
 | Утренний маршрут: персонаж, звук и инфографика | `/player.html?example=morning-delivery` | [36 секунд](docs/assets/morning-delivery-accepted-v1.mp4) |
 | Енот-курьер: письмо, хват и сумка | `/player.html?example=raccoon-courier` | [16 секунд](docs/assets/raccoon-courier-anatomy-sound-v3.mp4) |
 | Инфографика с изменяемыми учебными данными | `/player.html?example=delivery-infographic` | [12 секунд](docs/assets/delivery-infographic-first-pass.mp4) |

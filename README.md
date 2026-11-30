@@ -2,9 +2,9 @@
 
 # Curio Motion
 
-**Editable 2D animation in TypeScript.** PixiJS draws vector geometry; Remotion controls frames, live preview and MP4 export.
+**Editable 2.5D animation in TypeScript.** PixiJS draws vector geometry; Remotion controls frames, live preview and MP4 export.
 
-[Release 1.0.1 and source ZIP](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [Русский](README_RU.md) · [Documentation](docs/README.md)
+This checkout is the **2.0.0-rc.1 source candidate**. [Migration from 1.x](docs/MIGRATION_2_RU.md) · [Release 1.0.1 and source ZIP](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [Русский](README_RU.md) · [Documentation](docs/README.md)
 
 ## Start
 
@@ -26,6 +26,8 @@ Open the address printed by Vite. Click play to hear sound. `npm run dev` starts
 
 | Example | Live Player | Film |
 | --- | --- | --- |
+| Bookbinder workshop in 2.5D | `/player.html?example=bookbinder-workshop-finish` | [8.5 seconds](docs/assets/bookbinder-workshop-25d.mp4) |
+| Amber robot in 2.5D | `/player.html?example=amber-robot-25d` | [10 seconds](docs/assets/amber-robot-25d.mp4) |
 | Morning delivery: character, sound and infographic | `/player.html?example=morning-delivery` | [36 seconds](docs/assets/morning-delivery-accepted-v1.mp4) |
 | Raccoon courier: envelope, grips and bag | `/player.html?example=raccoon-courier` | [16 seconds](docs/assets/raccoon-courier-anatomy-sound-v3.mp4) |
 | Educational infographic with editable synthetic data | `/player.html?example=delivery-infographic` | [12 seconds](docs/assets/delivery-infographic-first-pass.mp4) |

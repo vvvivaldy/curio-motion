@@ -10,7 +10,7 @@
 | Разобраться в интерфейсах | [API](API.md), [стабильные контракты](API_STABILITY.md), [архитектура](ARCHITECTURE.md) |
 | Выбрать пример | [Актуальные сцены и история беты](EXAMPLES.md) |
 | Выбрать звуки и сохранить атрибуцию | [Каталог](SFX_CATALOG_RU.md), [устройство звуковой библиотеки](SOUND_LIBRARY_RU.md) |
-| Проверить поддержку и совместимость | [SUPPORT_RU](SUPPORT_RU.md), [COMPATIBILITY_RU](COMPATIBILITY_RU.md) |
+| Проверить поддержку и перенести сцену | [Переход с 1.x на 2.0](MIGRATION_2_RU.md), [поддержка 1.x](SUPPORT_RU.md) |
 | Скачать релиз или собрать поставку | [Выпуск 1.0](RELEASE_RU.md), [упаковка](PACKAGING_RU.md) |
 | Понять дальнейшее направление | [ROADMAP](ROADMAP.md) |
 

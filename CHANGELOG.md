@@ -1,5 +1,11 @@
 # Changes
 
+## 2.0.0-rc.1 — source candidate
+
+- Includes the 2.5D bookbinder workshop and Amber robot films, their editable source scenes and a migration guide from 1.x.
+- Adds shared aligned perspective as an experimental helper plus examples of depth, overlaid surfaces and background actions. Keeps the 20 stable 1.x names, their import paths and the eight stable commands.
+- Carries the existing dependency pins, 1.x example sources and media notices forward. The original AmberRobot stays selectable for direct comparison.
+
 ## 1.0.1 — 2026-11-01
 
 - Remove completed production plans, progress receipts, review dumps and superseded media from the maintained checkout. Their history remains in the unchanged v1.0.0 tag.

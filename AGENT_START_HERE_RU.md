@@ -18,7 +18,7 @@ npm run check
 npm run dev
 ```
 
-Открой напечатанный Vite адрес и `/player.html?example=raccoon-courier` или `/player.html?example=delivery-infographic`. `/viewer.html` показывает сохранённый фильм, `/player.html` рисует живые кадры из кода. Для быстрого открытия также есть `npm run demo:raccoon`, `npm run demo:infographic` и `npm run demo:cat`.
+Открой напечатанный Vite адрес и `/player.html?example=bookbinder-workshop-finish` или `/player.html?example=amber-robot-25d`. [Перенос сцены с 1.x](docs/MIGRATION_2_RU.md). `/viewer.html` показывает сохранённый фильм, `/player.html` рисует живые кадры из кода. Для быстрого открытия также есть `npm run demo:raccoon`, `npm run demo:infographic` и `npm run demo:cat`.
 
 ```sh
 # macOS/Linux; CHROME_PATH нужен, если браузер не найден автоматически
