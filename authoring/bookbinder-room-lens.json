@@ -1,0 +1,258 @@
+{
+  "version": 2,
+  "input": "authoring/bookbinder-room-camera.inputs.json",
+  "actionFiles": [
+    "authoring/bookbinder-room-camera.action.txt"
+  ],
+  "observations": [
+    "Показ 19 задаёт десять утверждённых глубин и исходный рисунок. Проходка и хват основаны на эталонах 5 и 11."
+  ],
+  "id": "bookbinder-room-lens",
+  "composition": "BookbinderRoomLens",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 288
+  },
+  "assumptions": [
+    "Один контрольный хват удерживается на всех трёх проездах. Поворот и боковое движение отключены."
+  ],
+  "actionBeats": [
+    "При чистом зуме меняется масштаб, при наезде видно относительное движение предметов, при dolly zoom размер героя сохраняется и фон меняет размер."
+  ],
+  "stages": {
+    "model": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Lens · кадр 0"
+        },
+        {
+          "frame": 47,
+          "label": "Lens · кадр 47"
+        },
+        {
+          "frame": 95,
+          "label": "Lens · кадр 95"
+        },
+        {
+          "frame": 96,
+          "label": "Lens · кадр 96"
+        },
+        {
+          "frame": 143,
+          "label": "Lens · кадр 143"
+        },
+        {
+          "frame": 191,
+          "label": "Lens · кадр 191"
+        },
+        {
+          "frame": 192,
+          "label": "Lens · кадр 192"
+        },
+        {
+          "frame": 239,
+          "label": "Lens · кадр 239"
+        },
+        {
+          "frame": 287,
+          "label": "Lens · кадр 287"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "lens",
+          "description": "При чистом зуме меняется масштаб, при наезде видно относительное движение предметов, при dolly zoom размер героя сохраняется и фон меняет размер.",
+          "required": true,
+          "frames": [
+            0,
+            47,
+            95,
+            96,
+            143,
+            191,
+            192,
+            239,
+            287
+          ]
+        }
+      ]
+    },
+    "blocking": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Lens · кадр 0"
+        },
+        {
+          "frame": 47,
+          "label": "Lens · кадр 47"
+        },
+        {
+          "frame": 95,
+          "label": "Lens · кадр 95"
+        },
+        {
+          "frame": 96,
+          "label": "Lens · кадр 96"
+        },
+        {
+          "frame": 143,
+          "label": "Lens · кадр 143"
+        },
+        {
+          "frame": 191,
+          "label": "Lens · кадр 191"
+        },
+        {
+          "frame": 192,
+          "label": "Lens · кадр 192"
+        },
+        {
+          "frame": 239,
+          "label": "Lens · кадр 239"
+        },
+        {
+          "frame": 287,
+          "label": "Lens · кадр 287"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "lens",
+          "description": "При чистом зуме меняется масштаб, при наезде видно относительное движение предметов, при dolly zoom размер героя сохраняется и фон меняет размер.",
+          "required": true,
+          "frames": [
+            0,
+            47,
+            95,
+            96,
+            143,
+            191,
+            192,
+            239,
+            287
+          ]
+        }
+      ]
+    },
+    "motion": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Lens · кадр 0"
+        },
+        {
+          "frame": 47,
+          "label": "Lens · кадр 47"
+        },
+        {
+          "frame": 95,
+          "label": "Lens · кадр 95"
+        },
+        {
+          "frame": 96,
+          "label": "Lens · кадр 96"
+        },
+        {
+          "frame": 143,
+          "label": "Lens · кадр 143"
+        },
+        {
+          "frame": 191,
+          "label": "Lens · кадр 191"
+        },
+        {
+          "frame": 192,
+          "label": "Lens · кадр 192"
+        },
+        {
+          "frame": 239,
+          "label": "Lens · кадр 239"
+        },
+        {
+          "frame": 287,
+          "label": "Lens · кадр 287"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "lens",
+          "description": "При чистом зуме меняется масштаб, при наезде видно относительное движение предметов, при dolly zoom размер героя сохраняется и фон меняет размер.",
+          "required": true,
+          "frames": [
+            0,
+            47,
+            95,
+            96,
+            143,
+            191,
+            192,
+            239,
+            287
+          ]
+        }
+      ]
+    },
+    "final": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Lens · кадр 0"
+        },
+        {
+          "frame": 47,
+          "label": "Lens · кадр 47"
+        },
+        {
+          "frame": 95,
+          "label": "Lens · кадр 95"
+        },
+        {
+          "frame": 96,
+          "label": "Lens · кадр 96"
+        },
+        {
+          "frame": 143,
+          "label": "Lens · кадр 143"
+        },
+        {
+          "frame": 191,
+          "label": "Lens · кадр 191"
+        },
+        {
+          "frame": 192,
+          "label": "Lens · кадр 192"
+        },
+        {
+          "frame": 239,
+          "label": "Lens · кадр 239"
+        },
+        {
+          "frame": 287,
+          "label": "Lens · кадр 287"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "lens",
+          "description": "При чистом зуме меняется масштаб, при наезде видно относительное движение предметов, при dolly zoom размер героя сохраняется и фон меняет размер.",
+          "required": true,
+          "frames": [
+            0,
+            47,
+            95,
+            96,
+            143,
+            191,
+            192,
+            239,
+            287
+          ]
+        }
+      ]
+    }
+  }
+}

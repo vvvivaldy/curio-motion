@@ -1,0 +1,16 @@
+{
+  "reference": {
+    "path": "qa/reference/bookbinder-forward-jump.mp4",
+    "sha256": "8bce716e19c67c1ab17cbe62140e2f3b5442954e212ff6e8b40aa82808edc3b8",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only",
+    "provenance": "Цельный ролик прыжка вперёд из показа 15 локальной беты Curio Motion."
+  },
+  "action": {
+    "path": "authoring/bookbinder-forward-jump.action.txt",
+    "sha256": "b6b6c48cf6ff9046d6701f73e08863f277f588a7867cf8c32b702039f8782c31",
+    "unchanged": true
+  }
+}

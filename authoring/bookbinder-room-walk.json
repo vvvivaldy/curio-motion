@@ -1,0 +1,458 @@
+{
+  "version": 2,
+  "input": "authoring/bookbinder-room-camera.inputs.json",
+  "actionFiles": [
+    "authoring/bookbinder-room-camera.action.txt"
+  ],
+  "observations": [
+    "Показ 19 задаёт десять утверждённых глубин и исходный рисунок. Проходка и хват основаны на эталонах 5 и 11."
+  ],
+  "id": "bookbinder-room-walk",
+  "composition": "BookbinderRoomWalk",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 288
+  },
+  "assumptions": [
+    "Две дорожки огибают рабочий стол. На повороте герой остаётся за пределами столешницы."
+  ],
+  "actionBeats": [
+    "Герой перекрывает книгу, буквы и закладку спереди. На возврате стол и книга видимы целиком перед героем.",
+    "Подошвы читаются на поверхности, герой выходит из-за стола без скачка контура."
+  ],
+  "stages": {
+    "model": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Walk · кадр 0"
+        },
+        {
+          "frame": 45,
+          "label": "Walk · кадр 45"
+        },
+        {
+          "frame": 56,
+          "label": "Walk · кадр 56"
+        },
+        {
+          "frame": 62,
+          "label": "Walk · кадр 62"
+        },
+        {
+          "frame": 76,
+          "label": "Walk · кадр 76"
+        },
+        {
+          "frame": 130,
+          "label": "Walk · кадр 130"
+        },
+        {
+          "frame": 141,
+          "label": "Walk · кадр 141"
+        },
+        {
+          "frame": 153,
+          "label": "Walk · кадр 153"
+        },
+        {
+          "frame": 180,
+          "label": "Walk · кадр 180"
+        },
+        {
+          "frame": 198,
+          "label": "Walk · кадр 198"
+        },
+        {
+          "frame": 205,
+          "label": "Walk · кадр 205"
+        },
+        {
+          "frame": 215,
+          "label": "Walk · кадр 215"
+        },
+        {
+          "frame": 226,
+          "label": "Walk · кадр 226"
+        },
+        {
+          "frame": 245,
+          "label": "Walk · кадр 245"
+        },
+        {
+          "frame": 270,
+          "label": "Walk · кадр 270"
+        },
+        {
+          "frame": 287,
+          "label": "Walk · кадр 287"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "occlusion",
+          "description": "Герой перекрывает книгу, буквы и закладку спереди. На возврате стол и книга видимы целиком перед героем.",
+          "required": true,
+          "frames": [
+            45,
+            56,
+            62,
+            76,
+            180,
+            198,
+            205,
+            215,
+            226,
+            245
+          ]
+        },
+        {
+          "id": "feet",
+          "description": "Подошвы читаются на поверхности, герой выходит из-за стола без скачка контура.",
+          "required": true,
+          "frames": [
+            0,
+            76,
+            130,
+            141,
+            153,
+            205,
+            226,
+            270,
+            287
+          ]
+        }
+      ]
+    },
+    "blocking": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Walk · кадр 0"
+        },
+        {
+          "frame": 45,
+          "label": "Walk · кадр 45"
+        },
+        {
+          "frame": 56,
+          "label": "Walk · кадр 56"
+        },
+        {
+          "frame": 62,
+          "label": "Walk · кадр 62"
+        },
+        {
+          "frame": 76,
+          "label": "Walk · кадр 76"
+        },
+        {
+          "frame": 130,
+          "label": "Walk · кадр 130"
+        },
+        {
+          "frame": 141,
+          "label": "Walk · кадр 141"
+        },
+        {
+          "frame": 153,
+          "label": "Walk · кадр 153"
+        },
+        {
+          "frame": 180,
+          "label": "Walk · кадр 180"
+        },
+        {
+          "frame": 198,
+          "label": "Walk · кадр 198"
+        },
+        {
+          "frame": 205,
+          "label": "Walk · кадр 205"
+        },
+        {
+          "frame": 215,
+          "label": "Walk · кадр 215"
+        },
+        {
+          "frame": 226,
+          "label": "Walk · кадр 226"
+        },
+        {
+          "frame": 245,
+          "label": "Walk · кадр 245"
+        },
+        {
+          "frame": 270,
+          "label": "Walk · кадр 270"
+        },
+        {
+          "frame": 287,
+          "label": "Walk · кадр 287"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "occlusion",
+          "description": "Герой перекрывает книгу, буквы и закладку спереди. На возврате стол и книга видимы целиком перед героем.",
+          "required": true,
+          "frames": [
+            45,
+            56,
+            62,
+            76,
+            180,
+            198,
+            205,
+            215,
+            226,
+            245
+          ]
+        },
+        {
+          "id": "feet",
+          "description": "Подошвы читаются на поверхности, герой выходит из-за стола без скачка контура.",
+          "required": true,
+          "frames": [
+            0,
+            76,
+            130,
+            141,
+            153,
+            205,
+            226,
+            270,
+            287
+          ]
+        }
+      ]
+    },
+    "motion": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Walk · кадр 0"
+        },
+        {
+          "frame": 45,
+          "label": "Walk · кадр 45",
+          "radius": 1
+        },
+        {
+          "frame": 56,
+          "label": "Walk · кадр 56",
+          "radius": 1
+        },
+        {
+          "frame": 62,
+          "label": "Walk · кадр 62",
+          "radius": 1
+        },
+        {
+          "frame": 76,
+          "label": "Walk · кадр 76",
+          "radius": 1
+        },
+        {
+          "frame": 100,
+          "label": "Walk · кадр 100",
+          "radius": 1
+        },
+        {
+          "frame": 130,
+          "label": "Walk · кадр 130",
+          "radius": 1
+        },
+        {
+          "frame": 141,
+          "label": "Walk · кадр 141",
+          "radius": 1
+        },
+        {
+          "frame": 153,
+          "label": "Walk · кадр 153",
+          "radius": 1
+        },
+        {
+          "frame": 180,
+          "label": "Walk · кадр 180",
+          "radius": 1
+        },
+        {
+          "frame": 198,
+          "label": "Walk · кадр 198",
+          "radius": 1
+        },
+        {
+          "frame": 205,
+          "label": "Walk · кадр 205",
+          "radius": 1
+        },
+        {
+          "frame": 215,
+          "label": "Walk · кадр 215",
+          "radius": 1
+        },
+        {
+          "frame": 226,
+          "label": "Walk · кадр 226",
+          "radius": 1
+        },
+        {
+          "frame": 245,
+          "label": "Walk · кадр 245",
+          "radius": 1
+        },
+        {
+          "frame": 270,
+          "label": "Walk · кадр 270",
+          "radius": 1
+        },
+        {
+          "frame": 287,
+          "label": "Walk · кадр 287"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "occlusion",
+          "description": "Герой перекрывает книгу, буквы и закладку спереди. На возврате стол и книга видимы целиком перед героем.",
+          "required": true,
+          "frames": [
+            45,
+            56,
+            62,
+            76,
+            180,
+            198,
+            205,
+            215,
+            226,
+            245
+          ]
+        },
+        {
+          "id": "feet",
+          "description": "Подошвы читаются на поверхности, герой выходит из-за стола без скачка контура.",
+          "required": true,
+          "frames": [
+            0,
+            76,
+            130,
+            141,
+            153,
+            205,
+            226,
+            270,
+            287
+          ]
+        }
+      ]
+    },
+    "final": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Walk · кадр 0"
+        },
+        {
+          "frame": 45,
+          "label": "Walk · кадр 45"
+        },
+        {
+          "frame": 56,
+          "label": "Walk · кадр 56"
+        },
+        {
+          "frame": 62,
+          "label": "Walk · кадр 62"
+        },
+        {
+          "frame": 76,
+          "label": "Walk · кадр 76"
+        },
+        {
+          "frame": 130,
+          "label": "Walk · кадр 130"
+        },
+        {
+          "frame": 141,
+          "label": "Walk · кадр 141"
+        },
+        {
+          "frame": 153,
+          "label": "Walk · кадр 153"
+        },
+        {
+          "frame": 180,
+          "label": "Walk · кадр 180"
+        },
+        {
+          "frame": 198,
+          "label": "Walk · кадр 198"
+        },
+        {
+          "frame": 205,
+          "label": "Walk · кадр 205"
+        },
+        {
+          "frame": 215,
+          "label": "Walk · кадр 215"
+        },
+        {
+          "frame": 226,
+          "label": "Walk · кадр 226"
+        },
+        {
+          "frame": 245,
+          "label": "Walk · кадр 245"
+        },
+        {
+          "frame": 270,
+          "label": "Walk · кадр 270"
+        },
+        {
+          "frame": 287,
+          "label": "Walk · кадр 287"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "occlusion",
+          "description": "Герой перекрывает книгу, буквы и закладку спереди. На возврате стол и книга видимы целиком перед героем.",
+          "required": true,
+          "frames": [
+            45,
+            56,
+            62,
+            76,
+            180,
+            198,
+            205,
+            215,
+            226,
+            245
+          ]
+        },
+        {
+          "id": "feet",
+          "description": "Подошвы читаются на поверхности, герой выходит из-за стола без скачка контура.",
+          "required": true,
+          "frames": [
+            0,
+            76,
+            130,
+            141,
+            153,
+            205,
+            226,
+            270,
+            287
+          ]
+        }
+      ]
+    }
+  }
+}

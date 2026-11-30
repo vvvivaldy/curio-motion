@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/window-gust/whole.svg",
+    "sha256": "4e51acdd02648cb3c202d4551559a64dce41648db0ad488778860e4c2f0f7311",
+    "provenance": "Цельный постановочный эскиз Curio Motion к пункту 6.4",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/window-gust.action.txt",
+    "sha256": "44001ee56775c3e8f70c2732e3e8b402e6dec1a55bec12be57239ea62b21e3c0",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

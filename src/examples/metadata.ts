@@ -1,3 +1,25 @@
+import {greenhouseVentSettings} from './greenhouse-vent/settings';
+import {craftYardSettings} from './craft-yard/settings';
+import {rainStationSettings} from './rain-station/settings';
+import {windowGustSettings} from './window-gust/settings';
+import {harborWeatherSettings} from './harbor-weather/settings';
+import {millWeatherSettings} from './mill-weather/settings';
+import {forgeGlowSettings} from './forge-glow/settings';
+import {stoneYardSettings} from './stone-yard/settings';
+import {robotDropStudySettings} from './robot-drop-study/settings';
+import {workshopDoorSettings} from './workshop-door/settings';
+import {yardCraneSettings} from './yard-crane/settings';
+import {lighthouseRoundSettings} from './lighthouse-round/settings';
+import {handMotionStudySettings} from './hand-motion-study/settings';
+import {bookbinderHandoffSettings,bookbinderPressSettings} from './bookbinder/handoff-settings';
+import {bookbinderRoomStepSettings} from './bookbinder/room-step-settings';
+import {roomCameraSettings,roomLensTrialSettings,roomWalkSettings} from './bookbinder/room-camera-settings';
+import {bookbinderRoomMatrixSettings,bookbinderRoomSettings} from './bookbinder/room-settings';
+import {bookbinderMaterialsSettings} from './bookbinder/materials-settings';
+import {bookbinderLongJumpSettings} from './bookbinder/long-jump-settings';
+import {bookbinderJumpSettings,bookbinderJumpStudySettings,bookbinderLandingStudySettings} from './bookbinder/jump-settings';
+import {bookbinderGripSettings} from './bookbinder/grip-settings';
+import {bookbinderSettings} from './bookbinder/settings';
 import {raccoonCourierSettings} from './raccoon-courier/settings';
 import {scene as novemberCancelledScene} from './november-cancelled/reel';
 import {morningDeliverySettings} from './morning-delivery/settings';
@@ -12,10 +34,41 @@ import {carrierVariants} from './ivory-carrier/variants';
 import {ivoryCarrierSettings} from './ivory-carrier/settings';
 import { pinkMonkeySettings } from './pink-monkey/settings';
 import { amberRobotSettings } from './amber-robot/settings';
+import {amberRobot25dSettings} from './amber-robot-25d/settings';
 import { seriousBoarV2Settings } from './serious-boar-v2/settings';
 import { seriousBoarSettings } from './serious-boar/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'workshop-door':{beta:true,title:'Дверь в мастерской',settings:workshopDoorSettings,film:'',reference:null,description:'Створка поворачивается вокруг петель во время проезда камеры.'},
+ 'window-gust':{beta:true,title:'Порыв у окна',settings:windowGustSettings,film:'',reference:null,description:'Ветка сгибается от ветра, лист отделяется от кончика и вылетает за окно.'},
+ 'harbor-weather':{beta:true,title:'Вода и свет на пирсе',settings:harborWeatherSettings,film:'',reference:null,description:'Подвижные гребни и блики между неподвижных опор, луч привязан к фонарю маяка.'},
+ 'mill-weather':{beta:true,title:'Ветер у мельницы',settings:millWeatherSettings,film:'',reference:null,description:'Вымпел и ветка отвечают на порыв. Гребни идут по протоке, колесо приводит вал.'},
+ 'forge-glow':{beta:true,title:'Свет горна во дворе',settings:forgeGlowSettings,film:'',reference:null,description:'Отблеск огня держится на кладке и прерывается тенью стойки.'},
+ 'greenhouse-vent':{beta:true,title:'Рассадная оранжерея',settings:greenhouseVentSettings,film:'',reference:null,description:'Садовник ставит поддон с рассадой, а дальняя фрамуга открывается вокруг верхней оси.'},
+ 'craft-yard':{beta:true,title:'Работа в ремесленном дворе',settings:craftYardSettings,film:'',reference:null,description:'Двое пилят бревно, помощник несёт заготовку, повар вращает вертел.'},
+ 'rain-station':{beta:true,title:'Дождливый вокзал',settings:rainStationSettings,film:'',reference:null,description:'Дежурный подаёт сигнал поезду. Пассажиры пользуются турникетом, ждут и обходят тележку.'},
+ 'stone-yard':{beta:true,title:'Каменотёс во дворе',settings:stoneYardSettings,film:'',reference:null,description:'Удар, полёт осколков и рассеивание пыли у каменного блока.'},
+ 'robot-drop-study':{beta:true,title:'Полив в оранжерее',settings:robotDropStudySettings,film:'',reference:null,description:'Робот поливает растение. Струя падает на грунт, её хвост долетает после выпрямления лейки.'},
+ 'yard-crane':{beta:true,title:'Кран на стройплощадке',settings:yardCraneSettings,film:'',reference:null,description:'Поворот стрелы, ход тележки и передача груза на поддон.'},
+ 'lighthouse-round':{beta:true,title:'Обход у маяка',settings:lighthouseRoundSettings,film:'',reference:null,description:'Смотрительница проходит по двум сторонам ящика с верёвкой. Камера смещается вдоль пирса.'},
+ 'hand-motion-study':{beta:true,hidden:true,title:'Кисть в движении',settings:handMotionStudySettings,film:'',reference:null,description:'Одна пространственная поза в трёх проекциях. Раскрытие пальцев, нажатие и захват бирки.'},
+ 'bookbinder-workshop-finish':{beta:true,title:'Переплётчик · мастерская крупным планом',settings:bookbinderHandoffSettings,film:'docs/assets/bookbinder-workshop-25d.mp4',reference:null,description:'Наезд от общего вида мастерской к перехвату атласа. Полотно, дерево, бумага и переплёт.'},
+ 'bookbinder-handoff':{beta:true,hidden:true,title:'Переплётчик · перехват атласа',settings:bookbinderHandoffSettings,film:'',reference:null,description:'Передача атласа с бокового хвата на поддержку снизу.'},
+ 'bookbinder-press':{beta:true,hidden:true,title:'Мастерская · шарнир переплётного пресса',settings:bookbinderPressSettings,film:'',reference:null,description:'Два звена на подвижном основании держат ползун пресса на направляющей.'},
+ 'bookbinder-room-step':{beta:true,hidden:true,title:'Мастерская · боковой шаг и обход камерой',settings:bookbinderRoomStepSettings,film:'',reference:null,description:'Перенос веса поперёк взгляда и дуга камеры вокруг спокойной стойки.'},
+ 'bookbinder-room-camera':{beta:true,hidden:true,title:'Мастерская · наезд и свет',settings:roomCameraSettings,film:'',reference:null,description:'Перспективный наезд и небольшое панорамирование во время хвата.'},
+ 'bookbinder-room-lens':{beta:true,hidden:true,title:'Мастерская · три движения камеры',settings:roomLensTrialSettings,film:'',reference:null,description:'Наезд, оптический зум и dolly zoom на одной позе.'},
+ 'bookbinder-room-walk':{beta:true,hidden:true,title:'Мастерская · проход перед столом и за ним',settings:roomWalkSettings,film:'',reference:null,description:'Одна проходка в двух глубинах с общим полом и перекрытиями.'},
+ 'bookbinder-room':{beta:true,hidden:true,title:'Мастерская 2,5D',settings:bookbinderRoomSettings,film:'',reference:null,description:'Один проезд мимо десяти планов мастерской.'},
+ 'bookbinder-room-matrix':{beta:true,hidden:true,title:'Мастерская 2,5D · сравнение глубин',settings:bookbinderRoomMatrixSettings,film:'',reference:null,description:'Один проезд камеры с 2, 3, 4, 5, 6 и 10 планами.'},
+ 'bookbinder-materials':{beta:true,hidden:true,title:'Переплётчик · материалы и крупность',settings:bookbinderMaterialsSettings,film:'',reference:null,description:'Один жест на общем и крупном планах. Ткань, кожа, бумага и дерево.'},
+ 'bookbinder-long-jump':{beta:true,hidden:true,title:'Переплётчик · прыжок в длину',settings:bookbinderLongJumpSettings,film:'',reference:null,description:'Разбег, толчок одной ногой с планки и посадка в песок.'},
+ 'bookbinder-jump-study':{beta:true,hidden:true,title:'Переплётчик · фазы прыжка',settings:bookbinderJumpStudySettings,film:'',reference:null,description:'Три прыжка с места и отдельный прыжок в длину с разбега.'},
+ 'bookbinder-landing-study':{beta:true,hidden:true,title:'Переплётчик · две посадки',settings:bookbinderLandingStudySettings,film:'',reference:null,description:'Мягкая и тяжёлая посадки после одинакового прыжка вперёд.'},
+ 'bookbinder-forward-jump':{beta:true,hidden:true,title:'Переплётчик · прыжок вперёд',settings:bookbinderJumpSettings,film:'',reference:null,description:'Прыжок вперёд с места с переносом веса на новую опору.'},
+ 'bookbinder-jump':{beta:true,hidden:true,title:'Переплётчик · вес и прыжок',settings:bookbinderJumpSettings,film:'',reference:null,description:'Короткий прыжок с места, приземление с амортизацией и спокойная стойка.'},
+ 'bookbinder-grip':{beta:true,hidden:true,title:'Переплётчик · хват атласа',settings:bookbinderGripSettings,film:'',reference:null,description:'Боковой хват за корешок, подъём, наклон и возврат книги на стол.'},
+ 'bookbinder-trial':{beta:true,hidden:true,title:'Переплётчик',settings:bookbinderSettings,film:'',reference:null,description:'Профиль и перекрытия в двух проходах.'},
  'november-cancelled':{title:'November Cancelled · English',settings:novemberCancelledScene.settings,reference:null,audio:true,film:'docs/assets/november-cancelled-en.mp4',description:'A 50-second vertical cartoon: a polar bear cancels November and December goes behind a paywall. English dialogue, captions and on-screen lettering.'},
  'morning-delivery':{title:'Утренний маршрут · персонаж и инфографика',settings:morningDeliverySettings,reference:null,audio:true,film:'docs/assets/morning-delivery-accepted-v1.mp4',description:'36-секундная рабочая задача: живые исходники принятого енота, записанные контакты с затуханием ухода, учебная сводка 12/18/30 и новые векторные титры. Итоговый фильм принят владельцем и включён в 1.0.'},
  'raccoon-courier':{title:'Енот-почтальон · конверт и сумка',settings:raccoonCourierSettings,reference:null,audio:true,film:'docs/assets/raccoon-courier-anatomy-sound-v3.mp4',description:'Принятая владельцем 16-секундная авторская сцена: обычный бег, одноручный переворот, поддержанные перехваты и вкладка конверта в сумку. Новые записи обуви по дереву, бумаги и кожи. Фильм сохранён точно; изменения исходников требуют своей проверки.'},
@@ -40,6 +93,7 @@ export const examples={
   'pink-monkey':{title:'Pink monkey · escalator',settings:pinkMonkeySettings,
     film:'docs/assets/demo-v5.mp4',reference:'reference/pink-monkey-reference.png',
     description:'Walk, turn, board, ride and scratch the nose. The preserved first film.'},
+  'amber-robot-25d':{beta:true,title:'Янтарный робот · 2,5D',settings:amberRobot25dSettings,film:'docs/assets/amber-robot-25d.mp4',reference:'reference/amber-robot/design.svg',description:'Робот берёт лейку со скамьи и дважды поливает открытый грунт. Боковой проезд показывает глубину скамьи, горшка и мастерской.'},
   'amber-robot':{title:'Amber robot · a little care',settings:amberRobotSettings,
     film:'docs/assets/amber-robot-v2.mp4',reference:'reference/amber-robot/design.svg',
     description:'Take the watering can, pour twice, return it, release and hold. A second authored example through the same API.'},

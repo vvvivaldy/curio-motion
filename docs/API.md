@@ -203,6 +203,41 @@ The carrier probe retains its planted start/end contacts and uses the rear foot 
 
 The carrier's compact carry reuses `sampleHandling`, `balancePayload`, actual object frames/anchors and planar FK/IK. Its authored tuck moves the entire carton55*heightScale toward the body after lift and returns to the established world endpoint during placement; grip anchors do not slide. The carrying torso cue uses the real payload ratio times its world-space lever, with an authored0.85visual gain, and blends into the deliberate placement reach. This is staging, not a dynamics model. The previous artistic settling offset is kept separate from actual payload mass. `pose.body` and `pose.boxFaces` supply the same contours/faces to rendering and clearance diagnostics. The constant walking squat was removed; the existing height fitter retains reach constraints instead of forcing an anatomically impossible height. Free approach arms use existing FK/quadratic interpolation tied to the actual opposing foot, then yield to the established pickup preparation.
 
+
+### Transfer a rigid object from one support to another
+
+`createGripTrack({pickup, release, initial, final, objectInHand, handAt})` in `core/grip.ts` samples a world `LocalFrame2D` and a single owner. The owner is `source` before pickup, `hand` from pickup up to release, and `destination` from release onward. Supply the two support frames, two contact times in seconds, and a pure world-space hand sampler. `objectInHand` is a fixed translation, rotation in radians and positive uniform scale in hand coordinates. The held object's world frame is the composition of the hand and object-local frames.
+
+```ts
+import {createGripTrack, handFrameForGrip} from '../src/core/grip';
+import type {LocalFrame2D} from '../src/core/spatial';
+import {createTrajectory} from '../src/core/trajectory';
+import {mix, smooth} from '../src/core/time';
+
+const initial: LocalFrame2D = {origin: [440, 298], angle: 0, scale: 1};
+const final: LocalFrame2D = {origin: [522, 298], angle: .12, scale: 1};
+const objectInHand: LocalFrame2D = {origin: [-13, 7], angle: -.24, scale: .85};
+const pickup = 1.35, release = 4.7;
+const reach = handFrameForGrip(initial, objectInHand);
+const place = handFrameForGrip(final, objectInHand);
+const path = createTrajectory([
+  {time: pickup, position: reach.origin},
+  {time: (pickup + release) / 2, position: [483, 238], velocity: [32, 0]},
+  {time: release, position: place.origin},
+]);
+const handAt = (time: number): LocalFrame2D => {
+  const progress = smooth((time - pickup) / (release - pickup));
+  return {origin: path.sample(time).position, angle: mix(reach.angle, place.angle, progress),
+    scale: mix(reach.scale, place.scale, progress)};
+};
+const book = createGripTrack({pickup, release, initial, final, objectInHand, handAt});
+// At each seek pass book.sample(time).frame to the whole object's setFrame().
+```
+
+The two handoffs are validated during construction. The hand-driven frame must match the corresponding support frame within `1e-6` scene units in position, `1e-8` radians in orientation and `1e-8` relative scale. Angles separated by a whole turn represent the same orientation. A mismatch names the failing boundary. Use the drawing's actual contact geometry to choose `objectInHand` and the support frames. Use `sampleHandling` if finger closure and load transfer need separately authored timing. The scene supplies reachable hands, shelf clearance, and drawing order. Apply the sampled frame to a single container holding the entire object, including labels and accessories. If occlusion calls for a separate foreground or background drawing layer, apply the identical object frame to that layer as well.
+
+The beta `bookbinder-grip` example approaches the upright atlas from the spine side. Four fingertips rest on the near cover and the right thumb curls to the far cover. The atlas keeps its covers, text block and ribbon in one depth group. One drawn skin contour includes the forearm, wrist, palm and four fingers. Finger widths and palm webs are authored independently of the contact pads so that moving a pad leaves the base of its finger in place. Only the occluded portion of the thumb uses the pass behind the book. The scene projects its contact curves from the same drawing geometry used by the Pixi renderer. Run `npm run check` and `node scripts/check-bookbinder-grip-layers.mjs` with `CHROME_PATH` set. The browser check verifies four points on the near cover and toggles and reorders the rear thumb against the entire book.
+
 ## Trajectories, damping and explicit contacts
 
 The recovered [motion-foundations study](../src/examples/motion-foundations/scene.ts) is one opt-in consumer of these modules; existing character solvers are unchanged.
@@ -226,6 +261,12 @@ The [human-chair motion](../src/examples/human-chair/motion.ts) uses existing `s
 
 `core/hinge.ts` offers `solveHingeLimb` above the existing free `solveTwoBone`. The caller supplies a rigid shoulder/hip frame, directed unit hinge normal, branch sign, signed flexion range and plane tolerance. It returns solved geometry with the exact target, or blocked reach/off-plane/singular/joint-limit. It never fixes a conflict by projecting the target, flipping the elbow, clamping a joint or moving a held contact. A shoulder reaching outside the torso's sagittal plane needs its own authored orientation. The shared helper does not infer anatomical limits or correct staging.
 
+## Aligned perspective for 2.5D
+
+`core/perspective.ts` projects points from a world with Y up and depth increasing away from the camera. Use the same `PerspectiveCamera` for the floor, environment vertices and planted contacts. X, optional Y and Z describe camera position in world units. `focal` is the focal length in output pixels and the optical centre passed to `projectPerspective` is a Y-down pixel pair. `perspectiveScale(depth,camera)` gives the pixels per world unit at that depth. Points must be in front of the camera and project to finite coordinates.
+
+The helper is experimental. It covers aligned projection with camera translation. Draw order, clipping, camera paths, pitch and yaw remain with the scene. The workshop keeps its own whole-image yaw pass. [Recipes and runnable comparisons](AUTHORING_25D_RU.md)
+
 ## Opt-in opaque paper surface clipping
 
 `core/paper-visibility.ts` accepts explicitly authored `PaperTriangle3` surfaces and the same affine camera. `visibleTriangleFragments` clips each target by the actual per-pixel affine depth of overlapping triangles; an occluder may hide only half of one forearm. A root-depth or average-depth sort cannot express this. IDs must identify unique triangles. `coplanarRank` breaks ties only within the supplied depth tolerance; it must not force a hidden hand through the body.
@@ -245,3 +286,58 @@ This bounded helper handles opaque planar triangles, including self occlusion, c
 `src/core/run.ts` provides `createRunPlan({upper, lower, soleToAnkle, ...})` using the actual `ordinaryRunDefaults` preset for a finite flat-floor run with fixed support soles and recurring flight, sampled in forward station and world-up height; existing `gait.ts` defaults and semantics stay unchanged.
 
 `runningUpperArm(centre,drive,upperLength,backDepth,referenceSwing)` in `core/arm-motion.ts` is an optional dimension-aware rear shoulder excursion. Forward and neutral poses are preserved; the caller supplies actual drawn dimensions and explicit angular calibration, not a pixel elbow offset or universal anatomical norm. Inspect the actual elbow/back contour and solved chain.
+
+## Unloaded walking and resting arms
+
+In the 2.0 beta an author can build a profile walk from a route, their character's foot outline, and a shoulder-local arm pose. Each helper can be sampled at arbitrary times. The examples below use drawing units and seconds.
+
+The optional `motionProfile: 'light'` in `createProfileWalk` couples the speed of the pelvis to the distance and timing of consecutive footfalls during steady travel. It shapes the rise and fall over each step and the recovery of the swinging foot. Use `motionProfile: 'fluid'` for a continuous roll from toe release through swing to heel contact during regular steps. Both profiles accept your drawing’s dimensions and step timing. Set the cadence from the speed and mood of your shot.
+
+```ts
+import {createProfileWalk} from '../src/core/profile-walk';
+import {sampleWalkFoot} from '../src/core/walk-leg';
+
+const route = createProfileWalk({
+  motionProfile: 'fluid', stepLength: 26, stepSeconds: 0.52,
+  hipHeight: 64, halfWidth: 6, swingLift: 12, regularSteps: 4,
+});
+const seconds = 1.4;
+const shoe = {
+  ankleInBoot: [0, -8],
+  heel: [[-7, 0], [-11, 0], [-10, -4]],
+  toe: [[18, -3], [19, -1], [16, 0]],
+} as const;
+const foot = sampleWalkFoot(route, seconds, 'right', {rig: shoe});
+```
+
+Give a custom skeleton a smooth body-height path with room to reach both feet over the whole step. In the trial the hip rises as the body passes over the planted foot and yields on either side of that phase. This height is measured from the character’s own floor lane. During the half-turn the pelvis changes depth between the two foot placements. Compare the crown and pelvis above that lane with their height in the final standing pose, especially when the near leg passes the supporting leg. See `supportHeight` in the scene for an example calibrated to its leg lengths. Solve the leg joints from that path, and check world-space contacts throughout each transition. Choosing a new limiting leg and recomputing body height independently in every frame can introduce a velocity jump.
+
+Pass the drawn heel and toe curves and the ankle pivot to `sampleWalkFoot(route, seconds, side, {rig})`. It returns the ankle, sole angle and current heel/flat/toe/air state. The output uses the canonical unmirrored side view with screen Y down. Use the returned ankle and pitch for the contour as well as for the leg target. The coordinate examples for a turning figure are in [the scene adapter](../src/examples/bookbinder/scene.ts). The outline of the shoe, the floor projection and the foreground objects belong to the scene.
+
+The half-turn can use more planted steps. In the trial, `turnSteps: 5, turnStepSeconds: .41` distributes the change in heading across five alternating footprints in 2.05 seconds. The final foot closes beside the first. Draw each boot with its own `sample(t).feet[side].heading` through the turn, so a loaded sole can keep its heading while the shoulders rotate. `turnSteps` accepts integers from 3 to 31 and defaults to 3. Use the actual passage boundaries to schedule the return and give the film time for the last planted hold.
+
+For a free arm, measure upper arm and forearm lengths on the new drawing. The first component of the shoulder frame points outward from the torso for either arm, the second down, the third forward. Angles are in radians. This example uses a shorter forearm and keeps the wrist below the elbow at rest.
+
+```ts
+import {sampleArmDrive, sampleRelaxedArm} from '../src/core/relaxed-arm';
+
+const arm = {
+  upper:   {length: 38, pitch: -0.06, spread: 0.12},
+  forearm: {length: 31, flexion: 0.27, spread: -0.03},
+  wrist:   {pitch: -0.07, spread: 0},
+  swing:   {pitch: 0.24, flexion: 0.06},
+};
+const still = sampleRelaxedArm(arm);
+const rightDrive = (t: number) => route.sample(t).armDrive.right;
+const moving = sampleRelaxedArm(arm, {
+  upper: sampleArmDrive(rightDrive, seconds, .10),
+  forearm: sampleArmDrive(rightDrive, seconds - .052, .10),
+  hand: sampleArmDrive(rightDrive, seconds - .078, .10),
+});
+```
+
+The radius and successive delays above are seconds, tuned for this step duration. For a hold, pass zero to each segment. The original scalar drive remains available for a synchronized swing.
+
+The elbow and wrist are offsets from the same shoulder. The hand direction is a unit vector. Mirror the outward axis for the other shoulder, rotate with the body, then project all three joints and the hand into the view used for drawing. Supply each arm's anatomical drive from the route. A held object or a reach uses its own wrist target.
+
+Check a full fixed-camera stride on each side. At opposite heel strike the body has passed the old supporting ankle; follow that thigh, toe release, leading knee and next heel strike through consecutive frames. Check the shoulder or crown against the background through the handover. Where the head inherits too much of the pelvis rise, distribute a small part of it through the torso. Move the shoulders, free arms and head together and keep the hips and planted contacts fixed. Check both elbows and wrists at rest, in profile and in a second view. The visible result at the chosen drawing scale determines the calibration. [Gait phase reference](https://www.ouhsc.edu/bserdac/dthompso/web/gait/terms.htm)

@@ -1,8 +1,8 @@
 # Public source API: 1.0 contract baseline
 
-This is the agreed boundary for 1.x, implemented and checked during stage 1. The source version is `1.0.1`, `private: true`; there is no npm import entrypoint. Use relative imports from existing source files. No import relocation is required.
+This is the agreed boundary for 1.x, implemented and checked during stage 1. The 2.0.0 source release carries this boundary forward and stays `private: true`. Use relative imports from existing source files. No import relocation is required.
 
-The machine-readable [registry](API_STABILITY.json) classifies every export of all 27 core modules and the shared Remotion bridge: a module default applies unless a name is explicitly stable. `npm run check:api` resolves the names with TypeScript and rejects missing modules/exports, duplicate classifications and missing stable consumer imports. The registry format is an internal checking artifact, not an application configuration API.
+The machine-readable [registry](API_STABILITY.json) classifies every export of the core modules and the shared Remotion bridge: a module default applies unless a name is explicitly stable. `npm run check:api` resolves the names with TypeScript and rejects missing modules/exports, duplicate classifications and missing stable consumer imports. The registry format is an internal checking artifact, not an application configuration API.
 
 | Status | Meaning |
 | --- | --- |
@@ -66,4 +66,4 @@ npm run check:api          # export registry, types via check/typecheck, numeric
 npm run check:api:browser  # existing Chrome: real pixels, Player seek and lifecycle
 ```
 
-The first command checks compiler-resolved availability and numeric contracts; `npm run typecheck` also checks consumer types/negative type cases. The second produces QA evidence, not a new gallery artwork or human visual/sound acceptance. [Support limits](SUPPORT_RU.md) · [Compatibility/migration](COMPATIBILITY_RU.md).
+The first command checks compiler-resolved availability and numeric contracts; `npm run typecheck` also checks consumer types/negative type cases. The second produces QA evidence, not a new gallery artwork or human visual/sound acceptance. [Support limits](SUPPORT_RU.md) · [Compatibility/migration](MIGRATION_2_RU.md).

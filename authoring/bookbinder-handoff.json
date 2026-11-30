@@ -1,0 +1,1015 @@
+{
+  "version": 2,
+  "id": "bookbinder-handoff",
+  "composition": "BookbinderHandoff",
+  "input": "authoring/bookbinder-handoff.inputs.json",
+  "actionFiles": [
+    "authoring/bookbinder-handoff.action.txt"
+  ],
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 204
+  },
+  "observations": [
+    "Показ 11 задаёт боковой хват, очертания корешка и порядок видимости пальцев. Поддержка снизу поставлена заново."
+  ],
+  "assumptions": [
+    "Одна неподвижная камера. Проверяем контакт по рисунку и по геометрии."
+  ],
+  "actionBeats": [
+    "Подвод правой руки",
+    "Подъём",
+    "Подвод левой",
+    "Пауза с обеими кистями",
+    "Правая освобождает корешок",
+    "Левая ставит атлас",
+    "Покой"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "handoff",
+          "description": "Левая кисть раскрывается до касания, затем ладонь принимает нижнее ребро. Атлас сохраняет положение и угол при смене опоры.",
+          "required": true,
+          "frames": [
+            78,
+            85,
+            88,
+            91,
+            94,
+            97,
+            98,
+            102,
+            103,
+            104,
+            108,
+            114
+          ]
+        },
+        {
+          "id": "connect",
+          "description": "В покое читаются обе ладони. После отпускания правое предплечье и кисть уходят одной дугой. В конце атлас опирается на стол.",
+          "required": true,
+          "frames": [
+            0,
+            46,
+            50,
+            117,
+            118,
+            119,
+            120,
+            124,
+            128,
+            134,
+            160,
+            163,
+            172,
+            176,
+            180,
+            183,
+            203
+          ]
+        },
+        {
+          "id": "face",
+          "description": "Взгляд опережает обе руки. При точном контакте видны зрачок и прищур. Моргание после опоры, подъём головы и улыбка после работы. В финальном повороте нос перекрывает дальнюю линзу, бровь отделена от чёлки, линия улыбки остаётся внутри контура лица.",
+          "required": true,
+          "frames": [
+            0,
+            6,
+            9,
+            58,
+            64,
+            98,
+            128,
+            163,
+            168,
+            169,
+            170,
+            173,
+            176,
+            190,
+            203
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "handoff · кадр 0"
+        },
+        {
+          "frame": 6,
+          "label": "Лицо · кадр 6"
+        },
+        {
+          "frame": 9,
+          "label": "Лицо · кадр 9"
+        },
+        {
+          "frame": 32,
+          "label": "handoff · кадр 32"
+        },
+        {
+          "frame": 46,
+          "label": "handoff · кадр 46"
+        },
+        {
+          "frame": 50,
+          "label": "handoff · кадр 50"
+        },
+        {
+          "frame": 58,
+          "label": "Лицо · кадр 58"
+        },
+        {
+          "frame": 64,
+          "label": "Лицо · кадр 64"
+        },
+        {
+          "frame": 68,
+          "label": "handoff · кадр 68"
+        },
+        {
+          "frame": 78,
+          "label": "handoff · кадр 78"
+        },
+        {
+          "frame": 85,
+          "label": "handoff · кадр 85"
+        },
+        {
+          "frame": 88,
+          "label": "handoff · кадр 88"
+        },
+        {
+          "frame": 91,
+          "label": "handoff · кадр 91"
+        },
+        {
+          "frame": 94,
+          "label": "handoff · кадр 94"
+        },
+        {
+          "frame": 97,
+          "label": "handoff · кадр 97"
+        },
+        {
+          "frame": 98,
+          "label": "handoff · кадр 98"
+        },
+        {
+          "frame": 102,
+          "label": "handoff · кадр 102"
+        },
+        {
+          "frame": 103,
+          "label": "handoff · кадр 103"
+        },
+        {
+          "frame": 104,
+          "label": "handoff · кадр 104"
+        },
+        {
+          "frame": 108,
+          "label": "handoff · кадр 108"
+        },
+        {
+          "frame": 114,
+          "label": "handoff · кадр 114"
+        },
+        {
+          "frame": 117,
+          "label": "handoff · кадр 117"
+        },
+        {
+          "frame": 118,
+          "label": "handoff · кадр 118"
+        },
+        {
+          "frame": 119,
+          "label": "handoff · кадр 119"
+        },
+        {
+          "frame": 120,
+          "label": "handoff · кадр 120"
+        },
+        {
+          "frame": 124,
+          "label": "handoff · кадр 124"
+        },
+        {
+          "frame": 128,
+          "label": "handoff · кадр 128"
+        },
+        {
+          "frame": 134,
+          "label": "handoff · кадр 134"
+        },
+        {
+          "frame": 144,
+          "label": "handoff · кадр 144"
+        },
+        {
+          "frame": 160,
+          "label": "handoff · кадр 160"
+        },
+        {
+          "frame": 162,
+          "label": "handoff · кадр 162"
+        },
+        {
+          "frame": 163,
+          "label": "handoff · кадр 163"
+        },
+        {
+          "frame": 164,
+          "label": "handoff · кадр 164"
+        },
+        {
+          "frame": 168,
+          "label": "Лицо · кадр 168"
+        },
+        {
+          "frame": 169,
+          "label": "Лицо · кадр 169"
+        },
+        {
+          "frame": 170,
+          "label": "Лицо · кадр 170"
+        },
+        {
+          "frame": 172,
+          "label": "handoff · кадр 172"
+        },
+        {
+          "frame": 173,
+          "label": "handoff · кадр 173"
+        },
+        {
+          "frame": 176,
+          "label": "handoff · кадр 176"
+        },
+        {
+          "frame": 180,
+          "label": "handoff · кадр 180"
+        },
+        {
+          "frame": 183,
+          "label": "handoff · кадр 183"
+        },
+        {
+          "frame": 190,
+          "label": "Лицо · кадр 190"
+        },
+        {
+          "frame": 203,
+          "label": "handoff · кадр 203"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "handoff",
+          "description": "Левая кисть раскрывается до касания, затем ладонь принимает нижнее ребро. Атлас сохраняет положение и угол при смене опоры.",
+          "required": true,
+          "frames": [
+            78,
+            85,
+            88,
+            91,
+            94,
+            97,
+            98,
+            102,
+            103,
+            104,
+            108,
+            114
+          ]
+        },
+        {
+          "id": "connect",
+          "description": "В покое читаются обе ладони. После отпускания правое предплечье и кисть уходят одной дугой. В конце атлас опирается на стол.",
+          "required": true,
+          "frames": [
+            0,
+            46,
+            50,
+            117,
+            118,
+            119,
+            120,
+            124,
+            128,
+            134,
+            160,
+            163,
+            172,
+            176,
+            180,
+            183,
+            203
+          ]
+        },
+        {
+          "id": "face",
+          "description": "Взгляд опережает обе руки. При точном контакте видны зрачок и прищур. Моргание после опоры, подъём головы и улыбка после работы. В финальном повороте нос перекрывает дальнюю линзу, бровь отделена от чёлки, линия улыбки остаётся внутри контура лица.",
+          "required": true,
+          "frames": [
+            0,
+            6,
+            9,
+            58,
+            64,
+            98,
+            128,
+            163,
+            168,
+            169,
+            170,
+            173,
+            176,
+            190,
+            203
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "handoff · кадр 0"
+        },
+        {
+          "frame": 6,
+          "label": "Лицо · кадр 6"
+        },
+        {
+          "frame": 9,
+          "label": "Лицо · кадр 9"
+        },
+        {
+          "frame": 32,
+          "label": "handoff · кадр 32"
+        },
+        {
+          "frame": 46,
+          "label": "handoff · кадр 46"
+        },
+        {
+          "frame": 50,
+          "label": "handoff · кадр 50"
+        },
+        {
+          "frame": 58,
+          "label": "Лицо · кадр 58"
+        },
+        {
+          "frame": 64,
+          "label": "Лицо · кадр 64"
+        },
+        {
+          "frame": 68,
+          "label": "handoff · кадр 68"
+        },
+        {
+          "frame": 78,
+          "label": "handoff · кадр 78"
+        },
+        {
+          "frame": 85,
+          "label": "handoff · кадр 85"
+        },
+        {
+          "frame": 88,
+          "label": "handoff · кадр 88"
+        },
+        {
+          "frame": 91,
+          "label": "handoff · кадр 91"
+        },
+        {
+          "frame": 94,
+          "label": "handoff · кадр 94"
+        },
+        {
+          "frame": 97,
+          "label": "handoff · кадр 97"
+        },
+        {
+          "frame": 98,
+          "label": "handoff · кадр 98"
+        },
+        {
+          "frame": 102,
+          "label": "handoff · кадр 102"
+        },
+        {
+          "frame": 103,
+          "label": "handoff · кадр 103"
+        },
+        {
+          "frame": 104,
+          "label": "handoff · кадр 104"
+        },
+        {
+          "frame": 108,
+          "label": "handoff · кадр 108"
+        },
+        {
+          "frame": 114,
+          "label": "handoff · кадр 114"
+        },
+        {
+          "frame": 117,
+          "label": "handoff · кадр 117"
+        },
+        {
+          "frame": 118,
+          "label": "handoff · кадр 118"
+        },
+        {
+          "frame": 119,
+          "label": "handoff · кадр 119"
+        },
+        {
+          "frame": 120,
+          "label": "handoff · кадр 120"
+        },
+        {
+          "frame": 124,
+          "label": "handoff · кадр 124"
+        },
+        {
+          "frame": 128,
+          "label": "handoff · кадр 128"
+        },
+        {
+          "frame": 134,
+          "label": "handoff · кадр 134"
+        },
+        {
+          "frame": 144,
+          "label": "handoff · кадр 144"
+        },
+        {
+          "frame": 160,
+          "label": "handoff · кадр 160"
+        },
+        {
+          "frame": 162,
+          "label": "handoff · кадр 162"
+        },
+        {
+          "frame": 163,
+          "label": "handoff · кадр 163"
+        },
+        {
+          "frame": 164,
+          "label": "handoff · кадр 164"
+        },
+        {
+          "frame": 168,
+          "label": "Лицо · кадр 168"
+        },
+        {
+          "frame": 169,
+          "label": "Лицо · кадр 169"
+        },
+        {
+          "frame": 170,
+          "label": "Лицо · кадр 170"
+        },
+        {
+          "frame": 172,
+          "label": "handoff · кадр 172"
+        },
+        {
+          "frame": 173,
+          "label": "handoff · кадр 173"
+        },
+        {
+          "frame": 176,
+          "label": "handoff · кадр 176"
+        },
+        {
+          "frame": 180,
+          "label": "handoff · кадр 180"
+        },
+        {
+          "frame": 183,
+          "label": "handoff · кадр 183"
+        },
+        {
+          "frame": 190,
+          "label": "Лицо · кадр 190"
+        },
+        {
+          "frame": 203,
+          "label": "handoff · кадр 203"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "handoff",
+          "description": "Левая кисть раскрывается до касания, затем ладонь принимает нижнее ребро. Атлас сохраняет положение и угол при смене опоры.",
+          "required": true,
+          "frames": [
+            78,
+            85,
+            88,
+            91,
+            94,
+            97,
+            98,
+            102,
+            103,
+            104,
+            108,
+            114
+          ]
+        },
+        {
+          "id": "connect",
+          "description": "В покое читаются обе ладони. После отпускания правое предплечье и кисть уходят одной дугой. В конце атлас опирается на стол.",
+          "required": true,
+          "frames": [
+            0,
+            46,
+            50,
+            117,
+            118,
+            119,
+            120,
+            124,
+            128,
+            134,
+            160,
+            163,
+            172,
+            176,
+            180,
+            183,
+            203
+          ]
+        },
+        {
+          "id": "face",
+          "description": "Взгляд опережает обе руки. При точном контакте видны зрачок и прищур. Моргание после опоры, подъём головы и улыбка после работы. В финальном повороте нос перекрывает дальнюю линзу, бровь отделена от чёлки, линия улыбки остаётся внутри контура лица.",
+          "required": true,
+          "frames": [
+            0,
+            6,
+            9,
+            58,
+            64,
+            98,
+            128,
+            163,
+            168,
+            169,
+            170,
+            173,
+            176,
+            190,
+            203
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "handoff · кадр 0"
+        },
+        {
+          "frame": 6,
+          "label": "Лицо · кадр 6"
+        },
+        {
+          "frame": 9,
+          "label": "Лицо · кадр 9",
+          "radius": 1
+        },
+        {
+          "frame": 32,
+          "label": "handoff · кадр 32"
+        },
+        {
+          "frame": 46,
+          "label": "handoff · кадр 46",
+          "radius": 1
+        },
+        {
+          "frame": 50,
+          "label": "handoff · кадр 50",
+          "radius": 1
+        },
+        {
+          "frame": 58,
+          "label": "Лицо · кадр 58"
+        },
+        {
+          "frame": 64,
+          "label": "Лицо · кадр 64",
+          "radius": 1
+        },
+        {
+          "frame": 68,
+          "label": "handoff · кадр 68"
+        },
+        {
+          "frame": 78,
+          "label": "handoff · кадр 78"
+        },
+        {
+          "frame": 85,
+          "label": "handoff · кадр 85"
+        },
+        {
+          "frame": 88,
+          "label": "handoff · кадр 88"
+        },
+        {
+          "frame": 91,
+          "label": "handoff · кадр 91"
+        },
+        {
+          "frame": 94,
+          "label": "handoff · кадр 94"
+        },
+        {
+          "frame": 97,
+          "label": "handoff · кадр 97"
+        },
+        {
+          "frame": 98,
+          "label": "handoff · кадр 98",
+          "radius": 1
+        },
+        {
+          "frame": 102,
+          "label": "handoff · кадр 102"
+        },
+        {
+          "frame": 103,
+          "label": "handoff · кадр 103",
+          "radius": 1
+        },
+        {
+          "frame": 104,
+          "label": "handoff · кадр 104"
+        },
+        {
+          "frame": 108,
+          "label": "handoff · кадр 108",
+          "radius": 1
+        },
+        {
+          "frame": 114,
+          "label": "handoff · кадр 114"
+        },
+        {
+          "frame": 117,
+          "label": "handoff · кадр 117"
+        },
+        {
+          "frame": 118,
+          "label": "handoff · кадр 118",
+          "radius": 1
+        },
+        {
+          "frame": 119,
+          "label": "handoff · кадр 119"
+        },
+        {
+          "frame": 120,
+          "label": "handoff · кадр 120"
+        },
+        {
+          "frame": 124,
+          "label": "handoff · кадр 124"
+        },
+        {
+          "frame": 128,
+          "label": "handoff · кадр 128"
+        },
+        {
+          "frame": 134,
+          "label": "handoff · кадр 134"
+        },
+        {
+          "frame": 144,
+          "label": "handoff · кадр 144"
+        },
+        {
+          "frame": 160,
+          "label": "handoff · кадр 160"
+        },
+        {
+          "frame": 162,
+          "label": "handoff · кадр 162"
+        },
+        {
+          "frame": 163,
+          "label": "handoff · кадр 163",
+          "radius": 1
+        },
+        {
+          "frame": 164,
+          "label": "handoff · кадр 164"
+        },
+        {
+          "frame": 168,
+          "label": "Лицо · кадр 168"
+        },
+        {
+          "frame": 169,
+          "label": "Лицо · кадр 169",
+          "radius": 1
+        },
+        {
+          "frame": 170,
+          "label": "Лицо · кадр 170",
+          "radius": 1
+        },
+        {
+          "frame": 172,
+          "label": "handoff · кадр 172"
+        },
+        {
+          "frame": 173,
+          "label": "handoff · кадр 173"
+        },
+        {
+          "frame": 176,
+          "label": "handoff · кадр 176"
+        },
+        {
+          "frame": 180,
+          "label": "handoff · кадр 180"
+        },
+        {
+          "frame": 183,
+          "label": "handoff · кадр 183"
+        },
+        {
+          "frame": 190,
+          "label": "Лицо · кадр 190"
+        },
+        {
+          "frame": 203,
+          "label": "handoff · кадр 203"
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "handoff",
+          "description": "Левая кисть раскрывается до касания, затем ладонь принимает нижнее ребро. Атлас сохраняет положение и угол при смене опоры.",
+          "required": true,
+          "frames": [
+            78,
+            85,
+            88,
+            91,
+            94,
+            97,
+            98,
+            102,
+            103,
+            104,
+            108,
+            114
+          ]
+        },
+        {
+          "id": "connect",
+          "description": "В покое читаются обе ладони. После отпускания правое предплечье и кисть уходят одной дугой. В конце атлас опирается на стол.",
+          "required": true,
+          "frames": [
+            0,
+            46,
+            50,
+            117,
+            118,
+            119,
+            120,
+            124,
+            128,
+            134,
+            160,
+            163,
+            172,
+            176,
+            180,
+            183,
+            203
+          ]
+        },
+        {
+          "id": "face",
+          "description": "Взгляд опережает обе руки. При точном контакте видны зрачок и прищур. Моргание после опоры, подъём головы и улыбка после работы. В финальном повороте нос перекрывает дальнюю линзу, бровь отделена от чёлки, линия улыбки остаётся внутри контура лица.",
+          "required": true,
+          "frames": [
+            0,
+            6,
+            9,
+            58,
+            64,
+            98,
+            128,
+            163,
+            168,
+            169,
+            170,
+            173,
+            176,
+            190,
+            203
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "handoff · кадр 0"
+        },
+        {
+          "frame": 6,
+          "label": "Лицо · кадр 6"
+        },
+        {
+          "frame": 9,
+          "label": "Лицо · кадр 9"
+        },
+        {
+          "frame": 32,
+          "label": "handoff · кадр 32"
+        },
+        {
+          "frame": 46,
+          "label": "handoff · кадр 46"
+        },
+        {
+          "frame": 50,
+          "label": "handoff · кадр 50"
+        },
+        {
+          "frame": 58,
+          "label": "Лицо · кадр 58"
+        },
+        {
+          "frame": 64,
+          "label": "Лицо · кадр 64"
+        },
+        {
+          "frame": 68,
+          "label": "handoff · кадр 68"
+        },
+        {
+          "frame": 78,
+          "label": "handoff · кадр 78"
+        },
+        {
+          "frame": 85,
+          "label": "handoff · кадр 85"
+        },
+        {
+          "frame": 88,
+          "label": "handoff · кадр 88"
+        },
+        {
+          "frame": 91,
+          "label": "handoff · кадр 91"
+        },
+        {
+          "frame": 94,
+          "label": "handoff · кадр 94"
+        },
+        {
+          "frame": 97,
+          "label": "handoff · кадр 97"
+        },
+        {
+          "frame": 98,
+          "label": "handoff · кадр 98"
+        },
+        {
+          "frame": 102,
+          "label": "handoff · кадр 102"
+        },
+        {
+          "frame": 103,
+          "label": "handoff · кадр 103"
+        },
+        {
+          "frame": 104,
+          "label": "handoff · кадр 104"
+        },
+        {
+          "frame": 108,
+          "label": "handoff · кадр 108"
+        },
+        {
+          "frame": 114,
+          "label": "handoff · кадр 114"
+        },
+        {
+          "frame": 117,
+          "label": "handoff · кадр 117"
+        },
+        {
+          "frame": 118,
+          "label": "handoff · кадр 118"
+        },
+        {
+          "frame": 119,
+          "label": "handoff · кадр 119"
+        },
+        {
+          "frame": 120,
+          "label": "handoff · кадр 120"
+        },
+        {
+          "frame": 124,
+          "label": "handoff · кадр 124"
+        },
+        {
+          "frame": 128,
+          "label": "handoff · кадр 128"
+        },
+        {
+          "frame": 134,
+          "label": "handoff · кадр 134"
+        },
+        {
+          "frame": 144,
+          "label": "handoff · кадр 144"
+        },
+        {
+          "frame": 160,
+          "label": "handoff · кадр 160"
+        },
+        {
+          "frame": 162,
+          "label": "handoff · кадр 162"
+        },
+        {
+          "frame": 163,
+          "label": "handoff · кадр 163"
+        },
+        {
+          "frame": 164,
+          "label": "handoff · кадр 164"
+        },
+        {
+          "frame": 168,
+          "label": "Лицо · кадр 168"
+        },
+        {
+          "frame": 169,
+          "label": "Лицо · кадр 169"
+        },
+        {
+          "frame": 170,
+          "label": "Лицо · кадр 170"
+        },
+        {
+          "frame": 172,
+          "label": "handoff · кадр 172"
+        },
+        {
+          "frame": 173,
+          "label": "handoff · кадр 173"
+        },
+        {
+          "frame": 176,
+          "label": "handoff · кадр 176"
+        },
+        {
+          "frame": 180,
+          "label": "handoff · кадр 180"
+        },
+        {
+          "frame": 183,
+          "label": "handoff · кадр 183"
+        },
+        {
+          "frame": 190,
+          "label": "Лицо · кадр 190"
+        },
+        {
+          "frame": 203,
+          "label": "handoff · кадр 203"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "version": 2,
+  "input": "authoring/bookbinder-room-camera.inputs.json",
+  "actionFiles": [
+    "authoring/bookbinder-room-camera.action.txt"
+  ],
+  "observations": [
+    "Показ 19 задаёт десять утверждённых глубин и исходный рисунок. Проходка и хват основаны на эталонах 5 и 11."
+  ],
+  "id": "bookbinder-room-camera",
+  "composition": "BookbinderRoomCamera",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 144
+  },
+  "assumptions": [
+    "Наезд и небольшой поворот на принятом жесте без изменения поз."
+  ],
+  "actionBeats": [
+    "Подошвы на полу, кисть и атлас согласованы, книга возвращается на стол.",
+    "Переплёт окна и пятна на полу сохраняют перспективу. Края рисунка, тени под книгой и ножками читаются."
+  ],
+  "stages": {
+    "model": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Camera · кадр 0"
+        },
+        {
+          "frame": 38,
+          "label": "Camera · кадр 38"
+        },
+        {
+          "frame": 46,
+          "label": "Camera · кадр 46"
+        },
+        {
+          "frame": 50,
+          "label": "Camera · кадр 50"
+        },
+        {
+          "frame": 72,
+          "label": "Camera · кадр 72"
+        },
+        {
+          "frame": 84,
+          "label": "Camera · кадр 84"
+        },
+        {
+          "frame": 113,
+          "label": "Camera · кадр 113"
+        },
+        {
+          "frame": 125,
+          "label": "Camera · кадр 125"
+        },
+        {
+          "frame": 143,
+          "label": "Camera · кадр 143"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "contacts",
+          "description": "Подошвы на полу, кисть и атлас согласованы, книга возвращается на стол.",
+          "required": true,
+          "frames": [
+            38,
+            46,
+            50,
+            84,
+            113,
+            125
+          ]
+        },
+        {
+          "id": "light",
+          "description": "Переплёт окна и пятна на полу сохраняют перспективу. Края рисунка, тени под книгой и ножками читаются.",
+          "required": true,
+          "frames": [
+            0,
+            72,
+            84,
+            143
+          ]
+        }
+      ]
+    },
+    "blocking": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Camera · кадр 0"
+        },
+        {
+          "frame": 38,
+          "label": "Camera · кадр 38"
+        },
+        {
+          "frame": 46,
+          "label": "Camera · кадр 46"
+        },
+        {
+          "frame": 50,
+          "label": "Camera · кадр 50"
+        },
+        {
+          "frame": 72,
+          "label": "Camera · кадр 72"
+        },
+        {
+          "frame": 84,
+          "label": "Camera · кадр 84"
+        },
+        {
+          "frame": 113,
+          "label": "Camera · кадр 113"
+        },
+        {
+          "frame": 125,
+          "label": "Camera · кадр 125"
+        },
+        {
+          "frame": 143,
+          "label": "Camera · кадр 143"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "contacts",
+          "description": "Подошвы на полу, кисть и атлас согласованы, книга возвращается на стол.",
+          "required": true,
+          "frames": [
+            38,
+            46,
+            50,
+            84,
+            113,
+            125
+          ]
+        },
+        {
+          "id": "light",
+          "description": "Переплёт окна и пятна на полу сохраняют перспективу. Края рисунка, тени под книгой и ножками читаются.",
+          "required": true,
+          "frames": [
+            0,
+            72,
+            84,
+            143
+          ]
+        }
+      ]
+    },
+    "motion": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Camera · кадр 0"
+        },
+        {
+          "frame": 38,
+          "label": "Camera · кадр 38",
+          "radius": 1
+        },
+        {
+          "frame": 46,
+          "label": "Camera · кадр 46",
+          "radius": 1
+        },
+        {
+          "frame": 50,
+          "label": "Camera · кадр 50",
+          "radius": 1
+        },
+        {
+          "frame": 72,
+          "label": "Camera · кадр 72",
+          "radius": 1
+        },
+        {
+          "frame": 84,
+          "label": "Camera · кадр 84",
+          "radius": 1
+        },
+        {
+          "frame": 113,
+          "label": "Camera · кадр 113",
+          "radius": 1
+        },
+        {
+          "frame": 125,
+          "label": "Camera · кадр 125",
+          "radius": 1
+        },
+        {
+          "frame": 143,
+          "label": "Camera · кадр 143"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "contacts",
+          "description": "Подошвы на полу, кисть и атлас согласованы, книга возвращается на стол.",
+          "required": true,
+          "frames": [
+            38,
+            46,
+            50,
+            84,
+            113,
+            125
+          ]
+        },
+        {
+          "id": "light",
+          "description": "Переплёт окна и пятна на полу сохраняют перспективу. Края рисунка, тени под книгой и ножками читаются.",
+          "required": true,
+          "frames": [
+            0,
+            72,
+            84,
+            143
+          ]
+        }
+      ]
+    },
+    "final": {
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Camera · кадр 0"
+        },
+        {
+          "frame": 38,
+          "label": "Camera · кадр 38"
+        },
+        {
+          "frame": 46,
+          "label": "Camera · кадр 46"
+        },
+        {
+          "frame": 50,
+          "label": "Camera · кадр 50"
+        },
+        {
+          "frame": 72,
+          "label": "Camera · кадр 72"
+        },
+        {
+          "frame": 84,
+          "label": "Camera · кадр 84"
+        },
+        {
+          "frame": 113,
+          "label": "Camera · кадр 113"
+        },
+        {
+          "frame": 125,
+          "label": "Camera · кадр 125"
+        },
+        {
+          "frame": 143,
+          "label": "Camera · кадр 143"
+        }
+      ],
+      "criteria": [
+        {
+          "id": "contacts",
+          "description": "Подошвы на полу, кисть и атлас согласованы, книга возвращается на стол.",
+          "required": true,
+          "frames": [
+            38,
+            46,
+            50,
+            84,
+            113,
+            125
+          ]
+        },
+        {
+          "id": "light",
+          "description": "Переплёт окна и пятна на полу сохраняют перспективу. Края рисунка, тени под книгой и ножками читаются.",
+          "required": true,
+          "frames": [
+            0,
+            72,
+            84,
+            143
+          ]
+        }
+      ]
+    }
+  }
+}

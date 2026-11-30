@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {perspectiveScale,projectPerspective} from '../src/core/perspective';
 import { type Vec3, type Point2, project } from '../src/core/spatial';
 import { solveTwoBone } from '../src/core/kinematics';
 import { yawFrame3, composeFrame3, pointInFrame3, vectorInFrame3, vectorFromFrame3, validateFrame3,
@@ -49,6 +50,17 @@ for(const yaw of [-2,0,.38,Math.PI/2]){
   near(affineProject(add3(p,scale3(affineViewRay(v),7)),v),affineProject(p,v));
 }
 assert.throws(()=>facingSide([0,0,0],[0,0,1]),RangeError);
+
+const perspective={x:12,y:40,z:-100,focal:200};
+const centre=[320,240] as const;
+assert.deepEqual(projectPerspective([12,40,0],perspective,centre),centre);
+assert.deepEqual(projectPerspective([22,50,0],perspective,centre),[340,220]);
+assert.deepEqual(projectPerspective([22,50,100],perspective,centre),[330,230]);
+assert.equal(perspectiveScale(0,perspective)/perspectiveScale(100,perspective),2);
+assert.throws(()=>perspectiveScale(-100,perspective),RangeError);
+assert.throws(()=>perspectiveScale(0,{...perspective,focal:0}),RangeError);
+assert.throws(()=>projectPerspective([Infinity,0,0],perspective,centre),RangeError);
+
 // Older API remains its original world-Y convention, explicitly separate.
 near(project([2,3,4],0),[2,3.32]);
 

@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/greenhouse-vent/whole.svg",
+    "sha256": "36676f88f705b24edd1f76b934b8289bb1ea761e1346b803f9262557149a18df",
+    "provenance": "Цельный векторный блокинг нарисован автором этой пробы по брифу; внешний референс отсутствует.",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/greenhouse-vent.action.txt",
+    "sha256": "24484fb6623f2631a97cc43880cbc86738aa8df55e8e82a9a9d1a7ab9437b449",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

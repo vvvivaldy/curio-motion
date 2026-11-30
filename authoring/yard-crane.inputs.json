@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/yard-crane/whole.svg",
+    "sha256": "36d47c7af6b1e8d3ad095d260b5d505b1cc0107f4623132046661674c2be3c5c",
+    "provenance": "Цельный авторский векторный эскиз пробы опоры",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/yard-crane.action.txt",
+    "sha256": "a255f37a39535b91f85dde49c426630b5ebf0b70491e71c8f7a43b241f937253",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

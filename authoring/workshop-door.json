@@ -1,0 +1,149 @@
+{
+  "version": 2,
+  "id": "workshop-door",
+  "composition": "WorkshopDoor",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 144
+  },
+  "input": "authoring/workshop-door.inputs.json",
+  "actionFiles": [
+    "authoring/workshop-door.action.txt"
+  ],
+  "observations": [
+    "На цельном эскизе видны рама, латунные петли и ручка на зелёной створке. Рядом стол и книги."
+  ],
+  "assumptions": [
+    "Раскрываем дверь внутрь видимой комнаты, коридор показан неглубоким слоем за коробкой."
+  ],
+  "actionBeats": [
+    "Закрытая створка и начало проезда.",
+    "Открытие с видимым торцом и пауза.",
+    "Возврат к коробке."
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "door-shape",
+          "description": "Мастерская, рама и силуэт створки читаются, ручка остаётся на полотне.",
+          "required": true,
+          "frames": [
+            0,
+            65
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Закрыта"
+        },
+        {
+          "frame": 65,
+          "label": "Открыта"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "door-axis",
+          "description": "В открытой и закрытой позе петли соединяют створку с тем же косяком.",
+          "required": true,
+          "frames": [
+            34,
+            65,
+            129
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 34,
+          "label": "В движении"
+        },
+        {
+          "frame": 65,
+          "label": "Открыта"
+        },
+        {
+          "frame": 129,
+          "label": "Закрылась"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "door-travel",
+          "description": "Дверь движется вокруг неподвижных петель во время проезда и держит паузу.",
+          "required": true,
+          "frames": [
+            15,
+            65,
+            87,
+            129
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 15,
+          "label": "Начало открытия",
+          "radius": 1
+        },
+        {
+          "frame": 65,
+          "label": "Остановка открытой двери",
+          "radius": 1
+        },
+        {
+          "frame": 87,
+          "label": "Начало возврата",
+          "radius": 1
+        },
+        {
+          "frame": 129,
+          "label": "Закрытие",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "door-mp4",
+          "description": "В MP4 читаются петли, торец и проезд вокруг закреплённой оси.",
+          "required": true,
+          "frames": [
+            0,
+            43,
+            72,
+            143
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Закрыта"
+        },
+        {
+          "frame": 43,
+          "label": "Ракурс в движении"
+        },
+        {
+          "frame": 72,
+          "label": "Пауза"
+        },
+        {
+          "frame": 143,
+          "label": "Конечный кадр"
+        }
+      ]
+    }
+  }
+}

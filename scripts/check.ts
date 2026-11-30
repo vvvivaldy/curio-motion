@@ -1,3 +1,18 @@
+import './check-relaxed-arm';
+import './check-bookbinder-floor';
+import './check-bookbinder-boots';
+import './check-bookbinder-jump';
+import './check-bookbinder-long-jump';
+import './check-bookbinder-materials';
+import './check-bookbinder-room';
+import './check-bookbinder-room-camera';
+import './check-bookbinder-room-step';
+import './check-bookbinder-handoff';
+import './check-hand-motion-study';
+
+
+import './check-walk-leg';
+import './check-profile-walk';
 import './check-stage6';
 import './check-public-api';
 import './check-morning-delivery';
@@ -6,6 +21,11 @@ import './check-cat-story-head';
 import './check-cat-story-v3';
 import './check-surface-clearance';
 import './check-spatial-controls';
+import './check-axis-studies';
+import './check-event-studies';
+import './check-amber-migration';
+import './check-weather-studies';
+import './check-people-studies';
 import './check-human-chair';
 import assert from 'node:assert/strict';
 import './check-time';
@@ -20,6 +40,7 @@ import './check-graphics-frame';
 import './check-boar';
 import './check-objects';
 import './check-handling';
+import './check-grip';
 import './check-posture';
 import './check-foundations';
 import './check-black-cat';

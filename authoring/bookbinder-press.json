@@ -1,0 +1,296 @@
+{
+  "version": 2,
+  "id": "bookbinder-press",
+  "composition": "BookbinderPress",
+  "input": "authoring/bookbinder-handoff.inputs.json",
+  "actionFiles": [
+    "authoring/bookbinder-handoff.action.txt"
+  ],
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 120
+  },
+  "observations": [
+    "Пресс — вымышленный инструмент мастерской. Два звена и их опоры видны в одном кадре."
+  ],
+  "assumptions": [
+    "Одна неподвижная камера. Проверяем контакт по рисунку и по геометрии."
+  ],
+  "actionBeats": [
+    "Покой",
+    "Перемещение основания",
+    "Нажим",
+    "Короткая выдержка",
+    "Возврат"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "links",
+          "description": "Обе длины сохраняются, основание движется по верхней направляющей и шарнир удерживает ползун. Пресс касается бумаги и поднимается.",
+          "required": true,
+          "frames": [
+            0,
+            28,
+            39,
+            52,
+            65,
+            77,
+            83,
+            109,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "press · кадр 0"
+        },
+        {
+          "frame": 15,
+          "label": "press · кадр 15"
+        },
+        {
+          "frame": 28,
+          "label": "press · кадр 28"
+        },
+        {
+          "frame": 39,
+          "label": "press · кадр 39"
+        },
+        {
+          "frame": 52,
+          "label": "press · кадр 52"
+        },
+        {
+          "frame": 65,
+          "label": "press · кадр 65"
+        },
+        {
+          "frame": 77,
+          "label": "press · кадр 77"
+        },
+        {
+          "frame": 83,
+          "label": "press · кадр 83"
+        },
+        {
+          "frame": 101,
+          "label": "press · кадр 101"
+        },
+        {
+          "frame": 109,
+          "label": "press · кадр 109"
+        },
+        {
+          "frame": 119,
+          "label": "press · кадр 119"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "links",
+          "description": "Обе длины сохраняются, основание движется по верхней направляющей и шарнир удерживает ползун. Пресс касается бумаги и поднимается.",
+          "required": true,
+          "frames": [
+            0,
+            28,
+            39,
+            52,
+            65,
+            77,
+            83,
+            109,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "press · кадр 0"
+        },
+        {
+          "frame": 15,
+          "label": "press · кадр 15"
+        },
+        {
+          "frame": 28,
+          "label": "press · кадр 28"
+        },
+        {
+          "frame": 39,
+          "label": "press · кадр 39"
+        },
+        {
+          "frame": 52,
+          "label": "press · кадр 52"
+        },
+        {
+          "frame": 65,
+          "label": "press · кадр 65"
+        },
+        {
+          "frame": 77,
+          "label": "press · кадр 77"
+        },
+        {
+          "frame": 83,
+          "label": "press · кадр 83"
+        },
+        {
+          "frame": 101,
+          "label": "press · кадр 101"
+        },
+        {
+          "frame": 109,
+          "label": "press · кадр 109"
+        },
+        {
+          "frame": 119,
+          "label": "press · кадр 119"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "links",
+          "description": "Обе длины сохраняются, основание движется по верхней направляющей и шарнир удерживает ползун. Пресс касается бумаги и поднимается.",
+          "required": true,
+          "frames": [
+            0,
+            28,
+            39,
+            52,
+            65,
+            77,
+            83,
+            109,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "press · кадр 0"
+        },
+        {
+          "frame": 15,
+          "label": "press · кадр 15"
+        },
+        {
+          "frame": 28,
+          "label": "press · кадр 28"
+        },
+        {
+          "frame": 39,
+          "label": "press · кадр 39"
+        },
+        {
+          "frame": 52,
+          "label": "press · кадр 52",
+          "radius": 1
+        },
+        {
+          "frame": 65,
+          "label": "press · кадр 65"
+        },
+        {
+          "frame": 77,
+          "label": "press · кадр 77"
+        },
+        {
+          "frame": 83,
+          "label": "press · кадр 83",
+          "radius": 1
+        },
+        {
+          "frame": 101,
+          "label": "press · кадр 101"
+        },
+        {
+          "frame": 109,
+          "label": "press · кадр 109"
+        },
+        {
+          "frame": 119,
+          "label": "press · кадр 119"
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "links",
+          "description": "Обе длины сохраняются, основание движется по верхней направляющей и шарнир удерживает ползун. Пресс касается бумаги и поднимается.",
+          "required": true,
+          "frames": [
+            0,
+            28,
+            39,
+            52,
+            65,
+            77,
+            83,
+            109,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "press · кадр 0"
+        },
+        {
+          "frame": 15,
+          "label": "press · кадр 15"
+        },
+        {
+          "frame": 28,
+          "label": "press · кадр 28"
+        },
+        {
+          "frame": 39,
+          "label": "press · кадр 39"
+        },
+        {
+          "frame": 52,
+          "label": "press · кадр 52"
+        },
+        {
+          "frame": 65,
+          "label": "press · кадр 65"
+        },
+        {
+          "frame": 77,
+          "label": "press · кадр 77"
+        },
+        {
+          "frame": 83,
+          "label": "press · кадр 83"
+        },
+        {
+          "frame": 101,
+          "label": "press · кадр 101"
+        },
+        {
+          "frame": 109,
+          "label": "press · кадр 109"
+        },
+        {
+          "frame": 119,
+          "label": "press · кадр 119"
+        }
+      ]
+    }
+  }
+}

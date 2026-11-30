@@ -1,0 +1,16 @@
+{
+  "reference": {
+    "path": "qa/reference/bookbinder-jump-phases.png",
+    "sha256": "8aaceb7df0c7d1ae20af68eab8dce3db64df6309d0f9899d130f7bc15fbcff63",
+    "mediaType": "image/png",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only",
+    "provenance": "Приложенная владельцем иллюстрация из двенадцати фаз мощного прыжка с места."
+  },
+  "action": {
+    "path": "authoring/bookbinder-forward-jump.action.txt",
+    "sha256": "b6b6c48cf6ff9046d6701f73e08863f277f588a7867cf8c32b702039f8782c31",
+    "unchanged": true
+  }
+}

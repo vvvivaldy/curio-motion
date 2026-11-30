@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/craft-yard/whole.svg",
+    "sha256": "669f9e5839c866c0149bad924305358b596cbb8a60b962ecfd923eff23eecbde",
+    "provenance": "Цельный постановочный эскиз Curio Motion к пункту 6.5",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/craft-yard.action.txt",
+    "sha256": "b30b456dd810a6a38ae44e429169da51c86505df0a67b63c39e9ae7c497c6983",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

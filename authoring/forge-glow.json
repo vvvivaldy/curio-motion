@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "id": "forge-glow",
+  "composition": "ForgeGlow",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 108
+  },
+  "input": "authoring/forge-glow.inputs.json",
+  "actionFiles": [
+    "authoring/forge-glow.action.txt"
+  ],
+  "observations": [
+    "Цельный эскиз показывает огонь, стену-приёмник и стойку перед ней."
+  ],
+  "assumptions": [
+    "Проба поставлена в ремесленном дворе. Стойка перекрывает полосу кладки между источником и стеной."
+  ],
+  "actionBeats": [
+    "Огонь разгорается и даёт тёплый отблеск на стене.",
+    "Отблеск спадает вместе с огнём, граница тени определяется источником и стойкой."
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "forge-model",
+          "description": "Источник, стена и перекрывающая стойка читаются в общем кадре.",
+          "required": true,
+          "frames": [
+            0,
+            34
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Кладка и огонь"
+        },
+        {
+          "frame": 34,
+          "label": "Яркий огонь"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "forge-beats",
+          "description": "Две вспышки меняют освещённость стены.",
+          "required": true,
+          "frames": [
+            14,
+            34,
+            59,
+            79
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 14,
+          "label": "Набор яркости"
+        },
+        {
+          "frame": 34,
+          "label": "Яркий отблеск"
+        },
+        {
+          "frame": 59,
+          "label": "Отблеск спадает"
+        },
+        {
+          "frame": 79,
+          "label": "Второй импульс"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "forge-occlusion",
+          "description": "Отблеск привязан к стене, стойка оставляет неосвещённую полосу по лучам от горна.",
+          "required": true,
+          "frames": [
+            26,
+            36,
+            80
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 26,
+          "label": "Растущий отблеск",
+          "radius": 1
+        },
+        {
+          "frame": 36,
+          "label": "Тень на кладке",
+          "radius": 1
+        },
+        {
+          "frame": 80,
+          "label": "Тень на проезде",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "forge-film",
+          "description": "В MP4 различимы изменение света и закреплённая на кладке граница тени.",
+          "required": true,
+          "frames": [
+            6,
+            35,
+            59,
+            81
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 6,
+          "label": "Дежурный огонь"
+        },
+        {
+          "frame": 35,
+          "label": "Яркий огонь"
+        },
+        {
+          "frame": 59,
+          "label": "Спад"
+        },
+        {
+          "frame": 81,
+          "label": "Второй импульс"
+        }
+      ]
+    }
+  }
+}

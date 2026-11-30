@@ -1,0 +1,16 @@
+{
+  "reference": {
+    "path": "qa/reference/bookbinder-walk.mp4",
+    "sha256": "b5e1c4127e83d487fd1a6a3d4f81ee80d4e1fe963351b55f1a923874b1b43683",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only",
+    "provenance": "Цельный контрольный ролик переплётчика из показа 5 локальной беты Curio Motion (docs/beta-2/revision-5/bookbinder.mp4)."
+  },
+  "action": {
+    "path": "authoring/bookbinder-jump.action.txt",
+    "sha256": "5e1799c6eefd009ecede1bfb9e67413bb03712ae4f0f8924f8a2ff5ec1f0871d",
+    "unchanged": true
+  }
+}

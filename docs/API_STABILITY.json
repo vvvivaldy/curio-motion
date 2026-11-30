@@ -1,8 +1,24 @@
 {
   "schemaVersion": 1,
-  "scope": "1.x stable source contract; publication and archive verification recorded externally",
+  "scope": "1.x stable source contract carried forward in the 2.0 candidate; archive verification recorded externally",
   "unlistedSourcePaths": "internal; editable examples are templates, not stable export contracts",
   "modules": {
+    "src/core/grip.ts": {
+      "default": "experimental",
+      "stable": []
+    },
+    "src/core/relaxed-arm.ts": {
+      "default": "experimental",
+      "stable": []
+    },
+    "src/core/walk-leg.ts": {
+      "default": "experimental",
+      "stable": []
+    },
+    "src/core/profile-walk.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/arm-motion.ts": {
       "default": "experimental",
       "stable": []
@@ -73,6 +89,10 @@
       "stable": []
     },
     "src/core/paper-visibility.ts": {
+      "default": "experimental",
+      "stable": []
+    },
+    "src/core/perspective.ts": {
       "default": "experimental",
       "stable": []
     },
