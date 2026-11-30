@@ -2,7 +2,7 @@
 
 **Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию; Remotion управляет кадрами, живым просмотром и экспортом MP4.
 
-В этой версии собран **кандидат 2.0.0-rc.2**. [Переход с 1.x](docs/MIGRATION_2_RU.md) · [Выпуск 1.0.1 и архив исходников](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [English](README.md) · [Документация](docs/README.md)
+В этой версии собран **кандидат 2.0.0-rc.3**. [Переход с 1.x](docs/MIGRATION_2_RU.md) · [Выпуск 1.0.1 и архив исходников](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [English](README.md) · [Документация](docs/README.md)
 
 ## Запуск
 
@@ -22,10 +22,10 @@ npm run demo:raccoon
 
 ### Демонстрационные подборки
 
-| Ветер, вода и свет | Камера, механизмы и персонажи |
+| Локации · непрерывный проезд | Персонажи · четыре сцены |
 | --- | --- |
-| [![Ветер шевелит вымпел у водяной мельницы](docs/assets/curio-wind-water-light.jpg)](docs/assets/curio-wind-water-light.mp4) | [![Кран переносит груз над стройплощадкой](docs/assets/curio-camera-mechanisms.jpg)](docs/assets/curio-camera-mechanisms.mp4) |
-| Мельница, порыв у окна, волны у пирса и свет горна. [Смотреть MP4 · 24 с](docs/assets/curio-wind-water-light.mp4) | Дверь на проезде камеры, подъём и перенос груза, каменотёс и обход ящика у маяка с птицами и лучом. [Смотреть MP4 · 35 с](docs/assets/curio-camera-mechanisms.mp4) |
+| [![Ветер шевелит вымпел у водяной мельницы](docs/assets/curio-locations.jpg)](docs/assets/curio-locations.mp4) | [![Янтарный робот поливает растение](docs/assets/curio-characters.jpg)](docs/assets/curio-characters.mp4) |
+| Камера движется вправо мимо мельницы, окна, двери, горна, крана и пирса. [Смотреть MP4 · 25 с](docs/assets/curio-locations.mp4) | Переплётчик передаёт атлас из руки в руку, Янтарный робот поливает растение, каменотёс работает долотом, смотрительница обходит ящик у маяка. [Смотреть MP4 · 36 с](docs/assets/curio-characters.mp4) |
 
 [Живые сцены и таймкоды](docs/EXAMPLES.md#демонстрационные-подборки)
 

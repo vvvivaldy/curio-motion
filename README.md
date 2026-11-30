@@ -4,7 +4,7 @@
 
 **Editable 2.5D animation in TypeScript.** PixiJS draws vector geometry; Remotion controls frames, live preview and MP4 export.
 
-This checkout is the **2.0.0-rc.2 source candidate**. [Migration from 1.x](docs/MIGRATION_2_RU.md) · [Release 1.0.1 and source ZIP](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [Русский](README_RU.md) · [Documentation](docs/README.md)
+This checkout is the **2.0.0-rc.3 source candidate**. [Migration from 1.x](docs/MIGRATION_2_RU.md) · [Release 1.0.1 and source ZIP](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [Русский](README_RU.md) · [Documentation](docs/README.md)
 
 ## Start
 
@@ -24,10 +24,10 @@ Open the address printed by Vite. Click play to hear sound. `npm run dev` starts
 
 ### Showcase reels
 
-| Wind, water and light | Camera, mechanisms and characters |
+| Locations · continuous camera move | Characters · four scenes |
 | --- | --- |
-| [![Wind moves a pennant beside a watermill](docs/assets/curio-wind-water-light.jpg)](docs/assets/curio-wind-water-light.mp4) | [![A crane carries a load across a construction yard](docs/assets/curio-camera-mechanisms.jpg)](docs/assets/curio-camera-mechanisms.mp4) |
-| Watermill, a gust at the window, harbor waves and forge light. [Watch MP4 · 24 s](docs/assets/curio-wind-water-light.mp4) | A door during a camera move, a crane lifting and moving its load, a stonecutter, and the lighthouse keeper walking around a crate beneath birds and the moving beam. [Watch MP4 · 35 s](docs/assets/curio-camera-mechanisms.mp4) |
+| [![Wind moves a pennant beside a watermill](docs/assets/curio-locations.jpg)](docs/assets/curio-locations.mp4) | [![The Amber robot waters a plant](docs/assets/curio-characters.jpg)](docs/assets/curio-characters.mp4) |
+| A rightward camera move past the watermill, window, door, forge, crane and pier. [Watch MP4 · 25 s](docs/assets/curio-locations.mp4) | The bookbinder passes an atlas between his hands, the Amber robot waters a plant, a stonecutter works a chisel, and the lighthouse keeper walks around a crate. [Watch MP4 · 36 s](docs/assets/curio-characters.mp4) |
 
 [Live scenes and timestamps](docs/EXAMPLES.md#демонстрационные-подборки)
 

@@ -19,7 +19,7 @@ Included MP4s are project-created renderer output. The current cat GIF is a deri
 
 [EXAMPLES](docs/EXAMPLES.md) separates selected current films from beta studies. Superseded exports and review sheets are available in the unchanged v1.0.0 Git snapshot. Their historical inspection records apply to those versions.
 
-The 2.0 candidate includes two silent code-authored films. [Bookbinder workshop](docs/assets/bookbinder-workshop-25d.mp4) shows the atlas handoff. [Amber robot](docs/assets/amber-robot-25d.mp4) shows the 2.5D move and two pours. Both use project-authored vector drawings. The [weather reel](docs/assets/curio-wind-water-light.mp4) and [camera and mechanisms reel](docs/assets/curio-camera-mechanisms.mp4) are silent edits of official exports from beta shows 34, 35, 37 and 38. [Scene list and timestamps](docs/EXAMPLES.md#демонстрационные-подборки)
+The 2.0 candidate includes two silent code-authored films. [Bookbinder workshop](docs/assets/bookbinder-workshop-25d.mp4) shows the atlas handoff. [Amber robot](docs/assets/amber-robot-25d.mp4) shows the 2.5D move and two pours. Both use project-authored vector drawings. The [location reel](docs/assets/curio-locations.mp4) and [character reel](docs/assets/curio-characters.mp4) are silent edits of official exports from beta shows 34, 35, 37 and 38 and the two full candidate films. The location edit matches rightward camera motion across shots and uses foreground passes for the transitions. [Scene list and timestamps](docs/EXAMPLES.md#демонстрационные-подборки)
 
 MorningDelivery combines the existing courier and educational chart with new vector titles. The owner accepted its 36-second film. It retains the courier audio credits below.
 

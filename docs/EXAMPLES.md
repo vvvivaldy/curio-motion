@@ -2,18 +2,22 @@
 
 ## Демонстрационные подборки
 
-Короткие монтажи из официальных экспортов. Для живого просмотра откройте указанный адрес после `npm run dev`.
+Короткие монтажи из официальных экспортов. В ролике с локациями камера идёт вправо, а переходы проходят за ближними краями. Для живого просмотра откройте указанный адрес после `npm run dev`.
 
-| Подборка | Время | Сцена | Живой Player |
+| Подборка | Начало | Сцена | Живой Player |
 | --- | --- | --- | --- |
-| [Ветер, вода и свет](assets/curio-wind-water-light.mp4) | 0:00–0:08 | Мельница, вымпел и течение | `/player.html?example=mill-weather` |
-| | 0:08–0:13 | Порыв у окна и отрыв листа | `/player.html?example=window-gust` |
-| | 0:13–0:19 | Волны у пирса и луч маяка | `/player.html?example=harbor-weather` |
-| | 0:19–0:23,5 | Свет горна и тень от стойки | `/player.html?example=forge-glow` |
-| [Камера, механизмы и персонажи](assets/curio-camera-mechanisms.mp4) | 0:00–0:06 | Дверь во время проезда камеры | `/player.html?example=workshop-door` |
-| | 0:06–0:17 | Кран поднимает, переносит и ставит груз | `/player.html?example=yard-crane` |
-| | 0:17–0:23 | Два удара каменотёса | `/player.html?example=stone-yard` |
-| | 0:23–0:34,9 | Смотрительница обходит ящик, летят птицы и поворачивается луч | `/player.html?example=lighthouse-round` |
+| [Локации · непрерывный проезд](assets/curio-locations.mp4) | 0:00 | Мельница, вымпел и течение | `/player.html?example=mill-weather` |
+| | 0:04,7 | Порыв у окна и отрыв листа | `/player.html?example=window-gust` |
+| | 0:07,1 | Дверь на проезде камеры | `/player.html?example=workshop-door` |
+| | 0:10,5 | Свет горна и тень от стойки | `/player.html?example=forge-glow` |
+| | 0:13,3 | Кран поднимает, переносит и ставит груз | `/player.html?example=yard-crane` |
+| | 0:22,2 | Волны у пирса и луч маяка | `/player.html?example=harbor-weather` |
+| [Персонажи · четыре сцены](assets/curio-characters.mp4) | 0:00 | Переплётчик перехватывает атлас и ставит его на стол | `/player.html?example=bookbinder-workshop-finish` |
+| | 0:08,5 | Янтарный робот дважды поливает растение | `/player.html?example=amber-robot-25d` |
+| | 0:18,5 | Каменотёс дважды ударяет по долоту | `/player.html?example=stone-yard` |
+| | 0:24,5 | Смотрительница обходит ящик под птицами и лучом маяка | `/player.html?example=lighthouse-round` |
+
+Время для локаций указано от начала перехода. После пирса камера возвращается к мельнице, продолжая движение вправо.
 
 ## Полные фильмы кандидата 2.0
 

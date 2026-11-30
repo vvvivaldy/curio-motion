@@ -1,5 +1,10 @@
 # Changes
 
+## 2.0.0-rc.3 — location and character reels
+
+- Groups the showcase into one continuous rightward move through six locations and one reel with the bookbinder, Amber robot, stonecutter and lighthouse keeper.
+- Includes the full bookbinder and Amber robot films in the character reel and lists the live examples in the gallery.
+
 ## 2.0.0-rc.2 — expanded showcase
 
 - Adds two reels to both READMEs and to the source archive, with timestamps and live scene addresses. The reels show the mill, weather, the moving camera, hinges, a crane, stonecutting and the lighthouse keeper.
