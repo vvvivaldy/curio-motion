@@ -2,7 +2,7 @@
 
 **Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию; Remotion управляет кадрами, живым просмотром и экспортом MP4.
 
-В этой версии собран **кандидат 2.0.0-rc.1**. [Переход с 1.x](docs/MIGRATION_2_RU.md) · [Выпуск 1.0.1 и архив исходников](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [English](README.md) · [Документация](docs/README.md)
+В этой версии собран **кандидат 2.0.0-rc.2**. [Переход с 1.x](docs/MIGRATION_2_RU.md) · [Выпуск 1.0.1 и архив исходников](https://github.com/vvvivaldy/curio-motion/releases/tag/v1.0.1) · [English](README.md) · [Документация](docs/README.md)
 
 ## Запуск
 
@@ -20,7 +20,16 @@ npm run demo:raccoon
 
 ## Примеры
 
-[![Кот бежит, забирается на стул и пугается упавшей картины](docs/assets/cat-picture-story-v3.gif)](docs/assets/cat-picture-story-v3.mp4)
+### Демонстрационные подборки
+
+| Ветер, вода и свет | Камера, механизмы и персонажи |
+| --- | --- |
+| [![Ветер шевелит вымпел у водяной мельницы](docs/assets/curio-wind-water-light.jpg)](docs/assets/curio-wind-water-light.mp4) | [![Кран переносит груз над стройплощадкой](docs/assets/curio-camera-mechanisms.jpg)](docs/assets/curio-camera-mechanisms.mp4) |
+| Мельница, порыв у окна, волны у пирса и свет горна. [Смотреть MP4 · 24 с](docs/assets/curio-wind-water-light.mp4) | Дверь на проезде камеры, подъём и перенос груза, каменотёс и обход ящика у маяка с птицами и лучом. [Смотреть MP4 · 35 с](docs/assets/curio-camera-mechanisms.mp4) |
+
+[Живые сцены и таймкоды](docs/EXAMPLES.md#демонстрационные-подборки)
+
+### Полные ролики
 
 | Пример | Живая сцена | Фильм |
 | --- | --- | --- |
@@ -29,7 +38,7 @@ npm run demo:raccoon
 | Утренний маршрут: персонаж, звук и инфографика | `/player.html?example=morning-delivery` | [36 секунд](docs/assets/morning-delivery-accepted-v1.mp4) |
 | Енот-курьер: письмо, хват и сумка | `/player.html?example=raccoon-courier` | [16 секунд](docs/assets/raccoon-courier-anatomy-sound-v3.mp4) |
 | Инфографика с изменяемыми учебными данными | `/player.html?example=delivery-infographic` | [12 секунд](docs/assets/delivery-infographic-first-pass.mp4) |
-| Кот, стул, часы и падающая картина | `/player.html?example=cat-picture-story-v3` | [35 секунд](docs/assets/cat-picture-story-v3.mp4) |
+| Кот, стул, часы и падающая картина | `/player.html?example=cat-picture-story-v3` | [35 секунд](docs/assets/cat-picture-story-v3.mp4) · [GIF](docs/assets/cat-picture-story-v3.gif) |
 | Неон со свечением и отражением от пола | `/player.html?example=human-chair-neon-confident` | [8 секунд](docs/assets/human-chair-neon-confident-v1.mp4) |
 
 [Все актуальные примеры и архив беты](docs/EXAMPLES.md). В 1.0.1 включён очищенный архив исходников; исходный ZIP релиза 1.0.0 не менялся. Ранние эксперименты помечены отдельно; промежуточные фильмы и рабочие журналы доступны в истории Git, а не загружают текущую папку. Это авторские сцены, не автоматическое преобразование любого референса в мультфильм.

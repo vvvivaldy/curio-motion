@@ -1,5 +1,10 @@
 # Changes
 
+## 2.0.0-rc.2 — expanded showcase
+
+- Adds two reels to both READMEs and to the source archive, with timestamps and live scene addresses. The reels show the mill, weather, the moving camera, hinges, a crane, stonecutting and the lighthouse keeper.
+- Carries forward the `rc.1` runtime, dependency pins, stable API and full demonstration films.
+
 ## 2.0.0-rc.1 — source candidate
 
 - Includes the 2.5D bookbinder workshop and Amber robot films, their editable source scenes and a migration guide from 1.x.
