@@ -19,7 +19,7 @@
 
 Время для локаций указано от начала перехода. После пирса камера возвращается к мельнице, продолжая движение вправо.
 
-## Полные фильмы кандидата 2.0
+## Полные фильмы 2.0
 
 | Пример | Player / composition | Фильм |
 | --- | --- | --- |
@@ -28,12 +28,13 @@
 
 [Переход с 1.x](MIGRATION_2_RU.md) · [Рецепты фоновой анимации](AUTHORING_25D_RU.md)
 
-## Примеры из 1.0
+## Совместимые сцены 1.x
 
-Это выбранные версии сцен, включённые в 1.0. Рисунок, пропорции и постановка заданы их исходниками; качество не распространяется автоматически на нового персонажа.
+Живые примеры сохранены для совместимости. Фильмы для сравнения доступны в [архиве 1.0.0](https://github.com/vvvivaldy/curio-motion/tree/v1.0.0/docs/assets). Рисунок, пропорции и постановка заданы исходниками каждой сцены.
 
 | Пример | Player / composition | Фильм и описание |
 | --- | --- | --- |
+| «Ноябрь отменён», английская версия | `november-cancelled` / `NovemberCancelled` | [Фильм](assets/november-cancelled-en.mp4), [исходники и экспорт](NOVEMBER_CANCELLED.md) |
 | Утренний маршрут | `morning-delivery` / `MorningDelivery` | [Фильм](assets/morning-delivery-accepted-v1.mp4), [устройство](MORNING_DELIVERY_RU.md) |
 | Енот и письмо | `raccoon-courier` / `RaccoonCourier` | [Фильм](assets/raccoon-courier-anatomy-sound-v3.mp4), [устройство](RACCOON_COURIER_RU.md) |
 | Учебная инфографика | `delivery-infographic` / `DeliveryInfographic` | [Фильм](assets/delivery-infographic-first-pass.mp4), [данные](DELIVERY_INFOGRAPHIC_RU.md) |

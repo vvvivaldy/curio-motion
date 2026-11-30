@@ -21,6 +21,7 @@ import {bookbinderJumpSettings,bookbinderJumpStudySettings,bookbinderLandingStud
 import {bookbinderGripSettings} from './bookbinder/grip-settings';
 import {bookbinderSettings} from './bookbinder/settings';
 import {raccoonCourierSettings} from './raccoon-courier/settings';
+import {scene as novemberCancelledScene} from './november-cancelled/reel';
 import {morningDeliverySettings} from './morning-delivery/settings';
 import {deliveryInfographicSettings} from './delivery-infographic/settings';
 import {catPictureStorySettings} from './cat-picture-story/settings';
@@ -68,6 +69,7 @@ export const examples={
  'bookbinder-jump':{beta:true,hidden:true,title:'Переплётчик · вес и прыжок',settings:bookbinderJumpSettings,film:'',reference:null,description:'Короткий прыжок с места, приземление с амортизацией и спокойная стойка.'},
  'bookbinder-grip':{beta:true,hidden:true,title:'Переплётчик · хват атласа',settings:bookbinderGripSettings,film:'',reference:null,description:'Боковой хват за корешок, подъём, наклон и возврат книги на стол.'},
  'bookbinder-trial':{beta:true,hidden:true,title:'Переплётчик',settings:bookbinderSettings,film:'',reference:null,description:'Профиль и перекрытия в двух проходах.'},
+ 'november-cancelled':{title:'November Cancelled · English',settings:novemberCancelledScene.settings,reference:null,audio:true,film:'docs/assets/november-cancelled-en.mp4',description:'A 50-second vertical cartoon: a polar bear cancels November and December goes behind a paywall. English dialogue, captions and on-screen lettering.'},
  'morning-delivery':{title:'Утренний маршрут · персонаж и инфографика',settings:morningDeliverySettings,reference:null,audio:true,film:'docs/assets/morning-delivery-accepted-v1.mp4',description:'36-секундная рабочая задача: живые исходники принятого енота, записанные контакты с затуханием ухода, учебная сводка 12/18/30 и новые векторные титры. Итоговый фильм принят владельцем и включён в 1.0.'},
  'raccoon-courier':{title:'Енот-почтальон · конверт и сумка',settings:raccoonCourierSettings,reference:null,audio:true,film:'docs/assets/raccoon-courier-anatomy-sound-v3.mp4',description:'Принятая владельцем 16-секундная авторская сцена: обычный бег, одноручный переворот, поддержанные перехваты и вкладка конверта в сумку. Новые записи обуви по дереву, бумаги и кожи. Фильм сохранён точно; изменения исходников требуют своей проверки.'},
  'delivery-infographic':{title:'Утренние доставки · учебная инфографика',settings:deliveryInfographicSettings,reference:null,audio:false,film:'docs/assets/delivery-infographic-first-pass.mp4',description:'12-секундная живая векторная инфографика на учебных данных трёх пунктов: общий ноль и масштаб 0–30, вычисляемые доли и итог. Последние три секунды неподвижны. Без звука.'},

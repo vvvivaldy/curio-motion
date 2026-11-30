@@ -24,6 +24,8 @@ import {bookbinderForwardJumpScene, bookbinderJumpScene} from './bookbinder/jump
 import {bookbinderGripScene} from './bookbinder/grip-scene';
 import {bookbinderScene} from './bookbinder/scene';
 import {raccoonCourierScene} from './raccoon-courier/scene';
+import {scene as novemberCancelledScene} from './november-cancelled/reel';
+import {NovemberCancelled} from './november-cancelled/sound';
 import {morningDeliveryScene} from './morning-delivery/scene';
 import {MorningDelivery} from './morning-delivery/sound';
 import {RaccoonCourier} from './raccoon-courier/sound';
@@ -89,6 +91,7 @@ export const scenes={
  'bookbinder-jump':entry('BookbinderJump',bookbinderJumpScene),
  'bookbinder-grip':entry('BookbinderGrip',bookbinderGripScene),
  'bookbinder-trial':entry('BookbinderTrial',bookbinderScene),
+ 'november-cancelled':{...entry('NovemberCancelled',novemberCancelledScene),Component:NovemberCancelled},
  'morning-delivery':{...entry('MorningDelivery',morningDeliveryScene),Component:MorningDelivery},
  'raccoon-courier':{...entry('RaccoonCourier',raccoonCourierScene),Component:RaccoonCourier},
  'delivery-infographic':entry('DeliveryInfographic',deliveryInfographicScene),

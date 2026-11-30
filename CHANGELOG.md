@@ -1,5 +1,11 @@
 # Changes
 
+## 2.0.0
+
+- Adds TypeScript 2.5D scenes with depth, camera motion, materials and background actions. The bookbinder workshop and Amber robot are complete examples.
+- Keeps the documented 1.x source API and the original Amber Robot composition. See the [migration guide](docs/MIGRATION_2_RU.md).
+- Includes two showcase reels, the English November Cancelled example and the source ZIP for macOS arm64. See the [release guide](docs/RELEASE_RU.md).
+
 ## 2.0.0-rc.3 — location and character reels
 
 - Groups the showcase into one continuous rightward move through six locations and one reel with the bookbinder, Amber robot, stonecutter and lighthouse keeper.
