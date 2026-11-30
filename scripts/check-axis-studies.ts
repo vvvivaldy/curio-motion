@@ -4,6 +4,9 @@ import type {Vec3} from '../src/core/spatial';
 import {doorJamb,doorLeafBounds,workshopDoorPose} from '../src/examples/workshop-door/scene';
 import {cargoSize,craneBeats,cranePose,pads,slewPivot} from '../src/examples/yard-crane/motion';
 
+import {bench,greenhousePose,placement,traySize,vent,ventTiming} from '../src/examples/greenhouse-vent/motion';
+import {greenhouseVentSettings} from '../src/examples/greenhouse-vent/settings';
+
 const distance=(a:Vec3,b:Vec3)=>Math.hypot(...sub3(a,b));
 const close=(a:Vec3,b:Vec3)=>assert.ok(distance(a,b)<1e-7);
 const initial=workshopDoorPose(0);
@@ -43,4 +46,31 @@ assert.equal(final.attached,false);
 assert.deepEqual(final.cargo,placed.cargo);
 assert.ok(final.hook[1]>final.cargo.origin[1]+cargoSize.eyeHeight+80);
 assert.notEqual(source.travel,placed.travel);
-console.log('PASS workshop door axis and crane rail, rope, pickup and placement');
+const greenhouseStart=greenhousePose(0);
+const seatedTray=greenhousePose(placement.contact/greenhouseVentSettings.fps).tray;
+const openVent=greenhousePose(ventTiming.hold/greenhouseVentSettings.fps).opening;
+assert.equal(openVent.angle,vent.maximumAngle);
+assert.ok(openVent.tip[1]>greenhouseStart.opening.tip[1]&&openVent.tip[2]>greenhouseStart.opening.tip[2]);
+assert.equal(seatedTray[1],bench.top);
+assert.ok(seatedTray[0]-traySize.halfWidth>bench.left&&seatedTray[0]+traySize.halfWidth<bench.right);
+assert.ok(seatedTray[2]-traySize.halfDepth>bench.near&&seatedTray[2]+traySize.halfDepth<bench.far);
+const {durationInFrames,fps}=greenhouseVentSettings;
+for(let sample=0;sample<=(durationInFrames-1)*8;sample++){
+  const frame=sample/8;
+  const {opening,tray,gardener,grips}=greenhousePose(frame/fps);
+  assert.deepEqual(opening.pins,greenhouseStart.opening.pins);
+  assert.ok(Math.abs(distance(opening.tip,pointInFrame3(opening.leaf,[vent.width/2,0,0]))-vent.depth)<1e-7);
+  assert.deepEqual(gardener.stance.feet,greenhouseStart.gardener.stance.feet);
+  assert.ok(tray[1]>=bench.top);
+  if(frame>=placement.contact)assert.deepEqual(tray,seatedTray);
+  for(const [i,{hand}] of gardener.limbs.entries()){
+    if(frame<=placement.release)close(hand,grips[i]);
+    else {
+      const clearance=Math.hypot(Math.max(bench.left-hand[0],0),Math.max(hand[1]-bench.top,0));
+      assert.ok(clearance>7,'Move the hand clear of the drawn table edge before lowering it');
+    }
+  }
+}
+assert.ok(greenhousePose(placement.contact/fps).opening.angle>0);
+assert.ok(greenhousePose(placement.contact/fps).opening.angle<vent.maximumAngle);
+console.log('PASS workshop door and greenhouse vent axes, tray support and release, crane rail, rope, pickup and placement');

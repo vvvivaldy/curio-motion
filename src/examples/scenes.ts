@@ -1,3 +1,4 @@
+import {greenhouseVentScene} from './greenhouse-vent/scene';
 import {craftYardScene} from './craft-yard/scene';
 import {rainStationScene} from './rain-station/scene';
 import {windowGustScene} from './window-gust/scene';
@@ -62,6 +63,7 @@ export const scenes={
  'harbor-weather':entry('HarborWeather',harborWeatherScene),
  'mill-weather':entry('MillWeather',millWeatherScene),
  'forge-glow':entry('ForgeGlow',forgeGlowScene),
+ 'greenhouse-vent':entry('GreenhouseVent',greenhouseVentScene),
  'craft-yard':entry('CraftYard',craftYardScene),
  'rain-station':entry('RainStation',rainStationScene),
  'stone-yard':entry('StoneYard',stoneYardScene),

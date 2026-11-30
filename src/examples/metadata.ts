@@ -1,3 +1,4 @@
+import {greenhouseVentSettings} from './greenhouse-vent/settings';
 import {craftYardSettings} from './craft-yard/settings';
 import {rainStationSettings} from './rain-station/settings';
 import {windowGustSettings} from './window-gust/settings';
@@ -41,6 +42,7 @@ export const examples={
  'harbor-weather':{beta:true,title:'Вода и свет на пирсе',settings:harborWeatherSettings,film:'',reference:null,description:'Подвижные гребни и блики между неподвижных опор, луч привязан к фонарю маяка.'},
  'mill-weather':{beta:true,title:'Ветер у мельницы',settings:millWeatherSettings,film:'',reference:null,description:'Вымпел и ветка отвечают на порыв. Гребни идут по протоке, колесо приводит вал.'},
  'forge-glow':{beta:true,title:'Свет горна во дворе',settings:forgeGlowSettings,film:'',reference:null,description:'Отблеск огня держится на кладке и прерывается тенью стойки.'},
+ 'greenhouse-vent':{beta:true,title:'Рассадная оранжерея',settings:greenhouseVentSettings,film:'',reference:null,description:'Садовник ставит поддон с рассадой, а дальняя фрамуга открывается вокруг верхней оси.'},
  'craft-yard':{beta:true,title:'Работа в ремесленном дворе',settings:craftYardSettings,film:'',reference:null,description:'Двое пилят бревно, помощник несёт заготовку, повар вращает вертел.'},
  'rain-station':{beta:true,title:'Дождливый вокзал',settings:rainStationSettings,film:'',reference:null,description:'Дежурный подаёт сигнал поезду. Пассажиры пользуются турникетом, ждут и обходят тележку.'},
  'stone-yard':{beta:true,title:'Каменотёс во дворе',settings:stoneYardSettings,film:'',reference:null,description:'Удар, полёт осколков и рассеивание пыли у каменного блока.'},
