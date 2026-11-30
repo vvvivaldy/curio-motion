@@ -48,6 +48,7 @@ import {blackCatChairScene} from './black-cat-chair/scene';
 import {motionFoundationsScene} from './motion-foundations/scene';
 import {carrierVariants} from './ivory-carrier/variants';
 import {ivoryCarrierScene,createCarrierScene} from './ivory-carrier/scene';
+import {carrierSurfaceSoundScene,CarrierSurfaceSound} from './ivory-carrier/surface-sound';
 import {createPixiStage,type SceneDefinition} from '../core/stage';
 import {pinkMonkeyScene} from './pink-monkey/scene';
 import {amberRobotScene} from './amber-robot/scene';
@@ -109,6 +110,7 @@ export const scenes={
  'motion-foundations':entry('MotionFoundations',motionFoundationsScene),
  ...Object.fromEntries(carrierVariants.map(v=>[v.key,entry(v.id,createCarrierScene(v.design))])),
  'ivory-carrier':entry('IvoryCarrier',ivoryCarrierScene),
+ 'carrier-surface-sound':{...entry('CarrierSurfaceSound',carrierSurfaceSoundScene),Component:CarrierSurfaceSound},
  'pink-monkey':entry('PinkMonkey',pinkMonkeyScene),
  'amber-robot-25d':entry('AmberRobot25d',amberRobot25dScene),
  'amber-robot':entry('AmberRobot',amberRobotScene),

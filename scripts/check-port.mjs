@@ -25,6 +25,7 @@ try {
   // The opt-in sound wrapper must preserve the direct Pixi picture exactly.
   specs.push({...specs[0],key:'human-chair-sound'});
   specs.push({...specs[0],key:'human-chair-sound-v2'});
+  specs.push({...specs.find(spec=>spec.key==='ivory-carrier'),key:'carrier-surface-sound'});
   for(const key of ['human-chair-ink','human-chair-paper'])specs.push({...specs[0],key});
   // Actual new frame ranges and risky neighbors; never reuse old348-frame keys.
   for(const [key,last,events]of [

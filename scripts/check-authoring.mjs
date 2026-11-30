@@ -101,6 +101,11 @@ test('QA-only changes preserve image identity; geometry and export changes inval
   assert.notEqual((await qaSnapshot(base)).sha256,(await qaSnapshot(qaEdit)).sha256);
   assert.notEqual((await sourceSnapshot(base)).sha256,(await sourceSnapshot(geometryEdit)).sha256);
   assert.notEqual((await sourceSnapshot(base)).sha256,(await sourceSnapshot(exportEdit)).sha256);
+  const audioFile='public/audio/november-cancelled/english.flac';
+  const audioEdit=path=>Buffer.from('fixture:'+path+(path===audioFile?':changed-recording':''));
+  assert.ok((await sourceSnapshot(base)).files.some(file=>file.path===audioFile));
+  assert.notEqual((await sourceSnapshot(base)).sha256,(await sourceSnapshot(audioEdit)).sha256);
+
 });
 const modernFixture=()=>{
   const capture={version:2,planVersion:2,source:{sha256:'source'},stage:'model',frames:[10,11],

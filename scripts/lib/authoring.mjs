@@ -13,17 +13,19 @@ export async function snapshotFiles(files,read=readFile) {
   const records=await Promise.all([...new Set(files)].sort().map(async path=>({path,sha256:digest(await read(path))})));
   return {sha256:digest(JSON.stringify(records)),files:records};
 }
-// Image/export inputs only. Review policy has its own snapshot and does not force a new film.
+// Runtime inputs only. Review policy has its own snapshot and does not force a new film.
 export async function sourceSnapshot(read=readFile) {
   const files=['package.json','package-lock.json','vite.config.ts','scripts/render.mjs','scripts/tools.mjs'];
-  async function walk(dir) {
+  async function walk(dir, extension) {
     for(const entry of await readdir(dir,{withFileTypes:true})) {
-      const path=`${dir}/${entry.name}`;
-      if(entry.isDirectory())await walk(path);
-      else if(/\.tsx?$/.test(path))files.push(path);
+      const path=dir+'/'+entry.name;
+      if(entry.isDirectory())await walk(path,extension);
+      else if(extension.test(path))files.push(path);
     }
   }
-  await walk('src');return snapshotFiles(files,read);
+  await walk('src',/\.tsx?$/);
+  await walk('public/audio',/\.(?:wav|ogg|mp3|flac|aac|m4a|opus|webm)$/i);
+  return snapshotFiles(files,read);
 }
 export const qaSnapshot=(read=readFile)=>snapshotFiles(['scripts/review.mjs','scripts/lib/authoring.mjs','scripts/lib/diagnostics.mjs'],read);
 export const criterionId=c=>typeof c==='string'?c:c.id;

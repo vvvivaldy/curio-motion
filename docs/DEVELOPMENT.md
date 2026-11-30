@@ -105,3 +105,9 @@ Record environment, commands, actual exported files, blockers and any undocument
 - **Missing/stale package manifest:** `verify:package` is for the exact packaged payload; a source checkout may have no manifest, and intentional edits require a newly generated one when repackaging. It is not a development build failure.
 
 macOS browser rendering has been exercised. Linux CI tests installation/types/numerical behavior/build; Windows/Linux browser rendering remains unverified. Exact raster hashes vary by browser/GPU. For visual changes inspect actual contour continuity, both limb chains, grips, supports and dangerous neighbors in the final MP4. Record frames inspected, observed continuous playback and audio actually heard separately. [Architecture](ARCHITECTURE.md), [API](API.md), [AUTHORING](AUTHORING.md) and [local skill](../.agents/skills/curio-authoring/SKILL.md) provide deeper details.
+
+## Локальная проверка кадра
+
+Запустите `npm run dev` и откройте `/player.html?example=amber-robot-25d`. Кнопка **Проверка кадра** ставит видео на паузу и открывает пошаговую перемотку, разметку робота и форму замечания. Разметку можно выключить для чистого просмотра.
+
+Чтобы привязать замечание к месту, нажмите **Отметить место**, щёлкните по кадру, напишите текст и сохраните. Замечания хранятся в этом браузере отдельно для каждой сцены. **Скачать замечания** создаёт JSON с именем сцены, шкалой и номерами кадров, текстами и точками кадра. На той же сцене **Открыть файл** добавляет сохранённые замечания. Номер кадра в списке перематывает Player. Разметка и замечания отображаются на странице Player, чистый MP4 собирается обычной командой экспорта.

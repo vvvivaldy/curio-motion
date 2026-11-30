@@ -23,15 +23,31 @@ function drawBox(g:Graphics,p:CarrierPose){
  for(const dx of [70,84])line(g,[[x+dx*b,y-24*b],[x+dx*b,y-42*b],[x+(dx-4)*b,y-37*b]],0x9fa19b,1.6);
  line(g,[[x+64*b,y-20*b],[x+91*b,y-20*b]],0x9fa19b,1.6);
 }
-function environment(g:Graphics,bench:CarrierPose['bench']){
+function environment(g:Graphics,bench:CarrierPose['bench'],soundFloorSeam?:number){
  const top=bench.top;
  g.rect(0,0,1280,720).fill(0x080a0d);
  for(let i=0;i<28;i++)g.ellipse(620,470,610-i*13,315-i*6).fill({color:0x22282d,alpha:.012});
  g.rect(0,560,1280,160).fill(0x101318);
  line(g,[[0,560],[1280,560]],0x20262c,1);
+ if(soundFloorSeam!==undefined){
+   g.rect(0,560,soundFloorSeam,160).fill(0x5c4638);
+   g.rect(soundFloorSeam,560,1280-soundFloorSeam,160).fill(0x525b60);
+   for(const y of [577,601,629,662,700]){
+     line(g,[[0,y],[soundFloorSeam,y]],0xa27d56,1,.65);
+     line(g,[[soundFloorSeam,y],[1280,y]],0x2d3539,1.3);
+   }
+   for(let x=soundFloorSeam+68;x<1280;x+=87)line(g,[[x,560],[x,720]],0x2d3539,1.4);
+   for(let x=45;x<soundFloorSeam-30;x+=102){
+     line(g,[[x,587],[x+61,587]],0xd3a271,1,.25);
+     line(g,[[x+22,643],[x+83,643]],0xd3a271,1,.28);
+     line(g,[[x+9,683],[x+65,683]],0x302620,1,.42);
+   }
+   line(g,[[soundFloorSeam,560],[soundFloorSeam,720]],0xd8bf98,2.1);
+ }
+
  g.poly([1030,top,1156,top+61,1156,625,1030,top+104]).fill({color:0x000000,alpha:.45});
- g.poly(bench.topPolygon.flat()).fill(0x444a4d).stroke({color:0x777f80,width:1});
- g.poly(bench.frontPolygon.flat()).fill(0x30373b);
+ g.poly(bench.topPolygon.flat()).fill(soundFloorSeam===undefined?0x444a4d:0x805939).stroke({color:soundFloorSeam===undefined?0x777f80:0xa98260,width:1});
+ g.poly(bench.frontPolygon.flat()).fill(soundFloorSeam===undefined?0x30373b:0x543b2c);
  for(const leg of bench.legs)g.rect(leg.x,leg.y,leg.width,leg.height).fill(0x353c40);
  line(g,[[854,584],[1098,584]],0x30373b,7);
  line(g,[[840,top],[1104,top]],0xb2b5ae,2);
@@ -61,11 +77,11 @@ function character(g:Graphics,p:CarrierPose){
  contour(g,p.arms[0].contour,ivory);hand(g,p,0,ivory);
 }
 interface Drawing{back:Graphics;shadow:Graphics;ink:Graphics}
-export function createCarrierScene(design:CarrierDesign=defaultDesign):SceneDefinition<CarrierPose,Drawing>{
+export function createCarrierScene(design:CarrierDesign=defaultDesign,soundFloorSeam?:number):SceneDefinition<CarrierPose,Drawing>{
  const model=createCarrierModel(design);
  return {
  settings:ivoryCarrierSettings,pose:time=>model.pose(carrierTiming.actionTime(time)),
- createDrawing(root){const back=new Graphics(),shadow=new Graphics(),ink=new Graphics();root.addChild(back,shadow,ink);environment(back,model.bench);return {back,shadow,ink};},
+ createDrawing(root){const back=new Graphics(),shadow=new Graphics(),ink=new Graphics();root.addChild(back,shadow,ink);environment(back,model.bench,soundFloorSeam);return {back,shadow,ink};},
  draw({shadow,ink},p){
    shadow.clear();ink.clear();shadow.ellipse(p.hips[0]+15,617,82,10).fill({color:0x000000,alpha:.65});
    const [bx,by]=p.box.frame.origin;shadow.ellipse(bx+40,615,76,7+6*(612-by)/172).fill({color:0x000000,alpha:.45});
