@@ -5,6 +5,7 @@ import type {Vec3} from '../../core/spatial';
 import type {SceneDefinition} from '../../core/stage';
 import {floorMark, paintBackgroundPerson, paintPersonHand, type PersonStyle} from '../background-person';
 import {face, path3, solidBox, type Project3} from '../rigid-study-art';
+import {paintGlazingDetails, paintRearFurnishings, paintSideBenches} from './furnishings';
 import {bench, centre, greenhousePose, traySize, vent, type GreenhousePose} from './motion';
 import {greenhouseVentSettings} from './settings';
 
@@ -60,6 +61,7 @@ function paintRoom(g: Graphics, p: Project3, eye: Vec3, {opening}: GreenhousePos
     [left, hill(left)]], 0xa8bb9d);
   wall(z - 1, [[-735, 107], [-735, 134], [735, 134], [735, 107]], 0x9bae91);
   wall(z - 2, [[-735, 0], [735, 0], [735, 65], [-735, 65]], 0xa5a38a);
+  paintGlazingDetails(g, p);
   for (const x of [-385, -191, 2, 183, 410, 595]) box([x - 3, 0, 424], [x + 5, 255, 433], iron);
   box([-735, 58, 423], [735, 70, 436], iron);
   box([-694, 244, 419], [left - 7, 256, 435], iron);
@@ -120,19 +122,8 @@ function paintRoom(g: Graphics, p: Project3, eye: Vec3, {opening}: GreenhousePos
     [right - 1, top + 3]], 0x687f6a);
   for (const [x, y, zPin] of opening.pins) line([[x - 4, y, zPin - 5], [x + 4, y, zPin - 5]], 0xc4aa76, 3);
 
-  // Side benches and propagation pots establish the middle depth.
-  for (const [x0, x1, z0, z1] of [[-451, -287, 138, 343], [287, 479, 131, 338]]) {
-    box([x0, 65, z0], [x1, 75, z1], timber);
-    for (const x of [x0 + 11, x1 - 19]) for (const zz of [z0 + 10, z1 - 16]) {
-      box([x, 0, zz], [x + 9, 65, zz + 9], iron);
-    }
-    for (const [i, offset] of [37, 78, 121, 153].entries()) {
-      const x = x0 + offset;
-      const zz = z1 - 22 - i * 16;
-      box([x - 8, 75, zz - 9], [x + 10, 91, zz + 9], clay);
-      paintSprout(g, p, [x + 1, 90, zz], 24 + i * 3, i % 2 === 0);
-    }
-  }
+  paintRearFurnishings(g, p, eye);
+  paintSideBenches(g, p, eye);
   box([-469, 0, 65], [-457, 283, 77], iron);
   box([464, 0, 67], [476, 283, 79], iron);
 }
