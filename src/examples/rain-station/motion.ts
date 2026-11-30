@@ -4,15 +4,19 @@ import {mix, tween} from '../../core/time';
 import {backgroundPerson} from '../background-person';
 import {createBackgroundWalk, straightLane} from '../background-walk';
 import {descendingPlaneTime, flightPosition, type FlightStart} from '../event-flight';
+import {dispatchAt} from './dispatch';
 
-export const reader = {tap: [32, 109, 102] as Vec3, pivot: [48, 91, 110] as Vec3, width: 94, closedAngle: -.37, openAngle: 1.48};
+export const reader = {tap: [32, 109, 102] as Vec3, pivot: [64, 108, 110] as Vec3, width: 94, closedAngle: -.48, openAngle: 1.48};
 export const receiverCentre = pointInFrame3(yawFrame3(reader.pivot, reader.closedAngle), [0, 0, reader.width + 6]);
+export const receiverFrame = yawFrame3(receiverCentre, reader.closedAngle);
 export const gateBounds = {
   body: {lo: add3(reader.tap, [-14, -109, -22]), hi: add3(reader.tap, [23, -8, 3])},
   cap: {lo: add3(reader.tap, [-13, -11, -25]), hi: add3(reader.tap, [25, 0, 4])},
-  hinge: {lo: add3(reader.pivot, [-7, -12, -5]), hi: add3(reader.pivot, [8, 9, 7])},
-  receiver: {lo: add3(receiverCentre, [-7, -reader.pivot[1], -4]), hi: add3(receiverCentre, [7, 6, 10])},
-  bar: {lo: [-4, -6, 0], hi: [4, 5, reader.width]},
+  hinge: {lo: add3(reader.pivot, [-10, -12, -10]), hi: add3(reader.pivot, [10, 9, 10])},
+  mount: {lo: add3(reader.pivot, [-14, -13, -10]), hi: add3(reader.pivot, [4, -5, 7])},
+  receiver: {lo: [-7, -reader.pivot[1], -4], hi: [7, 6, 10]},
+  coupling: {lo: [-4, -4, 7], hi: [4, 4, 17]},
+  bar: {lo: [-4, -6, 13], hi: [4, 5, reader.width]},
 } satisfies Record<string, {lo: Vec3; hi: Vec3}>;
 export const trolley = {left: 242, right: 336, near: 176, far: 224};
 export const gateBeats = {tap: 98 / 24, open: 115 / 24, close: 261 / 24, closed: 278 / 24};
@@ -20,7 +24,7 @@ const mainRest: Point2 = [-35, 139], queueRest: Point2 = [-163, 139];
 function gateLane(from: Point2, to: Point2) {
   return (u: number): Point2 => {
     const x = mix(from[0], to[0], u);
-    const shoulderClearance = 23 * tween(x, -33, 19) * (1 - tween(x, 156, 222));
+    const shoulderClearance = 23 * tween(x, -33, 19) * (1 - tween(x, 163, 224));
     return [x, mix(from[1], to[1], u) + shoulderClearance];
   };
 }
@@ -41,8 +45,8 @@ function mainStance(time: number) {
 
 export function umbrellaAt(time: number) {
   const {root, bob, energy} = mainStance(time);
-  const hand = add3(root, [20, 135 + bob * .6, 11]);
-  const crown = add3(hand, [-2 + energy * 2.5, 66, 0]);
+  const hand = add3(root, [33, 114 + bob * .6, 13]);
+  const crown = add3(hand, [-14 + energy * 2.5, 87, -2]);
   const left: Vec3 = [crown[0] - umbrellaWidth, crown[1] - 17, crown[2]];
   return {hand, crown, left};
 }
@@ -70,7 +74,7 @@ function cardAt(time: number, dryHand: Vec3) {
 function armByCoat(person: ReturnType<typeof backgroundPerson>, ready: number) {
   const x = person.stance.root[0];
   const amount = ready * tween(x, -46, -12) * (1 - tween(x, 155, 196));
-  const close = person.body(11.4, 101, -7);
+  const close = person.body(17.5, 73, -5);
   return person.limbs[1].hand.map((v, axis) => mix(v, close[axis], amount)) as Vec3;
 }
 
@@ -95,7 +99,7 @@ export function rainStationPose(time: number) {
     const land = time >= contact;
     return [{point: flightPosition(flight, Math.min(time, contact)), land, age: time - (land ? contact : flight.time)}];
   });
-  return {time, camera, main, follower, detour, gate, gateTip, rotation, umbrella, card, drops,
+  return {time, camera, main, follower, detour, gate, gateTip, rotation, umbrella, card, drops, dispatch: dispatchAt(time),
     approved: time >= gateBeats.tap && time < gateBeats.close};
 }
 export type RainStationPose = ReturnType<typeof rainStationPose>;

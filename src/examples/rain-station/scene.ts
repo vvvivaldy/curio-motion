@@ -4,10 +4,11 @@ import {perspectiveScale, projectPerspective} from '../../core/perspective';
 import type {Point2, Vec3} from '../../core/spatial';
 import type {SceneDefinition} from '../../core/stage';
 import {tween} from '../../core/time';
-import {floorMark, paintBackgroundPerson, paintPersonHands, type PersonStyle} from '../background-person';
+import {floorMark, paintBackgroundPerson, type PersonStyle} from '../background-person';
 import {face, path3, solidBox, type Project3} from '../rigid-study-art';
-import {canopyHalfSpan, gateBeats, gateBounds, rainStationPose, reader, receiverCentre, trolley, type RainStationPose} from './motion';
+import {canopyHalfSpan, gateBeats, gateBounds, rainStationPose, reader, receiverCentre, receiverFrame, trolley, type RainStationPose} from './motion';
 import {paintRainStation} from './site';
+import {drawDispatcher} from './dispatch';
 import {rainStationSettings} from './settings';
 
 const centre: Point2 = [480, 177];
@@ -53,9 +54,38 @@ function drawTrolley(g: Graphics, p: Project3, eye: Vec3, camera: RainStationPos
   path3(g, p, [[left + 30, 23, near + 4], [left + 30, 56, near + 4]], {color: 0xc8b28d, width: 2.1});
 }
 
+function drawHinge(g: Graphics, p: Project3, eye: Vec3, pose: RainStationPose) {
+  const at: Project3 = point => p(pointInFrame3(pose.gate, point));
+  solidBox(g, p, eye, pose.gate, gateBounds.bar.lo, gateBounds.bar.hi,
+    [0xb69262, 0x9c7457, 0xd2b385], metal);
+  path3(g, at, [[0, 5, 18], [0, 5, reader.width - 6]], {color: 0xe8c797, width: 1.2});
+  path3(g, at, [[0, 4.5, reader.width - 13], [0, 4.5, reader.width - 3]],
+    {color: 0xa75e50, width: 2.45});
+  solidBox(g, p, eye, pose.gate, gateBounds.coupling.lo, gateBounds.coupling.hi,
+    [0x74908f, 0x526f74, 0x9daea0], metal);
+
+  solidBox(g, p, eye, fixed, gateBounds.mount.lo, gateBounds.mount.hi,
+    [0x60797b, 0x4e676a, 0x8b9f92], metal);
+  const ring = (i: number, height: number, radius = 9.5): Vec3 => {
+    const angle = i * Math.PI / 12;
+    return add3(pose.gate.origin, [Math.cos(angle) * radius, height, Math.sin(angle) * radius]);
+  };
+  for (let i = 0; i < 24; i++) {
+    const a = ring(i, 0), b = ring(i + 1, 0);
+    const [x,,z] = pose.gate.origin;
+    if ((a[0] + b[0] - 2 * x) * (eye[0] - x) + (a[2] + b[2] - 2 * z) * (eye[2] - z) <= 0) continue;
+    face(g, p, [ring(i, -9), ring(i + 1, -9), ring(i + 1, 7), ring(i, 7)], i < 12 ? 0x50686e : 0x476368);
+  }
+  face(g, p, Array.from({length: 24}, (_, i) => ring(i, 7)), 0x9dab9d, metal);
+  face(g, p, Array.from({length: 24}, (_, i) => ring(i, 7.25, 4.5)), 0x5d7779);
+  g.circle(...p(add3(pose.gate.origin, [0, 7.35, 0])), 1.65).fill(0xc4ccae);
+}
+
 function drawGate(g: Graphics, p: Project3, eye: Vec3, pose: RainStationPose) {
   const [x, y, z] = reader.tap;
   floorMark(g, p, [x + 10, 0, z - 11], 42, 22, 0x405a5d, .27);
+  drawHinge(g, p, eye, pose);
+  drawCard(g, p, pose.card);
   solidBox(g, p, eye, fixed, gateBounds.body.lo, gateBounds.body.hi,
     [0x6f8583, 0x567078, 0x8e9c90], metal);
   solidBox(g, p, eye, fixed, gateBounds.cap.lo, gateBounds.cap.hi,
@@ -71,19 +101,12 @@ function drawGate(g: Graphics, p: Project3, eye: Vec3, pose: RainStationPose) {
     g.circle(sx, sy, 5.8).fill({color: 0xc8e5a5, alpha: alpha * .34});
   }
   path3(g, p, [[x - 8, 19, z - 23], [x - 8, 75, z - 23]], {color: 0xa6b6a5, width: 1.3, alpha: .7});
-  const at: Project3 = point => p(pointInFrame3(pose.gate, point));
-  solidBox(g, p, eye, fixed, gateBounds.hinge.lo, gateBounds.hinge.hi, [0x587477, 0x47646a, 0x8da296], metal);
-  solidBox(g, p, eye, pose.gate, gateBounds.bar.lo, gateBounds.bar.hi,
-    [0xb69262, 0x9c7457, 0xd2b385], metal);
-  path3(g, at, [[0, 5, 3], [0, 5, reader.width - 6]], {color: 0xe8c797, width: 1.2});
-  path3(g, at, [[0, 4.5, reader.width - 13], [0, 4.5, reader.width - 3]],
-    {color: 0xa75e50, width: 2.45});
 }
 
 function drawReceiverPost(g: Graphics, p: Project3, eye: Vec3) {
   const [x,,z] = receiverCentre;
   floorMark(g, p, [x, 0, z], 16, 14, 0x4c6466, .20);
-  solidBox(g, p, eye, fixed, gateBounds.receiver.lo, gateBounds.receiver.hi,
+  solidBox(g, p, eye, receiverFrame, gateBounds.receiver.lo, gateBounds.receiver.hi,
     [0x839590, 0x6b8585, 0x9aa99c], metal);
 }
 
@@ -137,7 +160,7 @@ export const rainStationScene: SceneDefinition<RainStationPose, Graphics> = {
     const {camera, detour, follower, main} = pose;
     const p: Project3 = point => projectPerspective(point, camera, centre);
     const eye: Vec3 = [camera.x, camera.y, camera.z];
-    paintRainStation(g, p, eye, 'far');
+    paintRainStation(g, p, eye, 'far', pose.dispatch.train);
     drawRain(g, p, pose.time);
     for (const person of [detour, follower, main]) {
       floorMark(g, p, person.stance.root, 41, 15, 0x4b6568, .24);
@@ -151,9 +174,8 @@ export const rainStationScene: SceneDefinition<RainStationPose, Graphics> = {
     paintBackgroundPerson(g, p, main, amber);
     drawUmbrella(g, p, pose.umbrella, false);
     drawGate(g, p, eye, pose);
-    drawCard(g, p, pose.card);
-    if (pose.card.active > .22) paintPersonHands(g, p, main, amber, 1);
     drawDrops(g, p, pose.drops);
+    drawDispatcher(g, p, camera, pose.dispatch);
     paintRainStation(g, p, eye, 'near');
   },
 };

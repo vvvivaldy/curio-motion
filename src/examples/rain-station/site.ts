@@ -10,6 +10,7 @@ export function paintRainStation(
   project: Project3,
   eye: Vec3,
   pass: 'far' | 'near',
+  trainOffset = 0,
 ): void {
   const fill = (points: Vec3[], color: number, alpha = 1) =>
     face(g, project, points, { color, alpha });
@@ -62,24 +63,28 @@ export function paintRainStation(
     wall([[x, 0], [x + 10, 0], [x + 10, 224], [x, 224]], 754, 0x7c9398);
   }
 
-  // A parked train gives the outer platform scale. Its windows keep the soft light of the rain.
+  // Keep the entire train on one world-space X offset.
   const trainZ = 637;
-  wall([[-886, 25], [-910, 47], [-910, 144], [-891, 176], [-809, 194], [823, 194],
+  const projectTrain: Project3 = ([x, y, z]) => project([x + trainOffset, y, z]);
+  const trainWall = (points: [number, number][], z: number, color: number, alpha = 1) =>
+    face(g, projectTrain, points.map(([x, y]) => [x, y, z]), { color, alpha });
+  trainWall([[-886, 25], [-910, 47], [-910, 144], [-891, 176], [-809, 194], [823, 194],
     [858, 179], [878, 155], [878, 47], [858, 25]], trainZ, 0x829c9f);
-  wall([[-900, 52], [870, 52], [870, 110], [-900, 110]], trainZ - 1, 0x788f95);
-  wall([[-902, 114], [872, 114], [872, 119], [-902, 119]], trainZ - 1, 0xa7aea0);
-  wall([[-886, 177], [855, 177], [826, 190], [-810, 190]], trainZ - 1, 0x98acac);
+  trainWall([[-900, 52], [870, 52], [870, 110], [-900, 110]], trainZ - 1, 0x788f95);
+  trainWall([[-902, 114], [872, 114], [872, 119], [-902, 119]], trainZ - 1, 0xa7aea0);
+  trainWall([[-886, 177], [855, 177], [826, 190], [-810, 190]], trainZ - 1, 0x98acac);
   for (const x of [-729, -592, -342, -205, 55, 192, 445, 582, 720]) {
-    wall([[x, 117], [x + 92, 117], [x + 100, 126], [x + 100, 158],
+    trainWall([[x, 117], [x + 92, 117], [x + 100, 126], [x + 100, 158],
       [x + 93, 165], [x + 8, 165], [x, 158]], trainZ - 2, 0x647e86);
-    wall([[x + 10, 151], [x + 91, 151], [x + 91, 160], [x + 12, 160]],
+    trainWall([[x + 10, 151], [x + 91, 151], [x + 91, 160], [x + 12, 160]],
       trainZ - 3, 0xa0aaa0, 0.64);
   }
   for (const x of [-469, -77, 320]) {
-    wall([[x, 48], [x + 70, 48], [x + 70, 166], [x, 166]], trainZ - 3, 0x768e93);
-    line([[x + 35, 51, trainZ - 4], [x + 35, 164, trainZ - 4]], 0x687f88, 1);
-    wall([[x + 8, 115], [x + 27, 115], [x + 27, 151], [x + 8, 151]], trainZ - 4, 0x697f86);
-    wall([[x + 43, 115], [x + 62, 115], [x + 62, 151], [x + 43, 151]], trainZ - 4, 0x697f86);
+    trainWall([[x, 48], [x + 70, 48], [x + 70, 166], [x, 166]], trainZ - 3, 0x768e93);
+    path3(g, projectTrain, [[x + 35, 51, trainZ - 4], [x + 35, 164, trainZ - 4]],
+      { color: 0x687f88, width: 1, alpha: 1 });
+    trainWall([[x + 8, 115], [x + 27, 115], [x + 27, 151], [x + 8, 151]], trainZ - 4, 0x697f86);
+    trainWall([[x + 43, 115], [x + 62, 115], [x + 62, 151], [x + 43, 151]], trainZ - 4, 0x697f86);
   }
 
   // The tiles reach the gutter at the back of the shelter. Light falls in broad broken patches.
