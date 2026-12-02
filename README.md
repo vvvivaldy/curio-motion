@@ -4,7 +4,7 @@
 
 **Editable 2.5D animation in TypeScript.** PixiJS draws vector geometry; Remotion controls frames, live preview and MP4 export.
 
-This checkout contains the **2.0.0 source release**. [Migration from 1.x](docs/MIGRATION_2_RU.md) · [Release 2.0.0 and source ZIP](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.0.0) · [Русский](README_RU.md) · [Documentation](docs/README.md)
+This checkout contains the **2.1.0** source distribution. [What’s new and installation](docs/RELEASE_RU.md) · [Choose sounds in Player and render locally](docs/SOUND_CHOICES_RU.md) · [Migration from 1.x](docs/MIGRATION_2_RU.md) · [Русский](README_RU.md) · [Documentation](docs/README.md)
 
 ## Start
 

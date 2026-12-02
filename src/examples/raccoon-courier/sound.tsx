@@ -1,4 +1,6 @@
 import {Html5Audio, Sequence, staticFile} from 'remotion';
+import {clipAtContact, type Recording as ContactRecording} from '../../audio/timeline';
+import mix from '../sound-mix-catalog.json';
 import {createRemotionScene} from '../../remotion/create-scene';
 import {raccoonCourierScene} from './scene';
 import {courierBeats, runPlans} from './motion';
@@ -17,7 +19,6 @@ export const courierSoundAssets = {
   pickup: {id: 'paper-pickup-note', durationSeconds: .145, activityAnchorSeconds: .025},
   handling: {id: 'paper-finger-pass', durationSeconds: .85, activityAnchorSeconds: .005},
   turn: {id: 'paper-turn-book', durationSeconds: .78, activityAnchorSeconds: .13},
-  leather: {id: 'bag-leather-flex', durationSeconds: .75, activityAnchorSeconds: .27},
   settle: {id: 'paper-soft-brush', durationSeconds: .48, activityAnchorSeconds: .01},
 } as const;
 
@@ -54,7 +55,7 @@ const footsteps = Object.entries(runPlans).flatMap(([run, plan]) => plan.contact
 
 // Geometric first overlap with the real bag lip in anatomy-v3/sound-moments.json.
 // It is a visible contact landmark, not a measured perceived audio onset.
-const firstBagLipOverlap = 9.004346095095391;
+export const firstBagLipOverlap = 9.004346095095391;
 const details = [
   cue('table-edge-tap', courierSoundAssets.wood, courierBeats.tableTouch, .5,
     'Лапа касается деревянного края стойки'),
@@ -67,15 +68,24 @@ const details = [
   // Put this short handling transient within the final closing motion, before the held grip.
   cue('paper-top-regrip', courierSoundAssets.pickup, courierBeats.nearTopGrip - .05, .5,
     'Основная лапа заканчивает перехват верхнего края'),
-  cue('bag-lip-leather', courierSoundAssets.leather, firstBagLipOverlap, .4,
-    'Бумага проходит горловину; движение кожаной куртки как фоли кожи сумки'),
-  cue('paper-through-mouth', courierSoundAssets.handling, firstBagLipOverlap, .36,
-    'Бумага проходит кромку и опускается внутрь сумки'),
-  cue('paper-settle-inside', courierSoundAssets.settle, courierBeats.releaseInside, .45,
-    'Последний хват отпущен, бумага слегка опускается внутри; не скольжение по стойке'),
 ].map(c => ({...c, kind: 'detail' as const}));
 
-export const courierSoundCues = [...footsteps, ...details].sort((a, b) => a.from - b.from);
+function bagContact(id: string, recording: ContactRecording, targetSeconds: number, gain: number, action: string) {
+  const frame = Math.ceil(targetSeconds*fps - 1e-8);
+  const clip = clipAtContact({id,frame,gain},recording,fps);
+  return {id, frame, recordingId: recording.id, asset: clip.file, from: clip.from,
+    durationInFrames: clip.durationInFrames, sourceDurationSeconds: recording.seconds,
+    technicalActivityAnchorSeconds: recording.attack, targetSeconds, gain, action,
+    fadeOut: clip.fadeOut, kind: 'detail' as const};
+}
+export const courierBagContacts = [
+  bagContact('bag-lip-flex', mix.designed['bag-lip-single'], firstBagLipOverlap, .86,
+    'Кожа горловины изгибается под краем конверта'),
+  bagContact('bag-weight-settles', mix.designed['bag-settle-soft'], courierBeats.releaseInside, .58,
+    'Внутри сумки затихает короткий отклик после отпускания'),
+];
+
+export const courierSoundCues = [...footsteps, ...details, ...courierBagContacts].sort((a, b) => a.from - b.from);
 
 export function RaccoonCourier() {
   return <><Picture/>{courierSoundCues.map(c =>

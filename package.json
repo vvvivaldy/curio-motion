@@ -1,6 +1,6 @@
 {
   "name": "curio-motion",
-  "version": "2.1.0-rc.1",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -43,22 +43,24 @@
     "test:release": "node --test scripts/check-package-checksums.mjs scripts/check-release.mjs"
   },
   "dependencies": {
+    "@remotion/player": "4.0.539",
+    "d3-format": "3.1.0",
+    "d3-scale": "4.0.2",
     "pixi.js": "8.22.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "remotion": "4.0.539",
-    "@remotion/player": "4.0.539"
+    "remotion": "4.0.539"
   },
   "devDependencies": {
-    "vite": "6.4.5",
-    "typescript": "5.9.3",
-    "tsx": "4.20.6",
-    "puppeteer-core": "25.16.0",
-    "@types/node": "22.15.30",
     "@remotion/bundler": "4.0.539",
     "@remotion/renderer": "4.0.539",
+    "@types/node": "22.15.30",
     "@types/react": "18.3.24",
-    "@types/react-dom": "18.3.7"
+    "@types/react-dom": "18.3.7",
+    "puppeteer-core": "25.16.0",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vite": "6.4.5"
   },
   "overrides": {
     "zod@4.5.4": "4.6.6"

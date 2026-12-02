@@ -4,6 +4,7 @@ import {mkdir,mkdtemp,writeFile,readFile,access,cp,rm} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {localOnlyInputs,distributionFilter} from './lib/distribution.mjs';
+import {selectPayload} from './lib/package-files.mjs';
 async function put(root,path,content){
   const full=join(root,path);await mkdir(dirname(full),{recursive:true});await writeFile(full,content);
 }
@@ -68,4 +69,40 @@ test('missing Git-excluded local inputs do not prevent builds from a fresh clone
     await put(root,'reference/one/input.json',manifest('reference/one/private.mp4','local-only'));
     assert((await localOnlyInputs(root)).has('reference/one/private.mp4'));
   }finally{await rm(root,{recursive:true,force:true});}
+});
+test('multiple references stay private by default in the static build and source package', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'curio-distribution-multiple-'));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  const manifestPath = 'authoring/input.json';
+  const main = 'reference/whole.mp4';
+  const detail = 'reference/detail.png';
+  const publicImage = 'reference/public.png';
+  const inputs = {
+    reference: {path:main, distribution:'local-only'},
+    references: [{path:detail}, {path:publicImage, distribution:'public'}],
+  };
+  const files = new Map([
+    [manifestPath, JSON.stringify(inputs)],
+    [main, 'private video'],
+    [detail, 'private still'],
+    [publicImage, 'public still'],
+  ].map(([path, text]) => [path, Buffer.from(text)]));
+  for (const [path, bytes] of files) await put(root, path, bytes);
+  const local = await localOnlyInputs(root);
+  assert.deepEqual([...local].sort(), [detail, main]);
+  await cp(join(root, 'reference'), join(root, 'dist/reference'),
+    {recursive:true, filter:distributionFilter(local, root)});
+  for (const path of [main, detail]) await assert.rejects(() => access(join(root, 'dist', path)), {code:'ENOENT'});
+  assert.equal(await readFile(join(root, 'dist', publicImage), 'utf8'), 'public still');
+
+  const policy = {rootFiles:[], directories:['authoring','reference'], generated:[], required:[],
+    excludedSegments:[], excludedBasenames:[], excludedSuffixes:[]};
+  assert.deepEqual([...selectPayload(files, policy).files.keys()], [manifestPath, publicImage]);
+
+  const invalid = {...inputs, references:[{path:detail, distribution:'typo'}]};
+  const invalidManifest = Buffer.from(JSON.stringify(invalid));
+  await put(root, manifestPath, invalidManifest);
+  files.set(manifestPath, invalidManifest);
+  await assert.rejects(() => localOnlyInputs(root), /Invalid reference/);
+  assert.throws(() => selectPayload(files, policy), /Invalid reference/);
 });

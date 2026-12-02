@@ -1,5 +1,13 @@
 # Changes
 
+## 2.1.0
+
+- Adds per-action sound choices in Player. Preview a clip on the same action or in isolation, save the choice locally, and render it in the official MP4. Includes ten choices for the chart reveal and four for the carrier’s first step on tile.
+- Adds frame-accurate playback review, point and range annotations, and JSON import/export. Player adapts the sound list and apply controls to narrow screens.
+- Adds reusable sound scheduling by visible action and material, with examples for footsteps, water, door motion, a box grip, and a leather bag.
+- Adds the editable Case Transfer and River Sampling scenes, support for multiple reference roles with decoded timestamps, and a data-driven chart for one to eight categories.
+- Preserves the documented source API and commands from 1.x. See the [release guide](docs/RELEASE_RU.md) and [sound choice workflow](docs/SOUND_CHOICES_RU.md).
+
 ## 2.0.0
 
 - Adds TypeScript 2.5D scenes with depth, camera motion, materials and background actions. The bookbinder workshop and Amber robot are complete examples.

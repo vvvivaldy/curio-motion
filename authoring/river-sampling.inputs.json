@@ -1,0 +1,32 @@
+{
+  "action": {
+    "path": "authoring/river-sampling.action.txt",
+    "sha256": "5141f89e930e9609aeaa2d95532d8037717463f1edd45d5736214d0b211083d6",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions.",
+  "references": [
+    {
+      "path": "reference/river-sampling/whole.mp4",
+      "sha256": "04ea6490bd6ea65864b339a23c6ddfb71e16bad1a0f8e7cd4ab94c00f8d55a7e",
+      "provenance": "Локальный цельный показ 33. Камера и порядок смещения планов.",
+      "mediaType": "video/mp4",
+      "whole": true,
+      "runtimeUsage": false,
+      "distribution": "local-only",
+      "id": "camera",
+      "role": "Камера"
+    },
+    {
+      "id": "appearance",
+      "role": "Рисунок и материал",
+      "path": "reference/river-sampling/appearance.mp4",
+      "sha256": "320661b21dd21b9637fd9e07529b24df2bdd6017f09ed8d6fd38a00e9ffa5dae",
+      "provenance": "Цельный «Янтарный робот · 2,5D», выпуск Curio Motion 2.0.",
+      "mediaType": "video/mp4",
+      "whole": true,
+      "runtimeUsage": false,
+      "distribution": "local-only"
+    }
+  ]
+}

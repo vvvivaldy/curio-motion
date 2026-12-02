@@ -47,7 +47,10 @@
     "__pycache__"
   ],
   "excludedBasenames": [
-    ".DS_Store"
+    ".DS_Store",
+    "local-r2-full-playback.mjs",
+    "local-roadmap-verify.mjs",
+    "roadmap-full-playback.mjs"
   ],
   "excludedSuffixes": [
     ".log",

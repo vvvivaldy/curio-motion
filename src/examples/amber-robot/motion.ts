@@ -36,12 +36,17 @@ const vec=(p:Point2):Vec3=>[p[0],p[1],0];
 const solve=(a:Point2,b:Point2,l1:number,l2:number,pole:number):Point2=>{
   const p=solveTwoBone(vec(a),vec(b),l1,l2,[pole,0,0]);return [p[0],p[1]];
 };
+export const robotMotionBeats = {
+  reach: [.65, 1.45], grip: [1.5, 1.85], letGo: [7.2, 7.5],
+  retract: [7.5, 8.25], nod: [8.45, 8.7, 9.05],
+} as const;
+
 export function robotRigAt(t:number, can:LocalFrame2D) {
-  const reach=tween(t,.65,1.45)*(1-tween(t,7.5,8.25));
-  const close=tween(t,1.5,1.85)*(1-tween(t,7.2,7.5));
+  const reach=tween(t,...robotMotionBeats.reach)*(1-tween(t,...robotMotionBeats.retract));
+  const close=tween(t,...robotMotionBeats.grip)*(1-tween(t,...robotMotionBeats.letGo));
   const support=supportBalance(feet.map((ground,i)=>({ground,load:i===0?1-.3*reach:1+.3*reach})));
   const body:LocalFrame2D={origin:[400+(support.center[0]-400)*.9,450+8*reach],angle:.08*reach,scale:1};
-  const nod=excursion(t,8.45,8.7,9.05);
+  const nod=excursion(t,...robotMotionBeats.nod);
   const head:LocalFrame2D={origin:localPoint([0,-174],body),angle:body.angle+.1*nod,scale:1};
   const view=.2+.7*tween(t,.3,1)*(1-tween(t,8.1,8.6));
   const legs=feet.map((sole,i)=>{

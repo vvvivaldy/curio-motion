@@ -4,7 +4,67 @@ import {execFileSync} from 'node:child_process';
 import {findTool} from './tools.mjs';
 import {mkdir,mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {stages,loadPlan,validatePlan,sampleFrames,ffmpegFrameSelection,validateReview,validateIndependentReview,checkDelivery,digest,sourceSnapshot,qaSnapshot,validateDiagnostics} from './lib/authoring.mjs';
+import {resolveReferenceComparisons} from './lib/reference-timeline.mjs';
 const clone=v=>structuredClone(v);
+test('one authoring plan pins independent references and uses decoded source times', async t => {
+  let ffmpeg;
+  try {
+    ffmpeg=findTool('ffmpeg');
+    execFileSync(process.env.FFPROBE_PATH||'ffprobe',['-version'],{stdio:'ignore'});
+  } catch {
+    t.skip('Installed FFmpeg and FFprobe required; no tool download');
+    return;
+  }
+  await mkdir('qa',{recursive:true});
+  const folder=await mkdtemp('qa/reference-comparison-');
+  t.after(()=>rm(folder,{recursive:true,force:true}));
+  const media={
+    motion:`${folder}/motion.mp4`,
+    camera:`${folder}/camera.mp4`,
+    appearance:`${folder}/appearance.svg`,
+  };
+  const render=(args,output)=>execFileSync(ffmpeg,['-v','error',...args,'-c:v','mpeg4',output]);
+  render(['-f','lavfi','-i','testsrc2=s=32x32:r=24:d=1',
+    '-vf',"negate=enable='gte(n,12)',setpts='if(lt(N,12),N,(2*N-12))'",
+    '-fps_mode','vfr','-enc_time_base','1:24'],media.motion);
+  render(['-f','lavfi','-i','testsrc2=s=32x32:r=30000/1001:d=1'],media.camera);
+  await writeFile(media.appearance,'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"/>');
+  const references=await Promise.all(Object.entries(media).map(async ([id,path])=>({
+    id,path,role:id,provenance:'Synthetic whole fixture',whole:true,runtimeUsage:false,sha256:digest(await readFile(path)),
+  })));
+  const plan=JSON.parse(await readFile('authoring/amber-robot.json','utf8'));
+  const path=`${folder}/plan.json`;
+  plan.input=`${folder}/input.json`;
+  const comparison=(referenceId,targetFrame,source)=>({referenceId,targetFrame,...source,
+    observation:'Visible fixture landmark',transfer:'Authored registration'});
+  plan.referenceComparisons=[
+    comparison('motion',11,{sourceFrame:11,shot:'prior shot'}),
+    comparison('motion',12,{sourceFrame:12,shot:'next shot'}),
+    comparison('motion',23,{sourceFrame:23,shot:'next shot'}),
+    comparison('camera',24,{sourceFrame:15}),
+    comparison('camera',25,{sourceTimeUnknown:'Missing note'}),
+    comparison('appearance',25,{}),
+  ];
+  await writeFile(plan.input,JSON.stringify({references}));
+  await writeFile(path,JSON.stringify(plan));
+  const loaded=await loadPlan(path);
+  const resolved=await resolveReferenceComparisons(loaded.plan,loaded.references);
+  assert.deepEqual(resolved.slice(0,3).map(row=>row.sourceSeconds),[.458333,.5,1.416667]);
+  assert.equal(resolved[2].targetSeconds,23/plan.settings.fps);
+  assert.equal(resolved[3].sourceSeconds,.5005);
+  assert.deepEqual(resolved.slice(4).map(row=>row.sourceTiming),['unknown','still']);
+  const wrongFrame=clone(loaded.plan);
+  wrongFrame.referenceComparisons[0].sourceFrame=999;
+  await assert.rejects(()=>resolveReferenceComparisons(wrongFrame,loaded.references),/no decoded frame 999/);
+
+  plan.referenceComparisons.at(-1).sourceFrame=0;
+  await writeFile(path,JSON.stringify(plan));
+  await assert.rejects(()=>loadPlan(path),/still comparison has no source timeline/);
+  delete plan.referenceComparisons.at(-1).sourceFrame;
+  await writeFile(path,JSON.stringify(plan));
+  await writeFile(media.appearance,'Changed secondary reference');
+  await assert.rejects(()=>loadPlan(path),/pinned whole input: appearance/);
+});
 test('independent video plan validates without bundling the user recording',async()=>{
   const plan=validatePlan(JSON.parse(await readFile('authoring/serious-boar.json','utf8')));
   const input=JSON.parse(await readFile(plan.input,'utf8'));
@@ -105,6 +165,12 @@ test('QA-only changes preserve image identity; geometry and export changes inval
   const audioEdit=path=>Buffer.from('fixture:'+path+(path===audioFile?':changed-recording':''));
   assert.ok((await sourceSnapshot(base)).files.some(file=>file.path===audioFile));
   assert.notEqual((await sourceSnapshot(base)).sha256,(await sourceSnapshot(audioEdit)).sha256);
+  for (const catalog of ['sound-stage-catalog.json','sound-mix-catalog.json']) {
+    const file = 'src/examples/' + catalog;
+    const edited = path => path === file ? Buffer.from('edited sound catalog') : base(path);
+    assert.ok((await sourceSnapshot(base)).files.some(entry=>entry.path===file));
+    assert.notEqual((await sourceSnapshot(base)).sha256,(await sourceSnapshot(edited)).sha256);
+  }
 
 });
 const modernFixture=()=>{

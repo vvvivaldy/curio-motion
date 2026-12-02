@@ -14,6 +14,8 @@ import './check-hand-motion-study';
 import './check-walk-leg';
 import './check-profile-walk';
 import './check-stage6';
+import './check-bar-chart';
+import './check-sound-stage';
 import './check-public-api';
 import './check-morning-delivery';
 import './check-run';

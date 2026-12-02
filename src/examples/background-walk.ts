@@ -64,7 +64,9 @@ export function createBackgroundWalk({start, end, steps, route}: Lane) {
     return stepsForFoot;
   });
 
-  return (time: number) => {
+  const contacts = tracks.flatMap((track, foot) => track.map(step => ({time: step.end, foot})))
+    .sort((a, b) => a.time - b.time);
+  const stanceAt = (time: number) => {
     const travel = sampleTravel(time, clock);
     const pose = at(travel.progress);
     const swing = Math.min(1, travel.velocity * (end - start));
@@ -77,6 +79,7 @@ export function createBackgroundWalk({start, end, steps, route}: Lane) {
     };
     return {...pose, feet: [footAt(0), footAt(1)] as [FootPose, FootPose], energy, bob};
   };
+  return Object.assign(stanceAt, {contacts});
 }
 
 export function heldStance(root: Vec3, heading: number) {

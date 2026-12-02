@@ -2,6 +2,7 @@ import {readdir,readFile,lstat,realpath} from 'node:fs/promises';
 import {resolve,relative,isAbsolute,posix,win32} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {privateReferences} from './reference-inputs.mjs';
 
 export const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function parseJson(bytes,path){try{return JSON.parse(bytes);}catch{throw Error(`Invalid JSON document: ${path}`);}}
@@ -36,9 +37,11 @@ export function allowedPath(path,p){return p.rootFiles.includes(path)||p.directo
 export function localInputs(files){
   const local=new Set();
   for(const [path,bytes]of files){if(!/^(reference|authoring)\/.+\.json$/.test(path))continue;
-    const data=parseJson(bytes,path);if(data?.reference?.distribution!=='local-only')continue;
-    const name=data.reference.path;if(typeof name!=='string')throw Error(`Invalid local input in ${path}`);
-    local.add(safePath(name.replaceAll('\\','/')));
+    const data=parseJson(bytes,path);
+    for(const {path:name} of privateReferences(data,path)){
+      if(typeof name!=='string')throw Error(`Invalid local input in ${path}`);
+      local.add(safePath(name.replaceAll('\\','/')));
+    }
   }
   return local;
 }
