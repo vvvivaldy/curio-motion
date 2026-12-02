@@ -1,0 +1,30 @@
+.review-layer {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.review-pointing {pointer-events:auto;cursor:crosshair}
+.review-toolbar {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.6rem 0}
+.review-panel {background:#fffaf0;border:1px solid #d6cec0;padding:.75rem 1rem;margin-top:.7rem;border-radius:.35rem}
+.review-panel button,.review-toolbar button,.review-exit-fullscreen {font:inherit;font-size:.88rem;color:#293d39;background:#fffaf0;border:1px solid #9aada2;border-radius:.3rem;padding:.36rem .6rem}
+.review-panel button[aria-pressed=true],.review-toolbar button[aria-expanded=true] {background:#dcece3}
+.review-panel button:disabled,.review-toolbar button:disabled {opacity:.55}
+.review-panel .review-primary {background:#284e46;border-color:#284e46;color:#fff}
+.review-jump {display:flex;align-items:center;gap:.35rem}
+.review-position strong {font-variant-numeric:tabular-nums}
+.review-panel input[type=number],.review-jump input {box-sizing:border-box;width:4.7rem;padding:.33rem .4rem;color:#293d39;font:inherit;background:#fffdf6;border:1px solid #9aada2;border-radius:.3rem}
+.review-form textarea {display:block;box-sizing:border-box;width:min(100%,42rem);margin:.35rem 0;padding:.5rem;font:inherit;color:#293d39;background:#fffdf6;border:1px solid #9aada2;border-radius:.3rem;resize:vertical}
+.review-metrics {display:block;background:#e8eee1;color:#293d39;padding:.4rem .55rem;border-radius:.25rem;font-size:.84rem}
+.review-note-header label {font-weight:600}
+.review-notes {padding-left:1.55rem}
+.review-notes li {margin:.45rem 0;overflow-wrap:anywhere}
+.review-notes button,.review-notes small {margin-right:.5rem}
+.review-notes span {margin-right:.5rem;white-space:pre-wrap}
+.review-version {margin-left:auto;color:#53645a;font-variant-numeric:tabular-nums}
+.review-player-error {display:grid;place-items:center;margin:0;padding:1rem;height:100%;box-sizing:border-box;background:#fffaf0;color:#7a2436;line-height:1.4}
+.carrier-review {margin:.75rem 0;padding:.65rem;background:#edf0e7;border:1px solid #d5ded2;border-radius:.35rem}
+.carrier-support,.carrier-steps,.carrier-material {display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.carrier-support,.carrier-material {font-size:.875rem}
+.carrier-support span {padding:.2rem .4rem;background:#fffdf6;border-radius:.25rem}
+.carrier-material {margin-right:.45rem}
+.carrier-contact {display:block;margin-top:.35rem;color:#284e46}
+.carrier-cues {padding:0;margin:.35rem 0 .55rem;list-style:none;font-size:.875rem;overflow-wrap:anywhere}
+.carrier-review button[aria-current=step] {background:#284e46;color:white}
+@media (max-width:520px) {.review-panel{padding:.65rem}.review-version{margin-left:0}}
+#sound-review select {min-width:0;max-width:100%;font:inherit;font-size:.88rem;color:#293d39;background:#fffaf0;border:1px solid #9aada2;border-radius:.3rem;padding:.28rem .4rem}

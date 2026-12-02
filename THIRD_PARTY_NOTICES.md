@@ -16,12 +16,16 @@ Original Curio Motion code is MIT. The installed dependency stack is **not** all
 | @remotion/player | 4.0.539 | SEE LICENSE IN LICENSE.md | [installed text](docs/licenses/remotion-player-LICENSE.md) |
 | @remotion/renderer | 4.0.539 | SEE LICENSE IN LICENSE.md | [installed text](docs/licenses/remotion-renderer-LICENSE.md) |
 | @remotion/bundler | 4.0.539 | SEE LICENSE IN LICENSE.md | [installed text](docs/licenses/remotion-bundler-LICENSE.md) |
+| d3-scale | 4.0.2 | ISC | [installed text and transitive notices](docs/licenses/d3-chart-LICENSES.txt) |
+| d3-format | 3.1.0 | ISC | [installed text and transitive notices](docs/licenses/d3-chart-LICENSES.txt) |
 
 Remotion's installed license is its own [Remotion License](docs/licenses/REMOTION-LICENSE.md), with Free/Company terms; read the actual text for the intended entity and use. Do not call it MIT or infer a blanket prohibition of an open-source project. [Upstream license](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md). PixiJS [upstream](https://github.com/pixijs/pixijs) is MIT. Transitive packages retain their own metadata/licenses; this table is a top-level inventory, not a replacement for all notices in an installed distribution.
 
 Chrome/Chromium and optional system FFmpeg are external tools, not bundled. The official renderer installs its own platform compositor dependency; inspect those package notices for a binary redistribution. This package performs no independent Chrome download. Current Puppeteer docs require Node 22.12+; pinned puppeteer-core 25.16.0 also declares >=22.12.0. [Official requirements](https://pptr.dev/guides/system-requirements).
 
 ## Recorded audio assets
+
+The 2.1 chart alternatives use original synthesized graphic accents and edited recordings with retained [chart credits](public/audio/sfx/chart-foley/CREDITS.md). The carrier's tile alternatives reuse the recorded contacts from the [material study and source catalog](assets/sfx/material-study/README.md). [Rain station](public/audio/sfx/rain-station/CREDITS.md) documents the rigid card contact.
 
 Original code MIT does not license the recorded SFX. `public/audio/sfx/CREDITS.md`, `public/audio/sfx/catalog.json` and seven original per-material notices retain congusbongus and all recording authors, exact sources, pack CC BY3.0 and separate current-source license facts. Recorded chair cuts retain their own CC0 or CC BY4.0 notices and MP3-preview provenance. Processing changes and input/output hashes are catalogued; the pack must not be relabeled MIT or CC0. These audio rights are separate from PixiJS MIT and the Remotion License.
 

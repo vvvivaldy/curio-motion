@@ -10,7 +10,7 @@ import {branchPoint, windAt} from '../weather-motion';
 import {paintLeaf} from '../wind-leaf-art';
 import {windowGustSettings} from './settings';
 
-const gusts = [
+export const windowGusts = [
   {start: .42, peak: .98, end: 1.48, force: .26},
   {start: 1.48, peak: 2.36, end: 3.29, force: 1},
   {start: 3.78, peak: 4.34, end: 5.12, force: .35},
@@ -19,11 +19,12 @@ export const windowRoot: Vec3 = [49, -183, 0];
 const reach: Vec3 = [180, 67, 0];
 const compliance: Vec3 = [22, -45, 0];
 export const releaseTime = 2.25;
+export const windowTwigLag = .07;
 const contactOnTwig: Vec3 = [17, -10, 0];
 
 function tipAt(time: number): Vec3 {
-  const p = branchPoint(windowRoot, reach, compliance, windAt(gusts, time), .80);
-  return [p[0] + contactOnTwig[0], p[1] + contactOnTwig[1] - windAt(gusts, time, .07) * 5, 0];
+  const p = branchPoint(windowRoot, reach, compliance, windAt(windowGusts, time), .80);
+  return [p[0] + contactOnTwig[0], p[1] + contactOnTwig[1] - windAt(windowGusts, time, windowTwigLag) * 5, 0];
 }
 const step = .0001;
 const inherited = scale3(sub3(tipAt(releaseTime + step), tipAt(releaseTime - step)), .5 / step);
@@ -33,12 +34,12 @@ const detached: FlightStart = {
 };
 
 export function windowGustPose(time: number) {
-  const force = windAt(gusts, time);
+  const force = windAt(windowGusts, time);
   const camera = mix(-18, 34, tween(time, .4, 4.93));
   const branch = Array.from({length: 12}, (_, i) => branchPoint(windowRoot, reach, compliance, force, i / 11));
   const twigStart = branchPoint(windowRoot, reach, compliance, force, .8);
   const leaf = time < releaseTime ? tipAt(time) : flightPosition(detached, time);
-  const leafAngle = .19 + .29 * windAt(gusts, Math.min(releaseTime, time), .07) + Math.max(0, time - releaseTime) * 6.1;
+  const leafAngle = .19 + .29 * windAt(windowGusts, Math.min(releaseTime, time), windowTwigLag) + Math.max(0, time - releaseTime) * 6.1;
   return {branch, twigStart, twigTip: tipAt(time), leaf, leafAngle, attached: time < releaseTime, camera, force, time};
 }
 

@@ -1,0 +1,741 @@
+{
+  "recorded": {
+    "audio/sfx/material-study/wood-1.wav": {
+      "id": "mix-wood-1",
+      "file": "audio/sfx/material-study/mix-wood-1.wav",
+      "attack": 0.09,
+      "seconds": 0.32,
+      "sha256": "8ff8ce1fc346702ba6e27388794c8c98f25cc1ecfa8e5ddee3e362f4d87dcc47",
+      "sourceFile": "audio/sfx/material-study/wood-1.wav",
+      "sourceSha256": "93a720c736b89b1a3c99b4230f3c3372af9d133550305d00cd084f3cf9c7f6b0",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/wood-2.wav": {
+      "id": "mix-wood-2",
+      "file": "audio/sfx/material-study/mix-wood-2.wav",
+      "attack": 0.01,
+      "seconds": 0.32,
+      "sha256": "6b4e6c81c52a236d04f1d776d33917262edcfff76505d2625d18fe6d6ee55c70",
+      "sourceFile": "audio/sfx/material-study/wood-2.wav",
+      "sourceSha256": "8829613f93763b2b67e297d08a3f429dce090ca194422f898904bbb6345dce23",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/wood-3.wav": {
+      "id": "mix-wood-3",
+      "file": "audio/sfx/material-study/mix-wood-3.wav",
+      "attack": 0.1,
+      "seconds": 0.32,
+      "sha256": "4e349eab61eedec6f41a3761b2ffdde0fb3a8dd66d14d6986bda010acd03af95",
+      "sourceFile": "audio/sfx/material-study/wood-3.wav",
+      "sourceSha256": "24fb2d7e14f0d689fc096828c5025d9c25a116f2cf392da160ad9b169f1a0621",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/wood-4.wav": {
+      "id": "mix-wood-4",
+      "file": "audio/sfx/material-study/mix-wood-4.wav",
+      "attack": 0.095,
+      "seconds": 0.32,
+      "sha256": "dda083d34e15df6417e979a51fa2130bfd0fdc539f754eaddf6a6bc0f54a50fb",
+      "sourceFile": "audio/sfx/material-study/wood-4.wav",
+      "sourceSha256": "cda925ce218e3e4a42d1c69b665442d2b663acc67d1a233e7d0ab00cde130c36",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/tile-1.wav": {
+      "id": "mix-tile-1",
+      "file": "audio/sfx/material-study/mix-tile-1.wav",
+      "attack": 0.09,
+      "seconds": 0.32,
+      "sha256": "5df84809a3dc2c2988360dbd43b7e47e8100b0fa25ed7c67bc3a8ede644e5f9e",
+      "sourceFile": "audio/sfx/material-study/tile-1.wav",
+      "sourceSha256": "0ca51bc69319be59d161883f13eb34de24a46433f1e15193d8b3bedaac2fbc2a",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/tile-2.wav": {
+      "id": "mix-tile-2",
+      "file": "audio/sfx/material-study/mix-tile-2.wav",
+      "attack": 0.02,
+      "seconds": 0.32,
+      "sha256": "b652970518a2d0914fb554a0ca681383672e723d6ea71a23f615912ae4e5a702",
+      "sourceFile": "audio/sfx/material-study/tile-2.wav",
+      "sourceSha256": "2d6536fd7f0bd7f5e8a8069d0feb006e9e18e03a3240bf058eb5bd043e3a0c6b",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/tile-3.wav": {
+      "id": "mix-tile-3",
+      "file": "audio/sfx/material-study/mix-tile-3.wav",
+      "attack": 0.105,
+      "seconds": 0.32,
+      "sha256": "d3e0066d6e83a52cd23278892879dc6e8f43d9a390fc1d3029d7cea9c4757246",
+      "sourceFile": "audio/sfx/material-study/tile-3.wav",
+      "sourceSha256": "a1ca1ac822912554bf7228d7c33f60ce3cdd7be2e6f692c4951438b787217c91",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/tile-4.wav": {
+      "id": "mix-tile-4",
+      "file": "audio/sfx/material-study/mix-tile-4.wav",
+      "attack": 0.09,
+      "seconds": 0.32,
+      "sha256": "9e85970f0886206c1ae149490d73b4a05510b5d3f0f4e20f43c6a5b96862c439",
+      "sourceFile": "audio/sfx/material-study/tile-4.wav",
+      "sourceSha256": "a17b4e225fd2f27f289806eb0ed66e8b4e246071dcffbaf96f48727b208f927b",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/concrete-1.wav": {
+      "id": "mix-concrete-1",
+      "file": "audio/sfx/material-study/mix-concrete-1.wav",
+      "attack": 0.095,
+      "seconds": 0.32,
+      "sha256": "51400580cc698a40649920c70ef3725c6beacf807d8e16ff459e4807552ce81f",
+      "sourceFile": "audio/sfx/material-study/concrete-1.wav",
+      "sourceSha256": "94c49957dd1b42a2623be37194cc2c2fdc4832aab57fd7d8ffca11f055838e07",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/concrete-2.wav": {
+      "id": "mix-concrete-2",
+      "file": "audio/sfx/material-study/mix-concrete-2.wav",
+      "attack": 0.095,
+      "seconds": 0.32,
+      "sha256": "21d172a47cd9c77fd45f387c777948d199fc61ae5c706cb9efc529ce28d402f2",
+      "sourceFile": "audio/sfx/material-study/concrete-2.wav",
+      "sourceSha256": "5679929c42ef96ffa4d6c8c4ad390ea2d587a83d42e5e465b1a016791f9a24c5",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/concrete-3.wav": {
+      "id": "mix-concrete-3",
+      "file": "audio/sfx/material-study/mix-concrete-3.wav",
+      "attack": 0.1,
+      "seconds": 0.32,
+      "sha256": "d6159bc4b022687bb3352fb33f2884fa09222f434d693d641d5744a059bb8335",
+      "sourceFile": "audio/sfx/material-study/concrete-3.wav",
+      "sourceSha256": "55295e15efc8a0d34f565479cee64b8c2824727183d2b683b084772e43713180",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/concrete-4.wav": {
+      "id": "mix-concrete-4",
+      "file": "audio/sfx/material-study/mix-concrete-4.wav",
+      "attack": 0.095,
+      "seconds": 0.32,
+      "sha256": "1c0fee0c5110e978ce56f1a2931532d354c39e25d98d69ce008816c2929438bb",
+      "sourceFile": "audio/sfx/material-study/concrete-4.wav",
+      "sourceSha256": "f36193837dc70d66b2661fd928e3f8478ced84fe76c8e7b293e4ae1442a20594",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/soil-pour-a.wav": {
+      "id": "mix-soil-pour-a",
+      "file": "audio/sfx/material-study/mix-soil-pour-a.wav",
+      "attack": 0,
+      "seconds": 1.9,
+      "sha256": "f7728b28302c6d268d8449c14968a7bb814562db23221a131d73a4a73e64d25b",
+      "sourceFile": "audio/sfx/material-study/soil-pour-a.wav",
+      "sourceSha256": "702adcc3fda8589c87b4952ed6da2a23a9e076a45761fe864e6174b56bbc7337",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -31
+    },
+    "audio/sfx/material-study/soil-pour-b.wav": {
+      "id": "mix-soil-pour-b",
+      "file": "audio/sfx/material-study/mix-soil-pour-b.wav",
+      "attack": 0,
+      "seconds": 1.9,
+      "sha256": "3d886d5fa5863472db72c8731299758d24005313a544d18d4c94375357cedf7d",
+      "sourceFile": "audio/sfx/material-study/soil-pour-b.wav",
+      "sourceSha256": "2f5155d6e51d36dcf25cfed47674d11c7e2323f738e47fb3a7489f1367c6100b",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -31
+    },
+    "audio/sfx/material-study/steady-flow.wav": {
+      "id": "mix-steady-flow",
+      "file": "audio/sfx/material-study/mix-steady-flow.wav",
+      "attack": 0,
+      "seconds": 2.0,
+      "sha256": "04b21e8f37816349f9080b5a4fdd7024008356d004152e14c264c1f2a9117640",
+      "sourceFile": "audio/sfx/material-study/steady-flow.wav",
+      "sourceSha256": "c33880a6ae10ca9a1c61321aab269354ec9342c7d1379857da927f1753b368bc",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -31
+    },
+    "audio/sfx/material-study/cardboard-grip.wav": {
+      "id": "mix-cardboard-grip",
+      "file": "audio/sfx/material-study/mix-cardboard-grip.wav",
+      "attack": 0.0,
+      "seconds": 0.38,
+      "sha256": "620aca96f2ffceacc960dac81bd0a403790257d03022ab032bd315ebf0e8450b",
+      "sourceFile": "audio/sfx/material-study/cardboard-grip.wav",
+      "sourceSha256": "10fa31e14c51c63a133ac7d6e97b36bafa4f4d2289ef205b1fa98b3bbdfaccd4",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/cardboard-lift.wav": {
+      "id": "mix-cardboard-lift",
+      "file": "audio/sfx/material-study/mix-cardboard-lift.wav",
+      "attack": 0.125,
+      "seconds": 0.43,
+      "sha256": "df87d1fb02b43871551f059234124dead2b7767528a912b30b5abf6a16013298",
+      "sourceFile": "audio/sfx/material-study/cardboard-lift.wav",
+      "sourceSha256": "f7dd707e9c33b2a677ff2bb30f62e73597385c8a94f205b1803f2d204966fea2",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/door-unlatch.wav": {
+      "id": "mix-door-unlatch",
+      "file": "audio/sfx/material-study/mix-door-unlatch.wav",
+      "attack": 0.1,
+      "seconds": 0.32,
+      "sha256": "19fc5c04870cf5369ff04e7d658a838c713ef589c76482198d36a2705f99faf5",
+      "sourceFile": "audio/sfx/material-study/door-unlatch.wav",
+      "sourceSha256": "f62698c310d67c58eff8b994c2a944fb9516c731ec8034d12d9c72177774859d",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/door-swing-open.wav": {
+      "id": "mix-door-swing-open",
+      "file": "audio/sfx/material-study/mix-door-swing-open.wav",
+      "attack": 0,
+      "seconds": 0.43,
+      "sha256": "cd69bb77ce9a2a36483564813f68f96828b7259aa0c5684e9f97a342ca387791",
+      "sourceFile": "audio/sfx/material-study/door-swing-open.wav",
+      "sourceSha256": "91516a65d420f9545ea6e1521a6b49ab64c272c6a1b47bbdcf1a0e9346ff7c71",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/door-swing-close.wav": {
+      "id": "mix-door-swing-close",
+      "file": "audio/sfx/material-study/mix-door-swing-close.wav",
+      "attack": 0,
+      "seconds": 0.24,
+      "sha256": "0bd2ab1da5cfc18f22dccc570424003a905b8bed2f34824c34be0c40e7d9e648",
+      "sourceFile": "audio/sfx/material-study/door-swing-close.wav",
+      "sourceSha256": "11be790ebfcc98b0171410e8c7c88b3ea5ce5d686217c9274dc518efd595c386",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/door-latch-home.wav": {
+      "id": "mix-door-latch-home",
+      "file": "audio/sfx/material-study/mix-door-latch-home.wav",
+      "attack": 0.185,
+      "seconds": 0.52,
+      "sha256": "83fd3108267449eb602383df0c9427caf50fe326512247d4d29c1453afa9436c",
+      "sourceFile": "audio/sfx/material-study/door-latch-home.wav",
+      "sourceSha256": "a6ee0383d014dd336148633ee46540f920a21d8427c9e6cd1aa976a8d122b092",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/bag-lip-flex.wav": {
+      "id": "mix-bag-lip-flex",
+      "file": "audio/sfx/material-study/mix-bag-lip-flex.wav",
+      "attack": 0.27,
+      "seconds": 0.63,
+      "sha256": "ad0cccbae4e6ac2017bd5b6039f33c5af992886ad33ef2c47aa81469ca86c3a7",
+      "sourceFile": "audio/sfx/material-study/bag-lip-flex.wav",
+      "sourceSha256": "c3be737a50221a3b28429c53543eac6f30c97de172fd6d159b882cc8cde2b83e",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/material-study/bag-weight-settle.wav": {
+      "id": "mix-bag-weight-settle",
+      "file": "audio/sfx/material-study/mix-bag-weight-settle.wav",
+      "attack": 0.05,
+      "seconds": 0.73,
+      "sha256": "b319311666510bb846c7c2efe3f0573c90f6e446bfcfc5bae309f011c7ce0b84",
+      "sourceFile": "audio/sfx/material-study/bag-weight-settle.wav",
+      "sourceSha256": "7f5ed32d7590ea9cd765716606c045a0bb792a1d505180945c3711eb389852bb",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/courier/paper-soft-brush.wav": {
+      "id": "mix-paper-soft-brush",
+      "file": "audio/sfx/material-study/mix-paper-soft-brush.wav",
+      "attack": 0.01,
+      "seconds": 0.48,
+      "sha256": "6dce1749de24bc5fb63941d8ca490ed44cdd229923f0f4e43606fe85ba86ec37",
+      "sourceFile": "audio/sfx/courier/paper-soft-brush.wav",
+      "sourceSha256": "78836abb17f73a941a1e02532d589f970508d0a0a2cf162aa2e2f4cccc30c6d1",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/courier/shoe-wood-leather-02.wav": {
+      "id": "mix-shoe-wood-leather-02",
+      "file": "audio/sfx/material-study/mix-shoe-wood-leather-02.wav",
+      "attack": 0.045,
+      "seconds": 0.4,
+      "sha256": "9b5514a06ac66f05eacdd55f88fde13f293347cae2d212f1c75da0bde435f049",
+      "sourceFile": "audio/sfx/courier/shoe-wood-leather-02.wav",
+      "sourceSha256": "e462c51e71dbd678d5d160c4832cba65951d3e27a5253627fb631c68236b44bb",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/courier/shoe-wood-leather-01.wav": {
+      "id": "mix-shoe-wood-leather-01",
+      "file": "audio/sfx/material-study/mix-shoe-wood-leather-01.wav",
+      "attack": 0.04,
+      "seconds": 0.4,
+      "sha256": "8eb21ca16a95b75b7253fb33e62f623fbd634e76b42bede85309e8317a8a0398",
+      "sourceFile": "audio/sfx/courier/shoe-wood-leather-01.wav",
+      "sourceSha256": "64ea58dbfc24ec1aef0c7e396b78e16d83701c828cec00aa19569d5aad1b08fe",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/courier/wood-desk-touch.wav": {
+      "id": "mix-wood-desk-touch",
+      "file": "audio/sfx/material-study/mix-wood-desk-touch.wav",
+      "attack": 0.03,
+      "seconds": 0.17,
+      "sha256": "03565beda0c7918b20a0338f54c43813c5902db1377d4db27366fe67df00febb",
+      "sourceFile": "audio/sfx/courier/wood-desk-touch.wav",
+      "sourceSha256": "9f57714c10efd693d32dd09631fad2fed986a9c7dd0053ab353b7204001d37e0",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/courier/paper-pickup-note.wav": {
+      "id": "mix-paper-pickup-note",
+      "file": "audio/sfx/material-study/mix-paper-pickup-note.wav",
+      "attack": 0.025,
+      "seconds": 0.145,
+      "sha256": "f4e025436b332eefe7b3c7c2fe28793ae7a3e8c2540e8c84ad14ad828ecda8ed",
+      "sourceFile": "audio/sfx/courier/paper-pickup-note.wav",
+      "sourceSha256": "a760381235f075c1b6e23992b1b7a5530c3da22b0c7c0eedbda90c70ffd0be8d",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/courier/paper-finger-pass.wav": {
+      "id": "mix-paper-finger-pass",
+      "file": "audio/sfx/material-study/mix-paper-finger-pass.wav",
+      "attack": 0.005,
+      "seconds": 0.85,
+      "sha256": "fc191d880a1225b4c9134df0d466b4d9185e179654d563c900c942900e453641",
+      "sourceFile": "audio/sfx/courier/paper-finger-pass.wav",
+      "sourceSha256": "466238014ada41aaadb8ecccdac05762583730efd0d3353c09149b422dd54535",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    },
+    "audio/sfx/courier/paper-turn-book.wav": {
+      "id": "mix-paper-turn-book",
+      "file": "audio/sfx/material-study/mix-paper-turn-book.wav",
+      "attack": 0.13,
+      "seconds": 0.78,
+      "sha256": "61db38cd2c865b797dc4f72f50302424f9d16d962ce7f609bf7cdfb7504fd5ea",
+      "sourceFile": "audio/sfx/courier/paper-turn-book.wav",
+      "sourceSha256": "6747c3f755c1d9007d42bfd0f8d7025e7d29d79d23e33738de3bef0e661bfd05",
+      "filter": "highpass=f=70,lowpass=f=8200",
+      "expandBelowPeakDb": -24
+    }
+  },
+  "designed": {
+    "air": {
+      "id": "mix-room-loop",
+      "file": "audio/sfx/material-study/mix-room-loop.wav",
+      "attack": 0,
+      "seconds": 6.0,
+      "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+      "sourceFile": "audio/sfx/material-study/room-tone.wav",
+      "sourceSha256": "5c40ae041eaf50a54313202153746530036d5ef089ae3f53c4842962b201731c"
+    },
+    "arm-reach": {
+      "id": "mix-arm-reach",
+      "file": "audio/sfx/material-study/mix-arm-reach.wav",
+      "attack": 0,
+      "seconds": 0.28,
+      "sha256": "46768a66a599ea317da7be4061d97db9d498fa22d1dfc5cabefbbf25a8729c8b",
+      "recipe": "joint",
+      "frequenciesHz": [
+        925,
+        1350
+      ],
+      "level": 0.048
+    },
+    "arm-lift": {
+      "id": "mix-arm-lift",
+      "file": "audio/sfx/material-study/mix-arm-lift.wav",
+      "attack": 0,
+      "seconds": 0.34,
+      "sha256": "90fbd95cd0de7e48901577603681c50ff2443f2bd9870c827a3c5ea3efc9a314",
+      "recipe": "joint",
+      "frequenciesHz": [
+        1050,
+        1580
+      ],
+      "level": 0.055
+    },
+    "arm-settle": {
+      "id": "mix-arm-settle",
+      "file": "audio/sfx/material-study/mix-arm-settle.wav",
+      "attack": 0,
+      "seconds": 0.19,
+      "sha256": "7996524269931c1aabf24df8ea682d5a7a510800ac803508e4db2a2e6a92809b",
+      "recipe": "joint",
+      "frequenciesHz": [
+        1450,
+        840
+      ],
+      "level": 0.041
+    },
+    "arm-return": {
+      "id": "mix-arm-return",
+      "file": "audio/sfx/material-study/mix-arm-return.wav",
+      "attack": 0,
+      "seconds": 0.25,
+      "sha256": "427e6fbd52de454e87c9353975477ad08d3beb67659372247965c8a6b7e65e63",
+      "recipe": "joint",
+      "frequenciesHz": [
+        1210,
+        950
+      ],
+      "level": 0.048
+    },
+    "joint-close": {
+      "id": "mix-joint-close",
+      "file": "audio/sfx/material-study/mix-joint-close.wav",
+      "attack": 0,
+      "seconds": 0.087,
+      "sha256": "2671bb30764a250db71a7d3b4947843d3db0c5504189b371801f09839f879fbc",
+      "recipe": "joint",
+      "frequenciesHz": [
+        1900,
+        1170
+      ],
+      "level": 0.062
+    },
+    "joint-release": {
+      "id": "mix-joint-release",
+      "file": "audio/sfx/material-study/mix-joint-release.wav",
+      "attack": 0,
+      "seconds": 0.094,
+      "sha256": "f8c86f5b597b386f3cd2cc58763b2e82512b78c9301a9f39a2aa17690dee4ac8",
+      "recipe": "joint",
+      "frequenciesHz": [
+        1540,
+        960
+      ],
+      "level": 0.048
+    },
+    "joint-light": {
+      "id": "mix-joint-light",
+      "file": "audio/sfx/material-study/mix-joint-light.wav",
+      "attack": 0,
+      "seconds": 0.105,
+      "sha256": "2e58a118ab7032e0cce329a065e131af07e6bb8cbb340c83408eef56cb6e6ae1",
+      "recipe": "joint",
+      "frequenciesHz": [
+        1650,
+        1200
+      ],
+      "level": 0.029
+    },
+    "joint-head": {
+      "id": "mix-joint-head",
+      "file": "audio/sfx/material-study/mix-joint-head.wav",
+      "attack": 0,
+      "seconds": 0.13,
+      "sha256": "b0986372746ad7cd43d598eb18b49d6ae93cdb6500056d72f95c0bcc460a7e03",
+      "recipe": "joint",
+      "frequenciesHz": [
+        1120,
+        920
+      ],
+      "level": 0.032
+    },
+    "bubble-title": {
+      "id": "mix-bubble-title",
+      "file": "audio/sfx/material-study/mix-bubble-title.wav",
+      "attack": 0,
+      "seconds": 0.15,
+      "sha256": "d9cd613e79f6f7ec9fc3943551c2b7d76e3bd638fd57714c5dd38aab24eb5421",
+      "recipe": "bubble",
+      "frequenciesHz": [
+        890,
+        550
+      ],
+      "level": 0.067
+    },
+    "bubble-growth-a": {
+      "id": "mix-bubble-growth-a",
+      "file": "audio/sfx/material-study/mix-bubble-growth-a.wav",
+      "attack": 0,
+      "seconds": 0.14,
+      "sha256": "4df7f6bcbf14688c80cd423eba1ba2cfb86813ca57cc06d76676dbb1bb865aff",
+      "recipe": "bubble",
+      "frequenciesHz": [
+        960,
+        590
+      ],
+      "level": 0.08
+    },
+    "bubble-growth-b": {
+      "id": "mix-bubble-growth-b",
+      "file": "audio/sfx/material-study/mix-bubble-growth-b.wav",
+      "attack": 0,
+      "seconds": 0.16,
+      "sha256": "aa8ee733965ac7ac8879f8f2a8279861c50bbd5167d8bc9efbdb7e558e5e208d",
+      "recipe": "bubble",
+      "frequenciesHz": [
+        1325,
+        750
+      ],
+      "level": 0.082
+    },
+    "bubble-total": {
+      "id": "mix-bubble-total",
+      "file": "audio/sfx/material-study/mix-bubble-total.wav",
+      "attack": 0,
+      "seconds": 0.26,
+      "sha256": "23d42aefe559a3296546f23a7da6b23f8ca3414d0a37f131f9dfdc35c6d5dd07",
+      "recipe": "bubble",
+      "frequenciesHz": [
+        1510,
+        780
+      ],
+      "level": 0.115
+    },
+    "bubble-accent": {
+      "id": "mix-bubble-accent",
+      "file": "audio/sfx/material-study/mix-bubble-accent.wav",
+      "attack": 0,
+      "seconds": 0.2,
+      "sha256": "475c4b8cbd94e37840a3ea4ac2350aa7e054f4363c6278d9dacf0dc408352e5a",
+      "recipe": "bubble",
+      "frequenciesHz": [
+        1740,
+        990
+      ],
+      "level": 0.079
+    },
+    "robot-grip-contact": {
+      "id": "mix-robot-grip-contact",
+      "file": "audio/sfx/material-study/mix-robot-grip-contact.wav",
+      "attack": 0.028,
+      "seconds": 0.084,
+      "sha256": "16bda068a8ca9acd107591c538b462ade93431d8f78000b1e921caa7bf17b5e8",
+      "sourceFile": "audio/sfx/material-study/door-unlatch.wav",
+      "sourceSha256": "f62698c310d67c58eff8b994c2a944fb9516c731ec8034d12d9c72177774859d",
+      "cutSeconds": [
+        0.073,
+        0.157
+      ],
+      "filter": "highpass=f=155,lowpass=f=4400",
+      "fadesSeconds": [
+        0.004,
+        0.017
+      ],
+      "shortRmsTargetDbFS": -29,
+      "gain": 0.6076367115770324,
+      "bakedFades": true
+    },
+    "robot-load-contact": {
+      "id": "mix-robot-load-contact",
+      "file": "audio/sfx/material-study/mix-robot-load-contact.wav",
+      "attack": 0.04,
+      "seconds": 0.139,
+      "sha256": "5698e0dfd7bb85c9182f9d5d06a5f1f292e57f8b4e6d626992d65b3f7ccb6b2d",
+      "sourceFile": "audio/sfx/material-study/joint-trim.wav",
+      "sourceSha256": "c32e57aa059054e23734c657045ecb4de2981f1adb8515488c69ddd2511166b3",
+      "cutSeconds": [
+        0.038,
+        0.177
+      ],
+      "filter": "highpass=f=150,lowpass=f=2060",
+      "fadesSeconds": [
+        0.008,
+        0.041
+      ],
+      "shortRmsTargetDbFS": -34,
+      "gain": 0.6315909504331034,
+      "bakedFades": true
+    },
+    "robot-release-contact": {
+      "id": "mix-robot-release-contact",
+      "file": "audio/sfx/material-study/mix-robot-release-contact.wav",
+      "attack": 0.03,
+      "seconds": 0.111,
+      "sha256": "664ab5c47ea05403fa4d3dffa4e9907d03eceb4e69f91aacc2476a7987659dc6",
+      "sourceFile": "audio/sfx/material-study/jaw-release.wav",
+      "sourceSha256": "c3c90ee7445f6b73a9a59aea376c89365b6d81358d369a08705ab2f8ecd4d83d",
+      "cutSeconds": [
+        0.033,
+        0.144
+      ],
+      "filter": "highpass=f=140,lowpass=f=3600",
+      "fadesSeconds": [
+        0.006,
+        0.026
+      ],
+      "shortRmsTargetDbFS": -42,
+      "gain": 0.16811013664253227,
+      "bakedFades": true
+    },
+    "chart-rhythm-phrase": {
+      "id": "mix-chart-rhythm-phrase",
+      "file": "audio/sfx/material-study/mix-chart-rhythm-phrase.wav",
+      "attack": 0,
+      "seconds": 4.208333333333333,
+      "sha256": "d9cbf680158e81b3ba9ecd5e3a6488f9ff573ea0b08bc67da5a4224c669b54d3",
+      "recipe": "two groups of three plucked beats",
+      "beatFrames": 14,
+      "fps": 24,
+      "resolutionOffsetFrames": 84,
+      "shortRmsTargetDbFS": -31.5
+    },
+    "carrier-grip-early": {
+      "id": "mix-carrier-grip-early",
+      "file": "audio/sfx/material-study/mix-carrier-grip-early.wav",
+      "attack": 0.007,
+      "seconds": 0.106,
+      "sha256": "6b87ec9957f07cefbb7a1d52e9767c116722a187db03e06f1ae6010c53d43503",
+      "sourceFile": "audio/sfx/material-study/mix-cardboard-grip.wav",
+      "sourceSha256": "620aca96f2ffceacc960dac81bd0a403790257d03022ab032bd315ebf0e8450b",
+      "cutSeconds": [
+        0,
+        0.106
+      ],
+      "filter": "anull",
+      "fadesSeconds": [
+        0.003,
+        0.03
+      ],
+      "shortRmsTargetDbFS": -24.5,
+      "gain": 1.0084134213314695,
+      "bakedFades": true
+    },
+    "carrier-off-floor-short": {
+      "id": "mix-carrier-off-floor-short",
+      "file": "audio/sfx/material-study/mix-carrier-off-floor-short.wav",
+      "attack": 0.06,
+      "seconds": 0.152,
+      "sha256": "3c10f1c69260d6e17ef1e2a5b7878c679ed1fc69c70ea7fc28b99566721d80ab",
+      "sourceFile": "audio/sfx/material-study/mix-cardboard-lift.wav",
+      "sourceSha256": "df87d1fb02b43871551f059234124dead2b7767528a912b30b5abf6a16013298",
+      "cutSeconds": [
+        0.071,
+        0.223
+      ],
+      "filter": "anull",
+      "fadesSeconds": [
+        0.009,
+        0.047
+      ],
+      "shortRmsTargetDbFS": -27.5,
+      "gain": 0.6974115551746175,
+      "bakedFades": true
+    },
+    "bag-lip-single": {
+      "id": "mix-bag-lip-single",
+      "file": "audio/sfx/material-study/mix-bag-lip-single.wav",
+      "attack": 0.074,
+      "seconds": 0.192,
+      "sha256": "01ecb61b3aae8af07b94e72a589266382108a6a25243fbb4b527d14b27b8f9c9",
+      "sourceFile": "audio/sfx/material-study/mix-bag-lip-flex.wav",
+      "sourceSha256": "ad0cccbae4e6ac2017bd5b6039f33c5af992886ad33ef2c47aa81469ca86c3a7",
+      "cutSeconds": [
+        0.199,
+        0.391
+      ],
+      "filter": "anull",
+      "fadesSeconds": [
+        0.012,
+        0.055
+      ],
+      "shortRmsTargetDbFS": -21.5,
+      "gain": 0.8956039710081389,
+      "bakedFades": true
+    },
+    "bag-settle-soft": {
+      "id": "mix-bag-settle-soft",
+      "file": "audio/sfx/material-study/mix-bag-settle-soft.wav",
+      "attack": 0.031,
+      "seconds": 0.139,
+      "sha256": "06a54f568b068307dfec306ef56512591a6c062c930b9927a805d7d0ca1c80f5",
+      "sourceFile": "audio/sfx/material-study/mix-bag-weight-settle.wav",
+      "sourceSha256": "b319311666510bb846c7c2efe3f0573c90f6e446bfcfc5bae309f011c7ce0b84",
+      "cutSeconds": [
+        0.014,
+        0.153
+      ],
+      "filter": "lowpass=f=1800",
+      "fadesSeconds": [
+        0.009,
+        0.048
+      ],
+      "shortRmsTargetDbFS": -37.5,
+      "gain": 0.6181900576172494,
+      "bakedFades": true
+    },
+    "carrier-last-step-tail": {
+      "id": "mix-carrier-last-step-tail",
+      "file": "audio/sfx/material-study/mix-carrier-last-step-tail.wav",
+      "attack": 0.1,
+      "seconds": 0.32,
+      "sha256": "081e7c3db3825d4305484f7531622d78398fa2514fc24a94baebe9c884fadd92",
+      "sourceFile": "audio/sfx/material-study/mix-wood-3.wav",
+      "sourceSha256": "4e349eab61eedec6f41a3761b2ffdde0fb3a8dd66d14d6986bda010acd03af95",
+      "tailFadeSeconds": [
+        0.18,
+        0.242
+      ],
+      "bakedFades": true
+    },
+    "atlas-to-table": {
+      "id": "mix-atlas-to-table",
+      "file": "audio/sfx/material-study/mix-atlas-to-table.wav",
+      "attack": 0.084,
+      "seconds": 0.3,
+      "sha256": "ec7f1ec74cfe44dabd949a0f82ac7124dfe865707f202fd07d2e19dcf0fbd68a",
+      "sourceFile": "assets/sfx/material-study/sources/sheyvan-putting-down-book-hq.mp3",
+      "sourceSha256": "5169160c1b7ef71bc7dbb4981a98ee5dfd0612a944bd609e9e8a046a16b4888e",
+      "cutSeconds": [
+        6.459,
+        6.759
+      ],
+      "filter": "highpass=f=55,lowpass=f=6900",
+      "fadesSeconds": [
+        0.009,
+        0.078
+      ],
+      "shortRmsTargetDbFS": -25.5,
+      "gain": 0.2183332598572473,
+      "bakedFades": true,
+      "sourceCreator": "Sheyvan",
+      "sourceTitle": "Putting Down Book",
+      "sourcePage": "https://freesound.org/people/Sheyvan/sounds/480891/",
+      "sourcePreview": "https://cdn.freesound.org/previews/480/480891_3248005-hq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "atlas-pickup": {
+      "id": "mix-atlas-pickup",
+      "file": "audio/sfx/material-study/mix-atlas-pickup.wav",
+      "attack": 0.042,
+      "seconds": 0.13,
+      "sha256": "0e844516f77eb94df3a7be973d771b172e7750002eef6a65f93facebf2437d91",
+      "sourceFile": "assets/sfx/material-study/sources/kevinpro-book-sounds-hq.mp3",
+      "sourceSha256": "1defd09b5ffb8b73791b7ebdbc561ca877ae87a112d2d0470424f8ca50062cf7",
+      "cutSeconds": [
+        0.372,
+        0.502
+      ],
+      "filter": "highpass=f=105,lowpass=f=4900",
+      "fadesSeconds": [
+        0.012,
+        0.037
+      ],
+      "shortRmsTargetDbFS": -33.5,
+      "gain": 4.606087965738964,
+      "bakedFades": true,
+      "sourceCreator": "kevinpro",
+      "sourceTitle": "Book Sounds",
+      "sourcePage": "https://freesound.org/people/kevinpro/sounds/382231/",
+      "sourcePreview": "https://cdn.freesound.org/previews/382/382231_3142833-hq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  }
+}

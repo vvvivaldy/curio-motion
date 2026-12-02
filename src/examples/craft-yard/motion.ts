@@ -14,18 +14,23 @@ export const placement = {start: 3.37, contact: 4.63, release: 4.92, free: 5.31}
 const destination: Vec3 = [137, worktable.top, 91];
 const moveToTable = createBackgroundWalk({start: .34, end: 3.30, steps: 6, route: straightLane([-64, 91], [76, 91])});
 const turnYard = Math.PI / 2;
+const sawKeys = [[.42, 0], [1.18, -22], [1.95, 22], [2.71, -22], [3.45, 18], [4.11, 1],
+  [5.27, 1], [6.04, -20], [6.76, 22], [7.53, -22], [8.29, 22], [9.05, 2]] as const;
+
+export const craftYardSawRuns = [[sawKeys[0][0], sawKeys[5][0]], [sawKeys[6][0], sawKeys[11][0]]] as const;
+export const craftYardSpitTurns = [[1.08, 3.67], [5.73, 8.10]] as const;
+export const craftYardFootContacts = moveToTable.contacts;
 
 export function sawAt(time: number) {
-  const keys = [[.42, 0], [1.18, -22], [1.95, 22], [2.71, -22], [3.45, 18], [4.11, 1],
-    [5.27, 1], [6.04, -20], [6.76, 22], [7.53, -22], [8.29, 22], [9.05, 2]] as const;
-  const offset = keys.slice(1).reduce((value, [end, x], i) => value + (x - keys[i][1]) * tween(time, keys[i][0], end), 0);
+  const offset = sawKeys.slice(1).reduce((value, [end, x], i) =>
+    value + (x - sawKeys[i][1]) * tween(time, sawKeys[i][0], end), 0);
   const centre = add3(sawCentre, [offset, 0, 0]);
   const handles = [add3(centre, [-sawHandleOffset, 3, 0]), add3(centre, [sawHandleOffset, 3, 0])] as const;
   return {centre, handles, offset};
 }
 
 export function spitAt(time: number) {
-  const angle = .83 + 2.62 * tween(time, 1.08, 3.67) + 3.22 * tween(time, 5.73, 8.10);
+  const angle = .83 + 2.62 * tween(time, ...craftYardSpitTurns[0]) + 3.22 * tween(time, ...craftYardSpitTurns[1]);
   const radial = (x: number, radius: number, phase = 0): Vec3 => [
     spitAxis[0] + x, spitAxis[1] + Math.cos(angle + phase) * radius,
     spitAxis[2] + Math.sin(angle + phase) * radius,

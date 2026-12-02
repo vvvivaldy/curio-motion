@@ -7,8 +7,8 @@ export const slewPivot:Vec3=[tower[0],340,tower[2]];
 export const cargoSize={halfWidth:36,halfDepth:27,height:52,eyeHeight:61};
 const firstYaw=.56,lastYaw=-.41,firstTravel=226,lastTravel=488;
 const cartDrop=9,hookDrop=13;
-export const craneBeats={pickup:39,lift:44,raised:73,travel:76,arrive:157,lower:166,
-  planted:198,release:211,parked:246} as const;
+export const craneBeats={hookApproach:11,pickup:39,lift:44,raised:73,travel:76,arrive:157,lower:166,
+  planted:198,release:211,cartBackoff:223,parked:246} as const;
 
 function pad(yaw:number,travel:number,top:number) {
   const [x,,z]=pointInFrame3(yawFrame3(slewPivot,yaw),[travel,0,0]);
@@ -21,7 +21,7 @@ export function cranePose(time:number) {
   const f=time*24;
   const track=tween(f,craneBeats.travel,craneBeats.arrive);
   const slew=mix(firstYaw,lastYaw,track);
-  const backoff=tween(f,223,craneBeats.parked);
+  const backoff=tween(f,craneBeats.cartBackoff,craneBeats.parked);
   const travel=mix(firstTravel,lastTravel,track)-36*backoff;
   const boom=yawFrame3(slewPivot,slew);
   const trolley=composeFrame3(boom,yawFrame3([travel,0,0],0));
@@ -30,7 +30,7 @@ export function cranePose(time:number) {
   const [source,destination]=pads;
   const pickupY=source.top+cargoSize.eyeHeight,placedY=destination.top+cargoSize.eyeHeight;
   const raisedY=184;
-  const attach=tween(f,11,craneBeats.pickup);
+  const attach=tween(f,craneBeats.hookApproach,craneBeats.pickup);
   const lift=tween(f,craneBeats.lift,craneBeats.raised);
   const lower=tween(f,craneBeats.lower,craneBeats.planted);
   const retreat=tween(f,craneBeats.release,craneBeats.parked);

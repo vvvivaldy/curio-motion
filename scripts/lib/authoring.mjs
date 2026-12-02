@@ -1,6 +1,8 @@
-import {readFile, readdir} from 'node:fs/promises';
+import {readFile, readdir, realpath} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve, relative, isAbsolute} from 'node:path';
+import {listedReferences} from './reference-inputs.mjs';
+import {referenceMediaType, validateReferenceComparisons} from './reference-timeline.mjs';
 export const stages=['model','blocking','motion','final'];
 export const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 export const json=async path=>JSON.parse(await readFile(path,'utf8'));
@@ -13,19 +15,22 @@ export async function snapshotFiles(files,read=readFile) {
   const records=await Promise.all([...new Set(files)].sort().map(async path=>({path,sha256:digest(await read(path))})));
   return {sha256:digest(JSON.stringify(records)),files:records};
 }
-// Image/export inputs only. Review policy has its own snapshot and does not force a new film.
+// Runtime inputs only. Review policy has its own snapshot and does not force a new film.
 export async function sourceSnapshot(read=readFile) {
   const files=['package.json','package-lock.json','vite.config.ts','scripts/render.mjs','scripts/tools.mjs'];
-  async function walk(dir) {
+  async function walk(dir, extension) {
     for(const entry of await readdir(dir,{withFileTypes:true})) {
-      const path=`${dir}/${entry.name}`;
-      if(entry.isDirectory())await walk(path);
-      else if(/\.tsx?$/.test(path))files.push(path);
+      const path=dir+'/'+entry.name;
+      if(entry.isDirectory())await walk(path,extension);
+      else if(extension.test(path))files.push(path);
     }
   }
-  await walk('src');return snapshotFiles(files,read);
+  await walk('src',/(?:\.tsx?$|^src\/examples\/sound-(?:stage|mix)-catalog\.json$)/);
+  await walk('public/audio',/\.(?:wav|ogg|mp3|flac|aac|m4a|opus|webm)$/i);
+  return snapshotFiles(files,read);
 }
-export const qaSnapshot=(read=readFile)=>snapshotFiles(['scripts/review.mjs','scripts/lib/authoring.mjs','scripts/lib/diagnostics.mjs'],read);
+export const qaSnapshot=(read=readFile)=>snapshotFiles(['scripts/review.mjs','scripts/lib/authoring.mjs','scripts/lib/diagnostics.mjs',
+  'scripts/lib/reference-inputs.mjs','scripts/lib/reference-timeline.mjs'],read);
 export const criterionId=c=>typeof c==='string'?c:c.id;
 export const criterionText=c=>typeof c==='string'?c:c.description;
 export const needsIndependentReview=(plan,stage)=>plan.independentReview?.stages.includes(stage)??false;
@@ -78,10 +83,28 @@ export function ffmpegFrameSelection(frames) {
 }
 export async function loadPlan(path) {
   const bytes=await readFile(projectPath(path)),plan=validatePlan(JSON.parse(bytes));
-  const inputBytes=await readFile(projectPath(plan.input)),input=JSON.parse(inputBytes),ref=input.reference;
-  if(ref?.runtimeUsage!==false)throw Error('Whole reference must be authoring-only');
-  const referenceBytes=await readFile(projectPath(ref.path));
-  if(digest(referenceBytes)!==ref.sha256)throw Error('Reference differs from pinned whole input');
+  const inputBytes=await readFile(projectPath(plan.input)),input=JSON.parse(inputBytes);
+  const additional=listedReferences(input,plan.input);
+  for(const reference of additional) {
+    if(typeof reference.id!=='string'||!/^[-a-z0-9]+$/.test(reference.id)||typeof reference.role!=='string'||!reference.role.trim()||
+      typeof reference.provenance!=='string'||!reference.provenance.trim()||reference.whole!==true)
+      throw Error('Listed reference needs an ID, role, provenance and whole media');
+  }
+  const primary=input.reference;
+  const declared=[...(primary===undefined?[]:[{...primary,id:'reference'}]),...additional];
+  if(!declared.length)throw Error('Whole reference must be authoring-only');
+  if(new Set(declared.map(reference=>reference.id)).size!==declared.length)throw Error('Duplicate reference ID');
+  const root=await realpath('.');
+  const references=await Promise.all(declared.map(async reference=>{
+    if(reference.runtimeUsage!==false)throw Error('Whole reference must be authoring-only');
+    const file=projectPath(reference.path);
+    const local=relative(root,await realpath(file));
+    if(!local||isAbsolute(local)||local.split(/[\\/]/)[0]==='..')throw Error('Whole reference escapes the project');
+    const referenceBytes=await readFile(file);
+    if(digest(referenceBytes)!==reference.sha256)throw Error(`Reference differs from pinned whole input: ${reference.id}`);
+    return {...reference,file,bytes:referenceBytes,mediaType:referenceMediaType(reference)};
+  }));
+  validateReferenceComparisons(plan,references);
   const actionFiles=plan.actionFiles??[];
   const actions=await Promise.all(actionFiles.map(async path=>({path,sha256:digest(await readFile(projectPath(path)))})));
   // New scaffolds pin the owner's original ACTION as well as the whole media.
@@ -96,7 +119,7 @@ export async function loadPlan(path) {
   }
   const [source,qa]=await Promise.all([sourceSnapshot(),qaSnapshot()]);
   const identityForSource=sha=>digest(JSON.stringify({source:sha,plan:digest(bytes),input:digest(inputBytes),actions}));
-  return {plan,input,source,qa,referenceBytes,identity:identityForSource(source.sha256),identityForSource};
+  return {plan,input,source,qa,references,identity:identityForSource(source.sha256),identityForSource};
 }
 export function validateDiagnostics(report,capture) {
   if(report.version!==1||report.sourceSha256!==capture.source.sha256||JSON.stringify(report.frames)!==JSON.stringify(capture.frames)||!Array.isArray(report.results))throw Error('Diagnostic source/frame mismatch');

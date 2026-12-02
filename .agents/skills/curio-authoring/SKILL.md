@@ -27,7 +27,7 @@ Read `authoring/<id>.agent.md` and `.plan.md`. Complete starter observations, as
 
 ## Establish the drawing before motion
 
-Inspect the whole reference. Separate visible facts from invented hidden views and requested substitutions. Decompose the visible scene into objects, contours, local frames, layer order, surface anchors and relationships: support, grip, containment, attachment, overlap and clearance. Match relationships to geometry the renderer consumes. Consult `docs/API.md` for current shared helpers; avoid separate approximate surfaces for drawing and contact diagnostics.
+Inspect the whole reference. Separate visible facts from invented hidden views and requested substitutions. For a short video, identify three action landmarks in the existing plan. For each landmark record its time in the whole reference, the visible timing or geometry to carry over, and the matching target frame. Compare the pairs after export. Identify original choices separately from observed details. Decompose the visible scene into objects, contours, local frames, layer order, surface anchors and relationships: support, grip, containment, attachment, overlap and clearance. Match relationships to geometry the renderer consumes. Consult `docs/API.md` for current shared helpers; avoid separate approximate surfaces for drawing and contact diagnostics.
 
 Draw held control poses at useful views and action extremes first: whole silhouette, characteristic anatomy, continuous hands, feet, props and readable environment. Specify a visible criterion for every requested action and emotion. Review native full frames against the whole reference before transitions. Passing pose/contact reports cannot approve a poorly drawn model.
 
@@ -62,6 +62,10 @@ Check the signed elbow/knee branch in its authored shoulder/hip frame. A target 
 At action boundaries compare orientations and corresponding actual contour/mesh vertices as well as anchor positions. A stationary head origin can hide a large rotation jump. Capture the adjacent frames around takeoff, contact and controller changes; a geometry check that only compares roots and endpoints is insufficient.
 
 For floor/seat support inspect actual foot/paw contours or volumes and the knee/shin/pelvis clearance, not only the endpoint/contact flag. Require a clean action view and, when ambiguous, the same pose from a diagnostic side. If knee versus foot or elbow versus hand remains unclear in the main view, keep the criterion OPEN. Front/back prop materials follow the surface normal and actual projection ray, including camera elevation. Paint facial details on the real surface; they must not cut under its shell or show through its back.
+
+Use **Проверка кадра** in the standalone Player to open a local note by frame. Check the clean frame and the geometry overlay when the scene supplies it. The same note file can be opened locally to return to the reported frame.
+
+For recorded action sound, mark actual contact frames and the material before choosing one-shots from the sound catalog. Keep the audible attack on the contact, check surface changes from the final video, and regenerate the MP4 after replacing a recording. The wood-to-tile box transfer is a small example of this workflow.
 
 Repair a small failing pose and its dangerous neighbors first. Send exact clean native evidence to a separate reviewer before repeating a large capture or exporting the full film. Diagnostics clarify the same pose after the clean image; colored joints and passing geometry cannot approve a confusing drawing. A final acceptance claim must distinguish frames inspected, continuous playback actually observed, and audio actually heard.
 

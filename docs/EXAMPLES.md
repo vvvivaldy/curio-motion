@@ -46,6 +46,7 @@
 | Робот с лейкой, V2 | `amber-robot` / `AmberRobot` | [Фильм](assets/amber-robot-v2.mp4), [повторное использование API](REUSE.md) |
 | Обезьяна на эскалаторе, V5 | `pink-monkey` / `PinkMonkey` | [Фильм](assets/demo-v5.mp4) |
 | Перенос коробки | `ivory-carrier` / `IvoryCarrier` | Живая сцена и экспорт из исходников; готовый фильм не включён |
+| Перенос коробки со звуком | `carrier-surface-sound` / `CarrierSurfaceSound` | Дерево и плитка, постановка на деревянную скамью. Для экспорта укажите `RENDER_AUDIO_CODEC=aac`. |
 
 Открывай `/player.html?example=<имя>` для живой сцены или `/viewer.html?example=<имя>` для сохранённого фильма. Значения инфографики 12/18/30 — учебные. Немой `human-chair-v3.mp4` сохранён как технический baseline команд записанного звука и стилей, отдельно от звуковой версии.
 

@@ -2,7 +2,7 @@
 
 **Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию; Remotion управляет кадрами, живым просмотром и экспортом MP4.
 
-Это исходники **Curio Motion 2.0.0**. [Переход с 1.x](docs/MIGRATION_2_RU.md) · [Выпуск 2.0.0 и архив исходников](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.0.0) · [English](README.md) · [Документация](docs/README.md)
+Это исходная поставка **Curio Motion 2.1.0**. [Что нового и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
 
 ## Запуск
 

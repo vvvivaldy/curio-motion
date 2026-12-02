@@ -15,8 +15,11 @@ export const doorLeafBounds:{lo:Vec3;hi:Vec3}={lo:[0,bottom,0],hi:[width,top,11]
 const hingeHeights=[52,193] as const;
 const rim={color:0x534e3f,width:1.65};
 
+export const workshopDoorTiming = {open:[15,65], close:[87,129]} as const;
+
 export function workshopDoorPose(time:number) {
-  const opening=tween(time,15/24,65/24),closing=tween(time,87/24,129/24);
+  const {open,close}=workshopDoorTiming;
+  const opening=tween(time,open[0]/24,open[1]/24),closing=tween(time,close[0]/24,close[1]/24);
   const angle=1.12*(opening-closing);
   const camera={x:mix(-64,27,tween(time,.15,5.65)),y:156,z:-606,focal:664};
   const leaf=yawFrame3(hinge,angle);

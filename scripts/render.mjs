@@ -5,8 +5,13 @@ import { resolve, join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { findTool } from './tools.mjs';
 import { sourceSnapshot, digest } from './lib/authoring.mjs';
+import {readSoundChoice, soundChoicePath} from './lib/local-sound-choices.mjs';
 const browserExecutable = findTool('chrome');
 const compositionId = process.env.COMPOSITION_ID ?? 'PinkMonkey';
+const choiceFile = process.env.SOUND_CHOICE_FILE;
+const soundChoice = process.env.SOUND_USE_ORIGINAL === '1' ? null :
+  await readSoundChoice(choiceFile || soundChoicePath(process.cwd(), compositionId), compositionId, !choiceFile);
+const inputProps = soundChoice ? {soundChoice} : {};
 const audioCodec=process.env.RENDER_AUDIO_CODEC;
 if(audioCodec!==undefined&&audioCodec!=='aac')throw Error('RENDER_AUDIO_CODEC supports aac for the current MP4 sound trial');
 const fileStem = compositionId.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
@@ -24,7 +29,7 @@ try {
   const started = performance.now();
   const serveUrl = await bundle({ entryPoint: resolve('src/remotion/Root.tsx'), outDir: join(temporary, 'bundle') });
   const bundleMs = performance.now() - started;
-  const options = { serveUrl, browserExecutable, chromiumOptions: { gl: 'swangle' },
+  const options = { serveUrl, browserExecutable, inputProps, chromiumOptions: { gl: 'swangle' },
     onBrowserLog: log => { if (log.type === 'error') events.pageErrors.push(log.text); } };
   const composition = await selectComposition({ ...options, id: compositionId });
   if(frameRange&&frameRange[1]>=composition.durationInFrames)throw Error('Excerpt exceeds composition frame bounds');
@@ -37,7 +42,7 @@ try {
   if ((await sourceSnapshot()).sha256 !== source.sha256) throw new Error('Source changed during export; rerender before review');
   if (events.pageErrors.length) throw new Error(`Browser errors: ${events.pageErrors.join('; ')}`);
   await writeFile(frameRange?`qa/${compositionId}-excerpt-${frameRange[0]}-${frameRange[1]}.json`:(compositionId === 'PinkMonkey' ? 'qa/remotion-render.json' : `qa/${compositionId}-render.json`), JSON.stringify({ version:2, sourceSchema:'image-export-v2', method: frameRange?'official @remotion/renderer renderMedia excerpt (QA only)':'official @remotion/renderer renderMedia',
-    sourceSha256: source.sha256, outputSha256: digest(await readFile(output)), output,
+    sourceSha256: source.sha256, ...(soundChoice && {soundChoice}), outputSha256: digest(await readFile(output)), output,
     composition: composition.id, frames: frameRange?frameRange[1]-frameRange[0]+1:composition.durationInFrames, ...(frameRange?{frameRange,compositionFrames:composition.durationInFrames}:{}), fps: composition.fps,
     width: composition.width, height: composition.height, bundleMs, renderMediaMs: performance.now() - renderStart,
     concurrency: 1, ...(audioCodec?{audioCodec}:{}), platform: process.platform, ...events,

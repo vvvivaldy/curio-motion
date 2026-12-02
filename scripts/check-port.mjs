@@ -25,6 +25,7 @@ try {
   // The opt-in sound wrapper must preserve the direct Pixi picture exactly.
   specs.push({...specs[0],key:'human-chair-sound'});
   specs.push({...specs[0],key:'human-chair-sound-v2'});
+  specs.push({...specs.find(spec=>spec.key==='ivory-carrier'),key:'carrier-surface-sound'});
   for(const key of ['human-chair-ink','human-chair-paper'])specs.push({...specs[0],key});
   // Actual new frame ranges and risky neighbors; never reuse old348-frame keys.
   for(const [key,last,events]of [
@@ -50,6 +51,47 @@ try {
   }
   // New examples can use their explicit authoring evidence instead of adding
   // another private frame list here. Existing regression tracks stay intact.
+  // Sound variants reuse the base picture and its authored review frames.
+  const soundBases = {
+    'carrier-material-sound': 'ivory-carrier',
+    'carrier-material-room-sound': 'ivory-carrier',
+    'amber-robot-25d-sound': 'amber-robot-25d',
+    'river-sampling-sound': 'river-sampling',
+    'yard-crane-sound': 'yard-crane',
+    'window-gust-sound': 'window-gust',
+    'rain-station-sound': 'rain-station',
+    'craft-yard-sound': 'craft-yard',
+    'case-transfer-sound': 'case-transfer',
+    'stone-yard-sound': 'stone-yard',
+    'voice-mix-sound': 'yard-crane',
+    'workshop-door-sound': 'workshop-door',
+    'morning-delivery-sound': 'morning-delivery',
+    'bookbinder-workshop-sound': 'bookbinder-workshop-finish',
+    'bookbinder-workshop-sound-flat': 'bookbinder-workshop-finish',
+    'delivery-infographic-sound': 'delivery-infographic',
+  };
+  if(process.env.EXAMPLE==='space-cut-sound'){
+    const keys=[0,113,114,119,120,125,126,131,159,164,193,196,277,284];
+    specs.push({key:'space-cut-sound',keys,frames:[...keys,...keys.slice().reverse(),284,0],
+      expectedSettings:{width:960,height:540,fps:24,durationInFrames:285}});
+  }
+  for (const [key,height] of [['delivery-infographic-data',660],['delivery-infographic-eight',800]]) {
+    if(process.env.EXAMPLE!==key) continue;
+    const keys=[0,14,32,34,35,69,101,102,110,111,119,126,153,162,183,195,216,287];
+    specs.push({key,keys,frames:[...keys,287,0,119,35,216,0],
+      expectedSettings:{width:960,height,fps:24,durationInFrames:288}});
+  }
+  if(process.env.EXAMPLE in soundBases){
+    const key=process.env.EXAMPLE,base=soundBases[key];
+    const existing=specs.find(spec=>spec.key===base);
+    if(existing) specs.push({...existing,key});
+    else {
+      const plan=validatePlan(JSON.parse(await readFile(`authoring/${base}.json`,'utf8')));
+      const last=plan.settings.durationInFrames-1;
+      const keys=[...new Set([0,last,...sampleFrames(plan,'final')])].sort((a,b)=>a-b);
+      specs.push({key,keys,frames:[...keys,...keys.slice().reverse(),last,0],expectedSettings:plan.settings});
+    }
+  }
   if(process.env.EXAMPLE&&!specs.some(s=>s.key===process.env.EXAMPLE)){
     const key=process.env.EXAMPLE;
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key))throw Error('Unknown EXAMPLE');

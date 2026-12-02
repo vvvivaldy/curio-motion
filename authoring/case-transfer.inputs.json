@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/case-transfer/whole.mp4",
+    "sha256": "d38de97c1ede088e42da6d30efc010a7cae56c2a67e0a8c769811b64483baeb0",
+    "provenance": "Цельный локальный показ 24, переплётчик и атлас. Контроль порядка жеста.",
+    "mediaType": "video/mp4",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/case-transfer.action.txt",
+    "sha256": "49a584d0afe0a4f695ea6bf17e7565702e78a975bf5f6d3615c8c59cd4c3d4d3",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

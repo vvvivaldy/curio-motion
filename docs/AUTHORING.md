@@ -25,6 +25,9 @@ Check the **finished outline**, not just the bone/contact anchor. A thick round 
 
 For an infographic, inspect the whole frame and measure the rendered bars against the supplied values, common zero and scale. Check labels, totals, sequence and the final still interval separately; passing character/contact tests does not validate a chart. In a fresh-author trial, preserve both the first completed output and the author's own early failures. A separate reviewer records visible findings before reading the author's explanation; repairs remain a separate version.
 
+Для столбцов с заменяемыми данными используйте [учебные наборы диаграммы](../src/examples/delivery-infographic/chart-samples.ts). Укажите заголовок, единицу, источник, `ru-RU` или `en-US`, затем от одной до восьми категорий с уникальными ID и конечными числами. В Player откройте `delivery-infographic-data` или `delivery-infographic-eight`. Оба показы используют [одну сцену](../src/examples/delivery-infographic/chart-scene.ts). Отрицательное значение идёт ниже общей линии нуля, а точное число стоит рядом с полной подписью под графиком. Если масштаб делает число меньше одного пикселя по высоте, подпись всё равно показывает исходное значение. В проверку входят исходные данные 12, 18, 30, знаки, дроби, нули, ничья, большие числа и ошибки ввода.
+
+
 For a two-handed interaction, inspect each full shoulder–elbow–wrist chain and the upper-arm direction relative to the torso at the action extremes **and every frame of the risky transfer**. The courier trial initially passed grip/containment while the elbow visibly looped up to the eye; that review conclusion was withdrawn after owner feedback. A passing contact report must not override an implausible shoulder. When a turn needs a different grip, show a supported release/regrip sequence instead of keeping incompatible hand anchors attached.
 
 ## The passes
@@ -73,7 +76,7 @@ For PinkMonkey use `authoring/pink-monkey.json`, `COMPOSITION_ID=PinkMonkey`, it
 
 `render.mjs` records the image/export source hash and exported-film hash and rejects source changes or browser errors during export. Final capture rejects a different/stale film receipt. `--check` rejects stale source/input/plan fingerprints, changed/missing artifacts, absent frames/playback and unfinished visual reviews, then writes `delivery.json`. This checks evidence integrity and recorded decisions; it cannot determine artistic quality or prove someone watched the film.
 
-Image/export identity includes all `src/**/*.ts(x)`, package files, Vite configuration, `scripts/render.mjs` and `scripts/tools.mjs`. QA policy has a separate recorded snapshot of `scripts/review.mjs`, `scripts/lib/authoring.mjs` and `scripts/lib/diagnostics.mjs`. Editing only those QA tools does not force a new MP4: rerun the delivery check under the current validator. Geometry/export changes invalidate image identity; input, ACTION or plan changes invalidate capture identity. A scene diagnostic module under `src/` is also source-hashed. Schema changes or newly required evidence can still require new captures; separating hashes does not bypass validation.
+Export identity includes all `src/**/*.ts(x)`, recordings under `public/audio`, package files, Vite configuration, `scripts/render.mjs` and `scripts/tools.mjs`. QA policy has a separate recorded snapshot of `scripts/review.mjs`, `scripts/lib/authoring.mjs` and `scripts/lib/diagnostics.mjs`. Editing only those QA tools does not force a new MP4: rerun the delivery check under the current validator. Geometry/export changes invalidate image identity; input, ACTION or plan changes invalidate capture identity. A scene diagnostic module under `src/` is also source-hashed. Schema changes or newly required evidence can still require new captures; separating hashes does not bypass validation.
 
 `qa/` remains local and ignored. Promote a small selected comparison and a concise review summary to `docs/reviews/`, and update documentation media only after review. Keep earlier approved films/reference files. Do not copy the entire QA workspace into Git.
 
@@ -110,6 +113,38 @@ Use a concrete row for every material failure: **film/version → frame/time →
 The first exercise found robot elbow flips at f78→79 and f197→198, plus a near-reversed wrist. Reviewing the first repair also exposed a spout/leaf intersection; staging was repaired and stale evidence was recaptured. [The process review](https://github.com/vvvivaldy/curio-motion/blob/v1.0.0/docs/reviews/process/README.md) compares actual old/new film frames. The shared planar solver preserves a chosen bend side and rejects wrist/extension violations without moving the held contact. The example places the can within reach and tips around its handle; anatomy, staging and timing remain authored.
 
 This is a first process validation on two known examples. It does not measure unseen-reference generation quality, improve a model's weights or prove a success rate. Such a claim needs held-out tasks and repeated trials with recorded repairs; none were run here.
+
+## Compare separate reference inputs
+
+An authoring manifest can keep the existing `reference` object or list whole inputs
+in `references`. Each list item supplies a unique lowercase `id`, a `role` such as
+motion, camera or appearance, `path`, `sha256`, `provenance`, `whole: true`, and
+`runtimeUsage: false`. Omit `distribution` to keep an item local. Use `public`
+only with permission to redistribute that file. The legacy input is selectable as
+`reference` when both fields are present.
+
+Add `referenceComparisons` to the authoring plan. Capture each `targetFrame` in
+the stages where the pair needs review. For example:
+
+```json
+{
+  "referenceId": "camera",
+  "sourceFrame": 74,
+  "targetFrame": 48,
+  "shot": "outbound camera move",
+  "observation": "The near post moves farther than the background.",
+  "transfer": "Keep the ordering of the movements. Set distances in the new room."
+}
+```
+
+Source frame numbers are zero-based decoded indices. Video comparison uses
+presentation timestamps from an installed FFprobe on PATH or `FFPROBE_PATH`.
+It also uses FFmpeg to capture the matching source frame. Mark an unresolved video
+position with `sourceTimeUnknown` and a reason. Still images have no source
+time. The optional `shot` label records which side of a cut a sample comes
+from. The report displays the original and the exported frame side by side,
+retains the declared observations, and hashes the comparisons with other
+evidence. The whole reference and comparison captures stay in local QA.
 
 ## Independent video input
 

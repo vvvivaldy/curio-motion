@@ -13,8 +13,12 @@ export const pours = [
 ] as const;
 type Pour = typeof pours[number];
 
+export const canLiftWindow = [2.1, 3.10] as const;
+export const canReturnWindow = [6.50, 7.1] as const;
+export const canReturnTime = canReturnWindow[1];
+
 export function wateringCan(time: number): LocalFrame2D {
-  const lift = tween(time, 2.1, 3.10) * (1 - tween(time, 6.50, 7.1));
+  const lift = tween(time, ...canLiftWindow) * (1 - tween(time, ...canReturnWindow));
   const angle = pours.reduce((sum, pour) => sum + pour.angle
     * tween(time, pour.tiltStart, pour.tiltEnd) * (1 - tween(time, pour.levelStart, pour.levelEnd)), 0);
   return attachAnchor({origin: [0, 0], angle, scale: 1}, canAnchors.grip,

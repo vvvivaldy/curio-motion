@@ -30,6 +30,7 @@ function gateLane(from: Point2, to: Point2) {
 }
 const towardGate = createBackgroundWalk({start: .22, end: 3.27, steps: 9, route: straightLane([-319, 139], mainRest)});
 const throughGate = createBackgroundWalk({start: 4.98, end: 9.70, steps: 12, route: gateLane(mainRest, [405, 139])});
+export const rainStationMainFootfalls = [...towardGate.contacts, ...throughGate.contacts];
 const queueApproach = createBackgroundWalk({start: .84, end: 4.46, steps: 10, route: straightLane([-478, 139], queueRest)});
 const queuePass = createBackgroundWalk({start: 7.03, end: 10.72, steps: 10, route: gateLane(queueRest, [183, 139])});
 export const bypassWalk = createBackgroundWalk({start: .47, end: 11.43, steps: 22, route: u => [

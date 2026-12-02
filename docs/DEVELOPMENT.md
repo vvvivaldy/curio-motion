@@ -105,3 +105,45 @@ Record environment, commands, actual exported files, blockers and any undocument
 - **Missing/stale package manifest:** `verify:package` is for the exact packaged payload; a source checkout may have no manifest, and intentional edits require a newly generated one when repackaging. It is not a development build failure.
 
 macOS browser rendering has been exercised. Linux CI tests installation/types/numerical behavior/build; Windows/Linux browser rendering remains unverified. Exact raster hashes vary by browser/GPU. For visual changes inspect actual contour continuity, both limb chains, grips, supports and dangerous neighbors in the final MP4. Record frames inspected, observed continuous playback and audio actually heard separately. [Architecture](ARCHITECTURE.md), [API](API.md), [AUTHORING](AUTHORING.md) and [local skill](../.agents/skills/curio-authoring/SKILL.md) provide deeper details.
+
+## Локальная проверка кадра
+
+После `npm ci` запустите `npm run dev` и откройте
+`http://127.0.0.1:4176/player.html?example=amber-robot-25d`.
+
+1. Нажмите **Проверка кадра**. Player остановится. Введите номер кадра и
+   нажмите **Перейти**, либо уточните позицию кнопками **−1** и **+1**.
+2. Нажмите **Отметить на картинке**, поставьте точку, напишите правку и
+   нажмите **Сохранить правку**. Поле **До кадра** задаёт конец диапазона
+   включительно. Пустое поле оставляет правку на одном кадре.
+3. Нажмите **Скачать замечания**. На том же фильме в другом профиле откройте
+   **Проверка кадра → Открыть файл** и выберите сохранённый JSON. Нажатие на
+   номер откроет кадр с точкой. Файл содержит версию фильма, шкалу, текст
+   и координаты точки относительно изображения.
+
+Разметка робота показывает хват, положение носика, зазор над уровнем скамьи
+и состояние струи. **След носика** показывает последние 12 кадров.
+Кнопка **На весь экран** сохраняет метку поверх картинки. Старые JSON без
+идентификатора отмечаются подписью **Без версии фильма**. При совпадении
+идентификатора правки с различным содержимым до выбора доступны оба текста.
+Скачивание работает при выключенном локальном хранилище браузера.
+
+Для готовой статической сборки запустите `npm run build` и раздайте каталог
+`dist` обычным локальным HTTP-сервером. При встраивании используйте URL
+той же поставки и разрешите полноэкранный режим:
+
+```html
+<iframe src="./player.html?example=amber-robot-25d"
+  title="Проверка кадра Янтарного робота" allowfullscreen
+  style="width:100%;height:900px;border:0"></iframe>
+```
+
+Разметка и правки хранятся на стороне Player. Обычный экспорт MP4
+содержит чистую картинку.
+
+В сцене `carrier-material-sound` включите **Шаги и покрытия** в проверке
+кадра. Цветные метки показывают опорные подошвы. Кнопки под картинкой ведут
+к моментам контакта. У каждого отображается фактический WAV, который
+использует композиция. Когда подошва пересекает стык, покрытие для звука
+определяет центр её опорной части. Для перехода к атакам и изоляции слоёв
+можно открыть **Проверка звука**.
