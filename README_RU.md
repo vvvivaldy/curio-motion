@@ -1,3 +1,5 @@
+![Curio Motion](docs/assets/header-films.jpg)
+
 # Curio Motion
 
 **Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию; Remotion управляет кадрами, живым просмотром и экспортом MP4.

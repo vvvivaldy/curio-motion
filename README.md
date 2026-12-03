@@ -1,4 +1,4 @@
-![Curio Motion](docs/assets/header.svg)
+![Curio Motion](docs/assets/header-films.jpg)
 
 # Curio Motion
 
