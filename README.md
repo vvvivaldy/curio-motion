@@ -1,4 +1,4 @@
-![Curio Motion](docs/assets/header.svg)
+![Curio Motion](docs/assets/header-films.jpg)
 
 # Curio Motion
 
@@ -24,17 +24,42 @@ At the address printed by Vite, open `/player.html?example=bookbinder-workshop-f
 
 ### Animated shorts
 
-Five shorts made with Curio Motion. Select a frame or title to open its English MP4. If GitHub shows a download page, choose **View raw**.
+#### Featured shorts
 
-| Preview | Film | Model |
-| --- | --- | --- |
-| [<img src="docs/assets/short-films/shadow-on-break.jpg" width="216" alt="A musician facing his shadow on a bench">](docs/assets/short-films/shadow-on-break.mp4) | **[The Shadow’s on a Break](docs/assets/short-films/shadow-on-break.mp4)** · 24 s<br>A street musician’s shadow takes a seat, then taps out a rhythm for the two of them. | GPT-6.2 Astra Extra High |
-| [<img src="docs/assets/short-films/spare-moon.jpg" width="216" alt="A crab lifting a pearl toward an anglerfish">](docs/assets/short-films/spare-moon.mp4) | **[Spare Moon](docs/assets/short-films/spare-moon.mp4)** · 26 s<br>A crab finds a glowing pearl and offers it to an anglerfish whose light has gone out. | GPT-6.2 Astra Extra High |
-| [<img src="docs/assets/short-films/last-lantern.jpg" width="216" alt="A moth carrying an ember to the lighthouse">](docs/assets/short-films/last-lantern.mp4) | **[The Last Lantern](docs/assets/short-films/last-lantern.mp4)** · 26 s<br>A moth carries an ember across a stormy sea to relight a lighthouse. | GPT-6.2 Astra High |
-| [<img src="docs/assets/short-films/midnight-toast.jpg" width="216" alt="A small robot beside an enormous red toaster">](docs/assets/short-films/midnight-toast.mp4) | **[Midnight Toast](docs/assets/short-films/midnight-toast.mp4)** · 23 s<br>A tiny robot rushes across the rooftops with a battery. Its mission ends at the kitchen toaster. | GPT-6.2 Astra High |
-| [<img src="docs/assets/short-films/lights-out.jpg" width="216" alt="A firefly reaches for the lamp chain">](docs/assets/short-films/lights-out.mp4) | **[Lights Out!](docs/assets/short-films/lights-out.mp4)** · 20 s<br>A firefly switches off the bedside lamp, only to discover one more light keeping it awake. | GPT-6.2 Astra Extra High |
+**The Shadow’s on a Break** · 24 s · GPT-6.2 Astra Extra High
+
+A street musician’s shadow takes a seat, then taps out a rhythm for the two of them.
+
+https://github.com/user-attachments/assets/b4c07a80-594a-458b-9581-b6a2ddf9340e
+
+**Lights Out!** · 20 s · GPT-6.2 Astra Extra High
+
+A firefly switches off the bedside lamp, only to discover one more light keeping it awake.
+
+https://github.com/user-attachments/assets/c59edb23-0d16-465f-8fec-a00641c37938
+
+#### More shorts
+
+**Spare Moon** · 26 s · GPT-6.2 Astra Extra High
+
+A crab finds a glowing pearl and offers it to an anglerfish whose light has gone out.
+
+https://github.com/user-attachments/assets/0b45b2cf-4fa6-4aa1-b473-6ec600f26e9c
+
+**The Last Lantern** · 26 s · GPT-6.2 Astra High
+
+A moth carries an ember across a stormy sea to relight a lighthouse.
+
+https://github.com/user-attachments/assets/561c1d3a-5719-42a5-bbe7-0dc780be49e5
+
+**Midnight Toast** · 23 s · GPT-6.2 Astra High
+
+A tiny robot rushes across the rooftops with a battery. Its mission ends at the kitchen toaster.
+
+https://github.com/user-attachments/assets/deb24d37-162a-413d-8620-608d32dfbb08
 
 [Music and sound credits](docs/assets/short-films/CREDITS.md)
+
 
 ### Showcase reels
 
