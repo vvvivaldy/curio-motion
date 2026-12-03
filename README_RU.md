@@ -30,13 +30,13 @@ npm run dev
 
 Тень уличного музыканта садится на скамейку и отбивает для него ритм.
 
-[У тени перерыв](docs/assets/short-films/shadow-on-break.mp4)
+https://github.com/user-attachments/assets/b4c07a80-594a-458b-9581-b6a2ddf9340e
 
 **Отбой!** · 20 с · GPT-6.2 Astra Extra High
 
 Светляк выключает лампу у кровати и обнаруживает ещё один свет, который мешает ему заснуть.
 
-[Отбой!](docs/assets/short-films/lights-out.mp4)
+https://github.com/user-attachments/assets/c59edb23-0d16-465f-8fec-a00641c37938
 
 #### Другие мультфильмы
 
@@ -44,19 +44,19 @@ npm run dev
 
 Краб подбирает светящуюся жемчужину и несёт её рыбе-удильщику с погасшим огоньком.
 
-[Запасная луна](docs/assets/short-films/spare-moon.mp4)
+https://github.com/user-attachments/assets/0b45b2cf-4fa6-4aa1-b473-6ec600f26e9c
 
 **Последний фонарь** · 26 с · GPT-6.2 Astra High
 
 Мотылёк несёт искру сквозь шторм, чтобы снова зажечь маяк.
 
-[Последний фонарь](docs/assets/short-films/last-lantern.mp4)
+https://github.com/user-attachments/assets/561c1d3a-5719-42a5-bbe7-0dc780be49e5
 
 **Ночной тост** · 23 с · GPT-6.2 Astra High
 
 Маленький робот мчится с батарейкой по крышам. Конечная точка его маршрута — кухонный тостер.
 
-[Ночной тост](docs/assets/short-films/midnight-toast.mp4)
+https://github.com/user-attachments/assets/deb24d37-162a-413d-8620-608d32dfbb08
 
 [Музыка и звуковые эффекты](docs/assets/short-films/CREDITS.md)
 
