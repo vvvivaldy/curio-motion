@@ -24,17 +24,42 @@ npm run dev
 
 ### Короткометражные мультфильмы
 
-Пять фильмов на Curio Motion. Нажмите на кадр или название, чтобы открыть английский MP4. Если GitHub покажет страницу скачивания, нажмите **View raw**.
+#### Флагманские мультфильмы
 
-| Кадр | Фильм | Модель |
-| --- | --- | --- |
-| [<img src="docs/assets/short-films/shadow-on-break.jpg" width="216" alt="Музыкант и его тень на скамейке">](docs/assets/short-films/shadow-on-break.mp4) | **[У тени перерыв](docs/assets/short-films/shadow-on-break.mp4)** · 24 с<br>Тень уличного музыканта садится на скамейку и отбивает для него ритм. | GPT-6.2 Astra Extra High |
-| [<img src="docs/assets/short-films/spare-moon.jpg" width="216" alt="Краб поднимает жемчужину к рыбе-удильщику">](docs/assets/short-films/spare-moon.mp4) | **[Запасная луна](docs/assets/short-films/spare-moon.mp4)** · 26 с<br>Краб подбирает светящуюся жемчужину и несёт её рыбе-удильщику с погасшим огоньком. | GPT-6.2 Astra Extra High |
-| [<img src="docs/assets/short-films/last-lantern.jpg" width="216" alt="Мотылёк с искрой возле маяка">](docs/assets/short-films/last-lantern.mp4) | **[Последний фонарь](docs/assets/short-films/last-lantern.mp4)** · 26 с<br>Мотылёк несёт искру сквозь шторм, чтобы снова зажечь маяк. | GPT-6.2 Astra High |
-| [<img src="docs/assets/short-films/midnight-toast.jpg" width="216" alt="Маленький робот возле большого красного тостера">](docs/assets/short-films/midnight-toast.mp4) | **[Ночной тост](docs/assets/short-films/midnight-toast.mp4)** · 23 с<br>Маленький робот мчится с батарейкой по крышам. Конечная точка его маршрута — кухонный тостер. | GPT-6.2 Astra High |
-| [<img src="docs/assets/short-films/lights-out.jpg" width="216" alt="Светляк тянется к цепочке лампы">](docs/assets/short-films/lights-out.mp4) | **[Отбой!](docs/assets/short-films/lights-out.mp4)** · 20 с<br>Светляк выключает лампу у кровати и обнаруживает ещё один свет, который мешает ему заснуть. | GPT-6.2 Astra Extra High |
+**У тени перерыв** · 24 с · GPT-6.2 Astra Extra High
+
+Тень уличного музыканта садится на скамейку и отбивает для него ритм.
+
+[У тени перерыв](docs/assets/short-films/shadow-on-break.mp4)
+
+**Отбой!** · 20 с · GPT-6.2 Astra Extra High
+
+Светляк выключает лампу у кровати и обнаруживает ещё один свет, который мешает ему заснуть.
+
+[Отбой!](docs/assets/short-films/lights-out.mp4)
+
+#### Другие мультфильмы
+
+**Запасная луна** · 26 с · GPT-6.2 Astra Extra High
+
+Краб подбирает светящуюся жемчужину и несёт её рыбе-удильщику с погасшим огоньком.
+
+[Запасная луна](docs/assets/short-films/spare-moon.mp4)
+
+**Последний фонарь** · 26 с · GPT-6.2 Astra High
+
+Мотылёк несёт искру сквозь шторм, чтобы снова зажечь маяк.
+
+[Последний фонарь](docs/assets/short-films/last-lantern.mp4)
+
+**Ночной тост** · 23 с · GPT-6.2 Astra High
+
+Маленький робот мчится с батарейкой по крышам. Конечная точка его маршрута — кухонный тостер.
+
+[Ночной тост](docs/assets/short-films/midnight-toast.mp4)
 
 [Музыка и звуковые эффекты](docs/assets/short-films/CREDITS.md)
+
 
 ### Демонстрационные подборки
 
