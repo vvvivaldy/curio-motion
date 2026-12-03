@@ -24,7 +24,7 @@ At the address printed by Vite, open `/player.html?example=bookbinder-workshop-f
 
 ### Animated shorts
 
-Five shorts made with Curio Motion. Select a frame to watch the English version.
+Five shorts made with Curio Motion. Select a frame or title to open its English MP4. If GitHub shows a download page, choose **View raw**.
 
 | Preview | Film | Model |
 | --- | --- | --- |
