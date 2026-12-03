@@ -1,3 +1,5 @@
+import {lanternFlightScene} from './lantern-flight/scene';
+import {lanternScreenSound,lanternRoomSound} from './lantern-flight/sound';
 import {greenhouseVentScene} from './greenhouse-vent/scene';
 import {craftYardScene} from './craft-yard/scene';
 import {caseTransferScene} from './case-transfer/scene';
@@ -77,6 +79,8 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'lantern-flight':{...entry('LanternFlight',lanternFlightScene),...lanternScreenSound},
+ 'lantern-flight-room':{...entry('LanternFlightRoom',lanternFlightScene),...lanternRoomSound},
  'workshop-door':entry('WorkshopDoor',workshopDoorScene),
  'workshop-door-sound':{...entry('WorkshopDoorSound',workshopDoorScene),Component:WorkshopDoorSound},
  'window-gust':entry('WindowGust',windowGustScene),

@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/lantern-flight/whole.svg",
+    "sha256": "e657280ddf047ac448dac64e5db3ba43ee647ffb8cdc862432df363b18ba3b41",
+    "provenance": "Original concept drawing created for Lantern Flight; no third-party artwork.",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/lantern-flight.action.txt",
+    "sha256": "63a2f2fbc4aaeed8a816849bbeab071918f1362798c7ae3823047a041ace34bf",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

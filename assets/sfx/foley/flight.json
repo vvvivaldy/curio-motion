@@ -1,0 +1,44 @@
+[
+  {
+    "id": "bee",
+    "author": "TheKingOfGeeks360",
+    "page": "https://freesound.org/people/TheKingOfGeeks360/sounds/846433/",
+    "evidence": "Western honeybee recorded on an LG Stylus 2022.",
+    "preview": "https://cdn.freesound.org/previews/846/846433_15895934-lq.mp3",
+    "sourceSha256": "c5c80ff8580de05a438b025b0e4e5765f3a7ae8364d561a108ff5d2168d6858d",
+    "start": 0.1,
+    "sha256": "d88ccd6777e9d12bea81991cd13b76acc6eb226a06b6e4bf81f3240eb51b07b9",
+    "action": "fly",
+    "material": "wings",
+    "seconds": 3.5,
+    "attack": 0
+  },
+  {
+    "id": "crepine",
+    "author": "felix.blume",
+    "page": "https://freesound.org/people/felix.blume/sounds/569181/",
+    "evidence": "Individual flying bee recorded with B&K 4006 and Sound Devices 833.",
+    "preview": "https://cdn.freesound.org/previews/569/569181_1661766-lq.mp3",
+    "sourceSha256": "df548bde0e8ea958e5744e91e60a6ebbaafcea57a3dba6914e9a6a6b667b0ae8",
+    "start": 41.75,
+    "sha256": "e262057592b7da08c6760e2d05cf971f984413667d2965cdbff09e401ae8d808",
+    "action": "fly",
+    "material": "wings",
+    "seconds": 3.5,
+    "attack": 0
+  },
+  {
+    "id": "bead",
+    "author": "Raclure",
+    "page": "https://freesound.org/people/Raclure/sounds/405550/",
+    "evidence": "Two stiff wooden pieces struck together, recorded on PC.",
+    "preview": "https://cdn.freesound.org/previews/405/405550_6436863-lq.mp3",
+    "sourceSha256": "5f4adf955c240a92fbff2a9469fb48c80f37ab83dbd759bf816826ca20167338",
+    "start": 0.06320833333333334,
+    "sha256": "20e7332157b9708c0a9c5c24845eb03e5723cff75b7aa71ce34c58038620efd8",
+    "action": "tap",
+    "material": "wood",
+    "seconds": 0.2,
+    "attack": 0.008
+  }
+]

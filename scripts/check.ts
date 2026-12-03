@@ -1,3 +1,6 @@
+import './check-foley';
+import './check-spatial-audio';
+import './check-lantern-flight';
 import './check-relaxed-arm';
 import './check-bookbinder-floor';
 import './check-bookbinder-boots';

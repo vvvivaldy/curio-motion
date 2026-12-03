@@ -1,4 +1,10 @@
-import type {CueChoices} from './timeline';
+import type {AudioCue, CueChoices} from './timeline';
+
+/** A replacement takes the event's position unless the author supplied a different listener for that take. */
+export function effectiveCue(base: AudioCue, choice?: AudioCue | null): AudioCue {
+  if (!choice || choice.id !== base.id) return base;
+  return base.spatial && !choice.spatial ? {...choice, spatial:base.spatial} : choice;
+}
 
 export type SavedSoundChoice = {version:1; composition:string; event:string; file:string};
 

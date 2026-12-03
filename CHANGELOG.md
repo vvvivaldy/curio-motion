@@ -1,5 +1,11 @@
 # Changes
 
+## 2.2.0
+
+- Bind a mono recording to a moving object. The Player and the standard MP4 export follow the same screen or room position, including after changing the camera or selecting another take.
+- Filter field recordings by action, material and documented CC0 provenance. Exports of scenes with a declared sound program now include a foley manifest listing the selected files, source ranges and the SHA-256 of the movie.
+- Adds the editable Lantern Flight scene with a moving grip, separate wood and cloth landing sounds, and light reflected on two surfaces. [Scene guide](docs/LANTERN_FLIGHT_RU.md) · [Sound workflow](docs/AUDIO_WORKFLOW_RU.md)
+
 ## 2.1.0
 
 - Adds per-action sound choices in Player. Preview a clip on the same action or in isolation, save the choice locally, and render it in the official MP4. Includes ten choices for the chart reveal and four for the carrier’s first step on tile.
