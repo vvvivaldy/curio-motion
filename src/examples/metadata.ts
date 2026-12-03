@@ -1,3 +1,4 @@
+import {lanternFlightSettings} from './lantern-flight/settings';
 import {greenhouseVentSettings} from './greenhouse-vent/settings';
 import {craftYardSettings} from './craft-yard/settings';
 import {caseTransferSettings} from './case-transfer/settings';
@@ -42,6 +43,8 @@ import { seriousBoarSettings } from './serious-boar/settings';
 import {spaceCutSettings} from './sound-trials/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'lantern-flight':{title:'Ночной полёт · звук по экрану',settings:lanternFlightSettings,reference:null,film:'',audio:true,description:'Светляк летит к бусине и садится на сукно. Звук следует за ним в кадре.'},
+ 'lantern-flight-room':{title:'Ночной полёт · звук по комнате',settings:lanternFlightSettings,reference:null,film:'',audio:true,description:'Тот же полёт. Звук сохраняет положение относительно комнаты при движении камеры.'},
  'workshop-door':{beta:true,title:'Дверь в мастерской',settings:workshopDoorSettings,film:'',reference:null,description:'Створка поворачивается вокруг петель во время проезда камеры.'},
  'workshop-door-sound':{beta:true,title:'Дверь в мастерской · звук',settings:workshopDoorSettings,reference:null,film:'',audio:true,description:'Открытие, пауза, движение петли и касание упора.'},
  'craft-yard-sound':{beta:true,title:'Ремесленный двор со звуком',settings:craftYardSettings,film:'',reference:null,audio:true,

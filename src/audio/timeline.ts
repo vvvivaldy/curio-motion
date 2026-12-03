@@ -1,3 +1,5 @@
+import type {SpatialSource} from './spatial';
+
 export interface Recording {
   readonly id: string;
   readonly file: string;
@@ -30,6 +32,7 @@ export interface GainKey {
 }
 
 export interface AudioCue {
+  readonly spatial?: SpatialSource;
   readonly id: string;
   readonly file: string;
   readonly from: number;

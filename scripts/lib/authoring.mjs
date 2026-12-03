@@ -17,7 +17,7 @@ export async function snapshotFiles(files,read=readFile) {
 }
 // Runtime inputs only. Review policy has its own snapshot and does not force a new film.
 export async function sourceSnapshot(read=readFile) {
-  const files=['package.json','package-lock.json','vite.config.ts','scripts/render.mjs','scripts/tools.mjs'];
+  const files=['package.json','package-lock.json','vite.config.ts','scripts/render.mjs','scripts/lib/spatial-export.mjs','scripts/tools.mjs','assets/sfx/foley/flight.json','assets/sfx/courier/catalog-entries.json'];
   async function walk(dir, extension) {
     for(const entry of await readdir(dir,{withFileTypes:true})) {
       const path=dir+'/'+entry.name;

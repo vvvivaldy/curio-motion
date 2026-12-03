@@ -2,7 +2,7 @@
 
 **Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию; Remotion управляет кадрами, живым просмотром и экспортом MP4.
 
-Это исходная поставка **Curio Motion 2.1.0**. [Что нового и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
+Это исходная поставка **Curio Motion 2.2.0**. [Изменения версии](CHANGELOG.md) · [Выпуск и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
 
 ## Запуск
 
@@ -19,6 +19,8 @@ npm run dev
 По адресу, напечатанному Vite, открой `/player.html?example=bookbinder-workshop-finish`. Проект работает локально.
 
 ## Примеры
+
+[«Ночной полёт»](docs/LANTERN_FLIGHT_RU.md) показывает, как звук привязать к светляку или комнате, сменить запись в Player и экспортировать выбранный дубль. [Руководство по звуку](docs/AUDIO_WORKFLOW_RU.md)
 
 ### Демонстрационные подборки
 

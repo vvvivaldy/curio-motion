@@ -1,6 +1,8 @@
+import {prepareSpatialFiles, verifyFoleyFiles} from './lib/spatial-export.mjs';
+import {tsImport} from 'tsx/esm/api';
 import { bundle } from '@remotion/bundler';
 import { selectComposition, renderMedia } from '@remotion/renderer';
-import { mkdir, writeFile, mkdtemp, rm, readFile } from 'node:fs/promises';
+import { mkdir, writeFile, mkdtemp, rm, readFile, rename } from 'node:fs/promises';
 import { resolve, join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { findTool } from './tools.mjs';
@@ -21,31 +23,53 @@ const frameRange=requestedRange===undefined?undefined:(/^\d+:\d+$/.test(requeste
 if(frameRange===null||frameRange?.some(n=>!Number.isSafeInteger(n))||frameRange&&frameRange[0]>frameRange[1])throw Error('RENDER_RANGE must be inclusive first:last integer frames');
 const output = resolve(process.env.RENDER_OUTPUT ?? (frameRange?`qa/excerpts/${fileStem}-${frameRange[0]}-${frameRange[1]}.mp4`:defaultOutput));
 const temporary = await mkdtemp(join(tmpdir(), 'curio-remotion-'));
+let staging;
 const events = { pageErrors: [] };
 const source = await sourceSnapshot();
 try {
   await mkdir(resolve('qa'), { recursive: true });
   await mkdir(dirname(output), { recursive: true });
+  staging = await mkdtemp(join(dirname(output),'.curio-render-'));
+  const movie = join(staging,'output.mp4');
   const started = performance.now();
   const serveUrl = await bundle({ entryPoint: resolve('src/remotion/Root.tsx'), outDir: join(temporary, 'bundle') });
   const bundleMs = performance.now() - started;
   const options = { serveUrl, browserExecutable, inputProps, chromiumOptions: { gl: 'swangle' },
     onBrowserLog: log => { if (log.type === 'error') events.pageErrors.push(log.text); } };
-  const composition = await selectComposition({ ...options, id: compositionId });
+  const composition = await selectComposition({ ...options, id: compositionId, inputProps:{...inputProps, collectAudio:true} });
   if(frameRange&&frameRange[1]>=composition.durationInFrames)throw Error('Excerpt exceeds composition frame bounds');
+  const {exportCues, collectAudio, ...sceneProps} = composition.props;
+  let manifest;
+  if (exportCues) {
+    const {buildFoleyManifest} = await tsImport('../src/audio/foley.ts',import.meta.url);
+    manifest = buildFoleyManifest(exportCues, composition.fps, composition.durationInFrames, {range:frameRange});
+    await verifyFoleyFiles(manifest,serveUrl);
+  }
+  const spatialFiles = await prepareSpatialFiles(exportCues ?? [], serveUrl);
+  const renderProps = {...sceneProps, ...inputProps, spatialFiles};
+  composition.props = renderProps;
   const renderStart = performance.now();
-  await renderMedia({ ...options, composition, codec: 'h264', crf: 17, pixelFormat: 'yuv420p',
-    imageFormat: 'png', outputLocation: output, concurrency: 1, frameRange, audioCodec,
+  await renderMedia({ ...options, inputProps:renderProps, composition, codec: 'h264', crf: 17, pixelFormat: 'yuv420p',
+    imageFormat: 'png', outputLocation: movie, concurrency: 1, frameRange, audioCodec,
     onBrowserDownload: () => { throw new Error('Automatic Chrome download disabled. Set CHROME_PATH.'); },
     onProgress: p => { if (p.renderedFrames % 48 === 0) console.log('Rendered', p.renderedFrames); },
   });
   if ((await sourceSnapshot()).sha256 !== source.sha256) throw new Error('Source changed during export; rerender before review');
   if (events.pageErrors.length) throw new Error(`Browser errors: ${events.pageErrors.join('; ')}`);
+  const outputSha256 = digest(await readFile(movie));
+  const sidecar = movie+'.foley.json';
+  if (manifest) await writeFile(sidecar, JSON.stringify({composition:compositionId,outputSha256,...manifest},null,2)+'\n');
+  await rename(movie,output);
+  if (manifest) await rename(sidecar,output+'.foley.json');
+  else await rm(output+'.foley.json',{force:true});
   await writeFile(frameRange?`qa/${compositionId}-excerpt-${frameRange[0]}-${frameRange[1]}.json`:(compositionId === 'PinkMonkey' ? 'qa/remotion-render.json' : `qa/${compositionId}-render.json`), JSON.stringify({ version:2, sourceSchema:'image-export-v2', method: frameRange?'official @remotion/renderer renderMedia excerpt (QA only)':'official @remotion/renderer renderMedia',
-    sourceSha256: source.sha256, ...(soundChoice && {soundChoice}), outputSha256: digest(await readFile(output)), output,
+    sourceSha256: source.sha256, ...(soundChoice && {soundChoice}), outputSha256, output,
     composition: composition.id, frames: frameRange?frameRange[1]-frameRange[0]+1:composition.durationInFrames, ...(frameRange?{frameRange,compositionFrames:composition.durationInFrames}:{}), fps: composition.fps,
     width: composition.width, height: composition.height, bundleMs, renderMediaMs: performance.now() - renderStart,
     concurrency: 1, ...(audioCodec?{audioCodec}:{}), platform: process.platform, ...events,
     note: 'Network image audit and seek are separately measured by scripts/check-port.mjs.' }, null, 2));
   console.log('Rendered', output);
-} finally { await rm(temporary, { recursive: true, force: true }); }
+} finally {
+  await rm(temporary, { recursive: true, force: true });
+  if (staging) await rm(staging, { recursive: true, force: true });
+}

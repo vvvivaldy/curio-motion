@@ -77,4 +77,10 @@ Use `docs/AUTHORING.md` for current model → blocking → motion → final comm
 
 Record each material failure: film/version → frame/time → visible symptom → source cause → focused repair → affected checks → inspected after-frames → limitations. Repair the cause, recapture affected evidence and inspect it. Keep unresolved failures explicit. Do not accept a pass while its required visual criterion fails; do not add idle oscillation to conceal missing intentional motion.
 
+For each change of shot size, list the silhouette edges, active grip, gaze target and receiver that must stay visible for this action. Inspect the adjacent frames at native scale. For a moving support, compare body travel immediately before contact and after release as well as grip error during the hold.
+
+For a moving mono source, use the same pose and camera as the drawing. For contact, share one action frame between the pose, the visible reaction and the sound layers. Compare Player seeks with decoded AAC, and verify any saved take against the export manifest. See docs/LANTERN_FLIGHT_RU.md and docs/AUDIO_WORKFLOW_RU.md.
+
+Keep agent-controlled video playback muted at the browser or tab output. Measure audio through an analyser or decoded PCM without sending it to the device. Preserve the soundtrack in the exported movie.
+
 Run `npm run check`; rendering/bridge changes also require `npm run check:port` and `npm run render` with existing Chrome. Use pinned local dependencies and `npm ci`; no global install, hosted AI or publication unless requested. Report checks, images/playback actually viewed and remaining uncertainty.

@@ -1,5 +1,7 @@
+import {SpatialClip} from './spatial-clip';
+import {effectiveCue} from './choice';
 import {createContext, useContext} from 'react';
-import {Html5Audio, Sequence, staticFile} from 'remotion';
+import {Html5Audio, Sequence, staticFile, useVideoConfig} from 'remotion';
 import {gainAtFrame, type AudioCue, type AudioProgram, type AudioRole} from './timeline';
 
 interface AudioReviewMode {
@@ -34,6 +36,7 @@ export function cueGain(cue: AudioCue, frame: number) {
 }
 
 export function AudioTrack({cues, reference, premountFor = 0}: AudioProgram & {premountFor?:number}) {
+  const {fps} = useVideoConfig();
   const review = useContext(AudioReviewContext);
   const choice = useContext(CueChoiceContext);
   const referenceTrack = review.reference && !choice?.audition ? reference?.cues : undefined;
@@ -44,13 +47,15 @@ export function AudioTrack({cues, reference, premountFor = 0}: AudioProgram & {p
   // Remotion premounts only sequences with a layout. Its wrapper is invisible and click-through.
   const layout = premountFor ? {premountFor, style:{pointerEvents:'none' as const}} : {layout:'none' as const};
   return <>{track.map(base => {
-    const cue = !referenceTrack && choice?.cue.id === base.id ? choice.cue : base;
-    return <Sequence key={cue.id} name={cue.label ?? cue.id} from={cue.from}
+    const cue = effectiveCue(base, referenceTrack ? null : choice?.cue);
+    const clip = (src:string, prepared:boolean) => <Sequence key={cue.id} name={cue.label ?? cue.id} from={cue.from}
       durationInFrames={cue.durationInFrames} {...layout}>
-      <Html5Audio src={staticFile(cue.file)} trimBefore={cue.trimBefore} trimAfter={cue.trimAfter} loop={cue.loop}
+      <Html5Audio src={src} trimBefore={prepared ? undefined : cue.trimBefore} trimAfter={prepared ? undefined : cue.trimAfter} loop={prepared ? undefined : cue.loop}
+        acceptableTimeShiftInSeconds={prepared ? 1/fps : undefined}
         pauseWhenBuffering={premountFor ? true : undefined}
         muted={muted(cue)}
         loopVolumeCurveBehavior="extend" volume={frame => cueGain(cue, frame)}/>
     </Sequence>;
+    return cue.spatial ? <SpatialClip key={cue.id} cue={cue}>{src => clip(src,true)}</SpatialClip> : clip(staticFile(cue.file),false);
   })}</>;
 }

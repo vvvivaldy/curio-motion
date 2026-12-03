@@ -1,6 +1,7 @@
 import {clipAtContact, defineAudioProgram, type AudioCue, type AudioProgram, type AudioRole, type Recording} from './timeline';
 
 interface SceneSoundAction {
+  readonly spatial?: AudioCue['spatial'];
   readonly id: string;
   readonly label: string;
   readonly role: AudioRole;
@@ -40,7 +41,7 @@ export function compileSceneSound({fps, durationInFrames}: SceneSoundSettings,
       fadeIn: sound.fadeIn ?? Math.min(durationInFrames - 1, Math.round(fps / 8)),
       fadeOut: sound.fadeOut ?? 0,
     } : sound;
-    const {id, label, recording, role, gain, gainEnvelope} = event;
+    const {id, label, recording, role, gain, gainEnvelope, spatial} = event;
     const frame = event.kind === 'contact' ? event.frame : event.from;
     const end = event.kind === 'contact' ? frame + 1 : event.to;
     if (!id.trim() || !label.trim() || ids.has(id) || !Number.isSafeInteger(frame) || frame < 0 ||
@@ -60,7 +61,7 @@ export function compileSceneSound({fps, durationInFrames}: SceneSoundSettings,
     }
     if (event.kind === 'contact') {
       const cue = clipAtContact(event, recording, fps);
-      cues.push({...cue, label, role, ...(gainEnvelope && {gainEnvelope})});
+      cues.push({...cue, label, role, ...(spatial && {spatial}), ...(gainEnvelope && {gainEnvelope})});
       continue;
     }
     const length = end - frame;
@@ -71,7 +72,7 @@ export function compileSceneSound({fps, durationInFrames}: SceneSoundSettings,
       throw new RangeError('Recording or fades do not fit scene sound span: ' + id);
     }
     cues.push({id, file: recording.file, label, role, gain, from: frame, durationInFrames: length,
-      fadeIn, fadeOut, loop, ...(gainEnvelope && {gainEnvelope})});
+      fadeIn, fadeOut, loop, ...(spatial && {spatial}), ...(gainEnvelope && {gainEnvelope})});
   }
   const program = defineAudioProgram(cues);
   return missingSounds.length ? {...program, missingSounds} : program;

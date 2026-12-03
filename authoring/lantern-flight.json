@@ -1,0 +1,221 @@
+{
+  "version": 2,
+  "id": "lantern-flight",
+  "composition": "LanternFlight",
+  "settings": {
+    "width": 720,
+    "height": 400,
+    "fps": 24,
+    "durationInFrames": 96
+  },
+  "input": "authoring/lantern-flight.inputs.json",
+  "actionFiles": [
+    "authoring/lantern-flight.action.txt"
+  ],
+  "observations": [
+    "Арочное окно, тонкий шнур, деревянная бусина, летун со светлым брюшком и суконная подушечка."
+  ],
+  "assumptions": [
+    "Ночные растения за окном, швы подушки, латунная кромка и складные надкрылья придуманы для сцены."
+  ],
+  "actionBeats": [
+    "Перелёт по дуге, наезд, хват, подвес, отрыв лапки, посадка, закрытие фонаря."
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "model-1",
+          "description": "Полный силуэт в окне",
+          "required": true,
+          "frames": [
+            0
+          ]
+        },
+        {
+          "id": "model-2",
+          "description": "Хват бусины",
+          "required": true,
+          "frames": [
+            55
+          ]
+        },
+        {
+          "id": "model-3",
+          "description": "Сложенные крылья",
+          "required": true,
+          "frames": [
+            95
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Полный силуэт в окне"
+        },
+        {
+          "frame": 55,
+          "label": "Хват бусины"
+        },
+        {
+          "frame": 95,
+          "label": "Сложенные крылья"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "blocking-1",
+          "description": "Подлёт",
+          "required": true,
+          "frames": [
+            21
+          ]
+        },
+        {
+          "id": "blocking-2",
+          "description": "Хват",
+          "required": true,
+          "frames": [
+            55
+          ]
+        },
+        {
+          "id": "blocking-3",
+          "description": "Отрыв",
+          "required": true,
+          "frames": [
+            69
+          ]
+        },
+        {
+          "id": "blocking-4",
+          "description": "Опора на сукно",
+          "required": true,
+          "frames": [
+            84
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 21,
+          "label": "Подлёт"
+        },
+        {
+          "frame": 55,
+          "label": "Хват"
+        },
+        {
+          "frame": 69,
+          "label": "Отрыв"
+        },
+        {
+          "frame": 84,
+          "label": "Опора на сукно"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "motion-1",
+          "description": "Смена опоры на бусину",
+          "required": true,
+          "frames": [
+            55
+          ]
+        },
+        {
+          "id": "motion-2",
+          "description": "Выход из хвата",
+          "required": true,
+          "frames": [
+            69
+          ]
+        },
+        {
+          "id": "motion-3",
+          "description": "Посадка на подушку",
+          "required": true,
+          "frames": [
+            84
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 55,
+          "label": "Смена опоры на бусину",
+          "radius": 1
+        },
+        {
+          "frame": 69,
+          "label": "Выход из хвата",
+          "radius": 1
+        },
+        {
+          "frame": 84,
+          "label": "Посадка на подушку",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "final-1",
+          "description": "Окно и летун",
+          "required": true,
+          "frames": [
+            0
+          ]
+        },
+        {
+          "id": "final-2",
+          "description": "Два контура хвата",
+          "required": true,
+          "frames": [
+            55
+          ]
+        },
+        {
+          "id": "final-3",
+          "description": "Два отблеска",
+          "required": true,
+          "frames": [
+            84
+          ]
+        },
+        {
+          "id": "final-4",
+          "description": "Погашенный фонарь",
+          "required": true,
+          "frames": [
+            95
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Окно и летун"
+        },
+        {
+          "frame": 55,
+          "label": "Два контура хвата"
+        },
+        {
+          "frame": 84,
+          "label": "Два отблеска"
+        },
+        {
+          "frame": 95,
+          "label": "Погашенный фонарь"
+        }
+      ]
+    }
+  }
+}
