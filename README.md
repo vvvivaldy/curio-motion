@@ -22,6 +22,20 @@ At the address printed by Vite, open `/player.html?example=bookbinder-workshop-f
 
 ## Examples
 
+### Animated shorts
+
+Five shorts made with Curio Motion. Select a frame or title to open its English MP4. If GitHub shows a download page, choose **View raw**.
+
+| Preview | Film | Model |
+| --- | --- | --- |
+| [<img src="docs/assets/short-films/shadow-on-break.jpg" width="216" alt="A musician facing his shadow on a bench">](docs/assets/short-films/shadow-on-break.mp4) | **[The Shadow’s on a Break](docs/assets/short-films/shadow-on-break.mp4)** · 24 s<br>A street musician’s shadow takes a seat, then taps out a rhythm for the two of them. | GPT-6.2 Astra Extra High |
+| [<img src="docs/assets/short-films/spare-moon.jpg" width="216" alt="A crab lifting a pearl toward an anglerfish">](docs/assets/short-films/spare-moon.mp4) | **[Spare Moon](docs/assets/short-films/spare-moon.mp4)** · 26 s<br>A crab finds a glowing pearl and offers it to an anglerfish whose light has gone out. | GPT-6.2 Astra Extra High |
+| [<img src="docs/assets/short-films/last-lantern.jpg" width="216" alt="A moth carrying an ember to the lighthouse">](docs/assets/short-films/last-lantern.mp4) | **[The Last Lantern](docs/assets/short-films/last-lantern.mp4)** · 26 s<br>A moth carries an ember across a stormy sea to relight a lighthouse. | GPT-6.2 Astra High |
+| [<img src="docs/assets/short-films/midnight-toast.jpg" width="216" alt="A small robot beside an enormous red toaster">](docs/assets/short-films/midnight-toast.mp4) | **[Midnight Toast](docs/assets/short-films/midnight-toast.mp4)** · 23 s<br>A tiny robot rushes across the rooftops with a battery. Its mission ends at the kitchen toaster. | GPT-6.2 Astra High |
+| [<img src="docs/assets/short-films/lights-out.jpg" width="216" alt="A firefly reaches for the lamp chain">](docs/assets/short-films/lights-out.mp4) | **[Lights Out!](docs/assets/short-films/lights-out.mp4)** · 20 s<br>A firefly switches off the bedside lamp, only to discover one more light keeping it awake. | GPT-6.2 Astra Extra High |
+
+[Music and sound credits](docs/assets/short-films/CREDITS.md)
+
 ### Showcase reels
 
 | Locations · continuous camera move | Characters · four scenes |
