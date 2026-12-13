@@ -1,16 +1,20 @@
-![Curio Motion](docs/assets/header-films.jpg)
+[![Переплётчица замечает свет под обложкой. Смотреть тизер Curio Motion 2.3.](docs/assets/v2-3/curio-motion-2.3.webp)](docs/assets/v2-3/curio-motion-2.3.mp4)
+
+**[▶ Смотреть Four Frames Later · 54 с](docs/assets/v2-3/curio-motion-2.3.mp4)** · [Full HD](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/Curio-Motion-2.3-Teaser.mp4) · [Разобрать кадр офлайн](docs/assets/v2-3/compare.html#film) · [Главы, субтитры и авторы](docs/TEASER.md)
 
 # Curio Motion
 
-**Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию; Remotion управляет кадрами, живым просмотром и экспортом MP4.
+**Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию. Remotion управляет кадрами, живым просмотром и экспортом MP4.
 
-Это исходная поставка **Curio Motion 2.2.0**. [Изменения версии](CHANGELOG.md) · [Выпуск и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
+**Curio Motion 2.3.0** · [Скачать исходники](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/curio-motion-2.3.0-macos.zip) · [Релиз и SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.0) · [Изменения версии](CHANGELOG.md) · [Выпуск и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
+
+**Без установки** открой [тизер](docs/assets/v2-3/compare.html#film) из распакованного архива. Поставь на паузу и нажми **Inspect**. Можно сразу перейти к [сравнению 2.2 и 2.3](docs/assets/v2-3/compare.html#versions). На кадре 46 сравни позы и положение футляра. Затем переключай вкладки, чтобы сравнить [вес](docs/assets/v2-3/compare.html#weight), [ракурсы](docs/assets/v2-3/compare.html#depth), [задержку перехвата](docs/assets/v2-3/compare.html#timing) и [два варианта звука](docs/assets/v2-3/compare.html#sound). Под каждой парой в **Try this edit in Codex** есть запрос для чата и ссылка на исходник.
 
 ## Запуск
 
-Это исходный проект, не npm-пакет. Проверенная среда — **macOS arm64**, Node ≥22.12, npm и браузер с WebGL. Linux CI проверяет Node 22.12.0 и 26.13.0. Просмотр и экспорт на Windows/Linux пока не проверены.
+Выпуск содержит редактируемые исходники проекта. Проверенная среда — **macOS arm64**, Node ≥22.12, npm и браузер с WebGL. Linux CI проверяет Node 22.12.0 и 26.13.0. Просмотр и экспорт на Windows/Linux пока не проверены.
 
-Скачай ZIP релиза или клонируй репозиторий. В папке проекта выполни:
+Скачай [ZIP релиза](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/curio-motion-2.3.0-macos.zip) или клонируй репозиторий. В папке проекта выполни:
 
 ```sh
 npm ci
@@ -18,7 +22,13 @@ npm run check
 npm run dev
 ```
 
-По адресу, напечатанному Vite, открой `/player.html?example=bookbinder-workshop-finish`. Проект работает локально.
+На локальном сервере открой `/viewer.html?example=last-page` или запусти пример напрямую командой `npm run demo:page`. Кнопка **Inspect frame 78** покажет момент перехвата и строку для первой правки. **Play with sound** перенесёт этот кадр в Player.
+
+**Попробуй с GPT-6.3 Astra в Codex.** Открой папку проекта, выбери модель в клиенте и опиши правку. [Локальный навык](.agents/skills/curio-authoring/SKILL.md) по умолчанию поручает фильм одному автору.
+
+> Пусть первая рука задержится на книге ещё на четыре кадра. Сохрани первый свет, полёт и последний аккорд. Покажи, на каком кадре перешёл вес, и проверь звук в готовом фильме.
+
+[Первый опыт](docs/RELEASE_RU.md) · [Исходник позы](src/examples/last-page/motion.ts) · [Новые сцены](docs/EXAMPLES.md)
 
 ## Примеры
 
@@ -27,6 +37,14 @@ npm run dev
 ### Короткометражные мультфильмы
 
 #### Флагманские мультфильмы
+
+**[Последняя страница](docs/assets/v2-3/last-page.mp4)** · 18 с · 2.3
+
+Переплётчица уже закрывает атлас, когда между страницами вспыхивает огонёк.
+
+[![Светляк подлетает к переплётчице в ночной мастерской](docs/assets/v2-3/last-page.jpg)](docs/assets/v2-3/last-page.mp4)
+
+[Смотреть мультфильм](docs/assets/v2-3/last-page.mp4) · [Сравнить версии и посмотреть ключевые позы](docs/reviews/2.3.md) · [Авторы записей](docs/assets/v2-3/CREDITS.md)
 
 **У тени перерыв** · 24 с · GPT-6.2 Astra Extra High
 
@@ -81,7 +99,7 @@ https://github.com/user-attachments/assets/deb24d37-162a-413d-8620-608d32dfbb08
 
 [Каталог всех сцен и архив совместимости 1.x](docs/EXAMPLES.md).
 
-`/viewer.html?example=…` показывает сохранённый фильм и исходники; `/index.html?example=…` — прямую отрисовку Pixi. Для включённых сцен приватные авторские референсы не нужны.
+В `/viewer.html?example=…` рядом с исходниками идёт живая сцена. На паузе в адресе сохраняются кадр и выбранный файл. Если у сцены есть готовый экспорт, его открывает ссылка **Film**. В `/index.html?example=…` виден только холст Pixi. Для включённых сцен приватные авторские референсы не нужны.
 
 ## Экспорт
 
@@ -97,7 +115,7 @@ COMPOSITION_ID=BookbinderWorkshopFinish npm run render
 
 ## Своя сцена и агенты
 
-Открой папку в кодинг-агенте, приложи цельный референс и явное задание. Начни с [AGENTS.md](AGENTS.md), [локального навыка](.agents/skills/curio-authoring/SKILL.md) и [рекомендаций пользователю и команде](docs/USAGE_RU.md). Для небольшой задачи достаточно автора и человека; сложные взаимодействия стоит проверять независимым критиком.
+Открой корень проекта в обычном чате Codex. Опиши правку по названию сцены или приложи цельный референс и задание для новой. Один автор ведёт работу до проверки. [Примеры запросов](docs/USAGE_RU.md) · [Стартовый текст](PROMPT_FOR_NEW_AGENT_RU.txt) · [AGENTS.md](AGENTS.md) · [Навык](.agents/skills/curio-authoring/SKILL.md).
 
 `npm run create:example -- …` создаёт пустую типизированную сцену и инструкции. Рисунок и движение пишет автор. [Создание сцен](docs/AUTHORING.md) · [API](docs/API.md) · [Стабильные контракты](docs/API_STABILITY.md) · [Каталог звуков](docs/SFX_CATALOG_RU.md).
 

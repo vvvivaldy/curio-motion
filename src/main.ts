@@ -1,5 +1,5 @@
 import {scenes} from './examples/scenes';
-import { exampleChoice } from './example-choice';
+import { exampleChoice,previewFrame } from './example-choice';
 const entry=scenes[exampleChoice(location.search)];
 // Direct Pixi preview: a small baseline, not the delivery video pipeline.
 const stage = await entry.createStage(document.body);
@@ -7,5 +7,5 @@ function render(frame: number) {
   return { frame, pose: stage.draw(frame), graphicsOnly: true, textureAssetCount: 0 };
 }
 Object.assign(window, { demo: { render, pose:entry.pose, settings:entry.settings } });
-render(0);
+render(previewFrame(location.search,entry.settings.durationInFrames));
 document.documentElement.dataset.ready = '1';

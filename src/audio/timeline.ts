@@ -57,7 +57,14 @@ export interface CueChoices {
   readonly options: readonly {label: string; detail: string; cue: AudioCue}[];
 }
 
+/** Optional scene trim for quiet recordings. Leave headroom for simultaneous cues. */
+export function masterGain(db=0) {
+  if (!Number.isFinite(db) || db < -60 || db > 24) throw new RangeError('Master trim must be −60 to +24 dB');
+  return 10 ** (db / 20);
+}
+
 export interface AudioProgram {
+  readonly masterDb?: number;
   readonly cues: readonly AudioCue[];
   readonly missingSounds?: readonly {readonly id: string; readonly label: string; readonly frame: number}[];
   readonly reference?: {readonly label: string; readonly cues: readonly AudioCue[]};

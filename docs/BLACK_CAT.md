@@ -15,7 +15,7 @@ npm run demo:cat
 
 The command starts Vite and opens `/player.html?example=black-cat-chair`, normally at `http://127.0.0.1:4176`. Play, pause or seek the live 20-second scene. Vite prints another port if that one is occupied.
 
-Open `/viewer.html?example=black-cat-chair` for the preserved film and actual motion, drawing and chair source panels. `/index.html?example=black-cat-chair` draws directly with Pixi. These use the same scene definition.
+Open `/viewer.html?example=black-cat-chair` to explore the live animation and its motion, drawing and chair sources. Use **Film** to see the preserved movie. `/index.html?example=black-cat-chair` draws directly with Pixi. These use the same scene definition.
 
 The original mascot photograph is private authoring material. It is not included in Git or the static build and is not requested by the public cat viewer. No reference photograph, old QA folder or generated output is needed to run the scene.
 

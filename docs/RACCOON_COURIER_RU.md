@@ -10,7 +10,7 @@
 - Исходное задание: `authoring/raccoon-courier.action.txt`.
 - План контрольных кадров: `authoring/raccoon-courier.json`.
 
-Запустите проект по [руководству установки](../README.md), затем выберите енота в галерее. Прямые страницы на локальном сервере: `/player.html?example=raccoon-courier` и `/viewer.html?example=raccoon-courier`. Player показывает живой код, Viewer — сохранённый фильм.
+Запустите проект по [руководству установки](../README.md), затем выберите енота в галерее. Прямые страницы на локальном сервере: `/player.html?example=raccoon-courier` и `/viewer.html?example=raccoon-courier`. Обе страницы рисуют сцену из кода. В Viewer рядом с кадром можно открыть файлы рисунка и движения. Готовый фильм доступен по ссылке **Film**.
 
 Для нового экспорта из корня проекта в командной оболочке macOS/Linux:
 

@@ -1,0 +1,205 @@
+{
+  "composition": "WindowTurnSide",
+  "outputSha256": "0735addf7ec677ba785ef79db881c280dffaeb124e3a2bfe460d25fa3f05bb45",
+  "masterDb": 12,
+  "version": 1,
+  "fps": 24,
+  "rangeInclusive": [
+    0,
+    119
+  ],
+  "rows": [
+    {
+      "cue": "air",
+      "label": "Quiet room",
+      "file": "audio/sfx/material-study/mix-room-loop.wav",
+      "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        5
+      ],
+      "renderFrames": [
+        0,
+        120
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "richwise",
+        "page": "https://freesound.org/people/richwise/sounds/881436/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/mix-room-loop.wav",
+        "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        5
+      ]
+    },
+    {
+      "cue": "grip",
+      "label": "Wood contact",
+      "file": "audio/sfx/material-study/wood-2.wav",
+      "sha256": "8829613f93763b2b67e297d08a3f429dce090ca194422f898904bbb6345dce23",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.32
+      ],
+      "renderFrames": [
+        26,
+        33.68
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "sturmankin",
+        "page": "https://freesound.org/people/sturmankin/sounds/273374/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/wood-2.wav",
+        "sha256": "8829613f93763b2b67e297d08a3f429dce090ca194422f898904bbb6345dce23",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.32
+      ]
+    },
+    {
+      "cue": "open",
+      "label": "Hinge",
+      "file": "audio/sfx/material-study/hinge-open.wav",
+      "sha256": "0ecd1b601c1c5c0ef6b1130fb1b76438139261c2aecf6d6a0d35e59832f0894a",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        1.625
+      ],
+      "renderFrames": [
+        40,
+        79
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "chonkdonk",
+        "page": "https://freesound.org/people/chonkdonk/sounds/619819/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/hinge-open.wav",
+        "sha256": "0ecd1b601c1c5c0ef6b1130fb1b76438139261c2aecf6d6a0d35e59832f0894a",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        1.625
+      ]
+    },
+    {
+      "cue": "gust",
+      "label": "Sea breeze",
+      "file": "audio/sfx/window-gust/natural-wind.wav",
+      "sha256": "e836366fba3644cdf034547fa84315eb723b7b54f070003b922d294d524dc729",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        3.3333333333333335
+      ],
+      "renderFrames": [
+        40,
+        120
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "TRP",
+        "page": "https://freesound.org/people/TRP/sounds/574556/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/window-gust/natural-wind.wav",
+        "sha256": "e836366fba3644cdf034547fa84315eb723b7b54f070003b922d294d524dc729",
+        "notice": "public/audio/sfx/window-gust/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        3.3333333333333335
+      ]
+    },
+    {
+      "cue": "stop",
+      "label": "The frame comes to rest",
+      "file": "audio/sfx/material-study/wood-3.wav",
+      "sha256": "24fb2d7e14f0d689fc096828c5025d9c25a116f2cf392da160ad9b169f1a0621",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.32
+      ],
+      "renderFrames": [
+        77,
+        84.68
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "sturmankin",
+        "page": "https://freesound.org/people/sturmankin/sounds/273374/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/wood-3.wav",
+        "sha256": "24fb2d7e14f0d689fc096828c5025d9c25a116f2cf392da160ad9b169f1a0621",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.32
+      ]
+    },
+    {
+      "cue": "letgo",
+      "label": "Fingers slipping off",
+      "file": "audio/sfx/case-transfer/glove-grip.wav",
+      "sha256": "a99b570174082122760a3bbd142e71d2798ac9453285c09aaf4a0de6483b9024",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.125
+      ],
+      "renderFrames": [
+        90,
+        93
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "jfreem3",
+        "page": "https://freesound.org/people/jfreem3/sounds/108533/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/case-transfer/glove-grip.wav",
+        "sha256": "a99b570174082122760a3bbd142e71d2798ac9453285c09aaf4a0de6483b9024",
+        "notice": "public/audio/sfx/case-transfer/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.125
+      ]
+    }
+  ]
+}

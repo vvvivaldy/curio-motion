@@ -1,5 +1,15 @@
 # Changes
 
+## [2.3.0](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.0) · 2026-12-13
+
+- [Four Frames Later](docs/TEASER.md) pairs original exports with the new studies. Jump from a shot to its source frames, switch soundtracks or try the edit in Codex.
+- Six new entries bring the catalog to 94. [The Last Page](docs/LAST_PAGE.md) follows a bookbinder and a firefly through a handover, a near miss and a gentle close. Light and heavy cases share a camera. A raindrop stretches off glass, and two views share a swinging sash.
+- New studies use the same named frames for poses, sounds and contact checks. The core and the stable 1.x source contract are unchanged.
+- Viewer traces real scene imports, loads source on demand, highlights first edits and shares the selected frame with Player and raw Pixi. Reloads preserve the paused frame. The two cases and the two sash views have same-frame comparison links. A [standalone comparison](docs/assets/v2-3/compare.html) in the ZIP plays pairs of exports and steps through contact frames offline.
+- A saved mix can replace more than one take and mute the score. Existing single-event selections still open. The sound ledger verifies the distributed files. Two original scores and ten synthetic effects include their offline synthesis code.
+- Optional scene trim for quiet recordings is shared by Player and MP4 export. Check the [case and sash settings](docs/SOUND_CHOICES_RU.md) and their sound sheets.
+- The local Codex skill asks a single author to decide how to stage and test the requested change. No global setting, model client or factory process is installed.
+
 ## 2.2.0
 
 - Bind a mono recording to a moving object. The Player and the standard MP4 export follow the same screen or room position, including after changing the camera or selecting another take.

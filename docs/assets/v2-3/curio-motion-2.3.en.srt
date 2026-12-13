@@ -1,0 +1,88 @@
+1
+00:00:00,000 --> 00:00:02,950
+[A book cover rushes down. A chime.]
+The bookbinder catches a flash of light.
+
+2
+00:00:03,000 --> 00:00:05,300
+Curio Motion 2.3
+Editable 2.5D animation.
+
+3
+00:00:05,600 --> 00:00:08,440
+In 2.2, the case is already airborne.
+In 2.3, the technician is still bracing.
+
+4
+00:00:08,500 --> 00:00:11,430
+[Two knocks on wood.]
+The loaded case lands later.
+
+5
+00:00:11,500 --> 00:00:14,330
+Both takes are from 2.3.
+The empty case rises higher.
+
+6
+00:00:14,500 --> 00:00:18,360
+[The hinge creaks.]
+Fingers curl behind the frame as it turns.
+
+7
+00:00:18,500 --> 00:00:22,410
+[A droplet jumps, sticks and snaps free.]
+Its outline stretches without a skeleton.
+
+8
+00:00:22,500 --> 00:00:25,450
+[Music, a glass ring, then a soft pop.]
+
+9
+00:00:25,500 --> 00:00:28,440
+[Music off. A low bounce, then a bright ping.]
+Both changes are saved in one mix.
+
+10
+00:00:28,500 --> 00:00:30,430
+A bookbinder lifts an atlas in 2.2.
+
+11
+00:00:30,500 --> 00:00:32,420
+Another workshop, after dark, in 2.3.
+
+12
+00:00:32,500 --> 00:00:36,390
+An example request for GPT-6.3 Astra in Codex.
+“Hold the book four frames longer.”
+
+13
+00:00:36,500 --> 00:00:39,040
+[Two taps, left then right.]
+The handover moves from frame 78 to 82.
+
+14
+00:00:39,080 --> 00:00:40,930
+[Chime.] Both lights appear on 101.
+
+15
+00:00:41,000 --> 00:00:43,090
+She stops the cover just in time.
+
+16
+00:00:43,170 --> 00:00:46,900
+[The melody rises. Wings flutter.]
+A firefly circles above the open book.
+
+17
+00:00:47,040 --> 00:00:48,500
+It lands on her cuff.
+
+18
+00:00:48,580 --> 00:00:50,400
+[Soft rustle.]
+She closes the atlas gently.
+
+19
+00:00:50,500 --> 00:00:53,900
+Curio Motion 2.3
+Try it in Codex with GPT-6.3 Astra.

@@ -38,7 +38,7 @@ try {
     onBrowserLog: log => { if (log.type === 'error') events.pageErrors.push(log.text); } };
   const composition = await selectComposition({ ...options, id: compositionId, inputProps:{...inputProps, collectAudio:true} });
   if(frameRange&&frameRange[1]>=composition.durationInFrames)throw Error('Excerpt exceeds composition frame bounds');
-  const {exportCues, collectAudio, ...sceneProps} = composition.props;
+  const {exportCues, collectAudio, masterDb, ...sceneProps} = composition.props;
   let manifest;
   if (exportCues) {
     const {buildFoleyManifest} = await tsImport('../src/audio/foley.ts',import.meta.url);
@@ -58,7 +58,7 @@ try {
   if (events.pageErrors.length) throw new Error(`Browser errors: ${events.pageErrors.join('; ')}`);
   const outputSha256 = digest(await readFile(movie));
   const sidecar = movie+'.foley.json';
-  if (manifest) await writeFile(sidecar, JSON.stringify({composition:compositionId,outputSha256,...manifest},null,2)+'\n');
+  if (manifest) await writeFile(sidecar, JSON.stringify({composition:compositionId,outputSha256,masterDb,...manifest},null,2)+'\n');
   await rename(movie,output);
   if (manifest) await rename(sidecar,output+'.foley.json');
   else await rm(output+'.foley.json',{force:true});

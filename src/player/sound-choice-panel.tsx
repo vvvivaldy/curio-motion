@@ -4,12 +4,15 @@ import {Waveform} from './waveform';
 import {createPortal, flushSync} from 'react-dom';
 import type {PlayerRef} from '@remotion/player';
 import {CueChoiceContext} from '../audio/track';
-import {selectedCue, type SavedSoundChoice} from '../audio/choice';
+import {selectedMix,mixRecord,type SelectedMix,type SavedSoundChoice} from '../audio/choice';
 import type {CueChoices} from '../audio/timeline';
 
 interface Props {
   composition: string;
-  choices: CueChoices;
+  groups: readonly CueChoices[];
+  index:number;
+  changeGroup:(index:number)=>void;
+  hasMusic:boolean;
   player: RefObject<PlayerRef>;
   settings: {fps: number; durationInFrames: number};
   children: ReactNode;
@@ -19,9 +22,11 @@ interface Props {
 
 type Mode = 'scene' | 'solo';
 
-export function SoundChoicePanel({composition, choices, player, settings, children, panel, open}: Props) {
+export function SoundChoicePanel({composition,groups,index,changeGroup,hasMusic,player,settings,children,panel,open}: Props) {
+  const choices=groups[index];
   const {options, original} = choices;
-  const [chosen, setChosen] = useState(original);
+  const [mix,setMix]=useState<SelectedMix>(()=>selectedMix(groups,null,composition));
+  const chosen=mix.cues[index];
   const [candidate, setCandidate] = useState(original);
   const [mode, setMode] = useState<Mode>('scene');
   const [audition, setAudition] = useState<Mode | null>(null);
@@ -29,7 +34,8 @@ export function SoundChoicePanel({composition, choices, player, settings, childr
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const endpoint = '/__curio/sound-choice?composition=' + encodeURIComponent(composition);
-  const browserKey = 'curio.sound-choice.v1:' + composition;
+  const browserKey='curio.sound-choice.v2:'+composition;
+  const legacyKey='curio.sound-choice.v1:'+composition;
   useEffect(() => {
     const controller = new AbortController();
     async function restore() {
@@ -39,13 +45,13 @@ export function SoundChoicePanel({composition, choices, player, settings, childr
         let record: SavedSoundChoice | null;
         if (response.status === 404 || (response.ok && response.headers.get('content-type')?.includes('text/html'))) {
           target = 'browser';
-          record = JSON.parse(localStorage.getItem(browserKey) ?? 'null');
+          record = JSON.parse(localStorage.getItem(browserKey) ?? localStorage.getItem(legacyKey) ?? 'null');
         } else {
           if (!response.ok) throw Error('Не удалось прочитать файл выбора.');
           record = (await response.json()).selection;
         }
-        const cue = selectedCue(choices, record, composition);
-        if (!controller.signal.aborted) { setChosen(cue); setCandidate(cue); }
+        const restored=selectedMix(groups,record,composition);
+        if (!controller.signal.aborted) { setMix(restored); }
       } catch (error) {
         if (!controller.signal.aborted) setSaveError(error instanceof Error ? error.message : 'Ошибка чтения выбора.');
       } finally {
@@ -54,7 +60,7 @@ export function SoundChoicePanel({composition, choices, player, settings, childr
     }
     void restore();
     return () => controller.abort();
-  }, [choices, composition, endpoint, browserKey]);
+  }, [groups,composition,endpoint,browserKey,legacyKey]);
 
   const stopFrame = useRef<number | null>(null);
   const eventFrame = original.from + (original.attackOffset ?? 0);
@@ -85,7 +91,7 @@ export function SoundChoicePanel({composition, choices, player, settings, childr
   }, [player]);
 
   useEffect(() => {
-    if (!open) setCandidate(chosen);
+    setCandidate(chosen);
   }, [open, chosen]);
 
   function playOption(cue: typeof original, nextMode: Mode, event: MouseEvent<HTMLButtonElement>) {
@@ -104,20 +110,23 @@ export function SoundChoicePanel({composition, choices, player, settings, childr
     instance.play(event);
   }
 
-  async function commit(cue: typeof original) {
+  async function commit(cue:typeof original,music=mix.music) {
     if (!storage || saving) return;
     player.current?.pause();
     setAudition(null);
     setSaving(true);
-    const record: SavedSoundChoice | null = cue === original ? null :
-      {version:1, composition, event:original.id, file:cue.file};
+    const updated={cues:mix.cues.map((previous,i)=>i===index?cue:previous),music};
+    const record=mixRecord(groups,updated,composition);
     try {
       if (storage === 'project') {
         const response = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(record)});
         if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw Error('Ошибка записи.');
-      } else if (record) localStorage.setItem(browserKey, JSON.stringify(record));
-      else localStorage.removeItem(browserKey);
-      setChosen(cue);
+      } else {
+        if(record)localStorage.setItem(browserKey,JSON.stringify(record));
+        else localStorage.removeItem(browserKey);
+        localStorage.removeItem(legacyKey);
+      }
+      setMix(updated);
       setCandidate(cue);
       setSaveError('');
     } catch { setSaveError('Выбор не сохранён. Можно повторить применение или вернуть исходный звук.'); }
@@ -126,7 +135,10 @@ export function SoundChoicePanel({composition, choices, player, settings, childr
 
   const pending = candidate !== chosen;
   return <>
-    <CueChoiceContext.Provider value={{cue:audition ? candidate : chosen, audition}}>
+    <CueChoiceContext.Provider value={{
+      cues:audition?mix.cues.map((cue,i)=>i===index?candidate:cue):mix.cues,
+      music:mix.music,active:original.id,audition
+    }}>
       {children}
     </CueChoiceContext.Provider>
     {open && panel && createPortal(<section id="cue-choice-panel" aria-label="Подбор звука">
@@ -136,8 +148,17 @@ export function SoundChoicePanel({composition, choices, player, settings, childr
             title="Перейти к действию" onClick={() => {player.current?.pause(); player.current?.seekTo(eventFrame);}}>
             <Icon name="clock"/>{time} с <span>· кадр {eventFrame}</span>
           </button></div>
-          <h1>{choices.label}</h1>
-          {options.length > 0 && <p>Послушайте варианты и примените один к сцене.</p>}
+          {groups.length>1 ? <select className="choice-event" aria-label="Действие" value={index} disabled={!storage||saving}
+            onChange={event=>{
+              player.current?.pause();setAudition(null);
+              const i=Number(event.target.value),cue=groups[i].original;
+              changeGroup(i);setCandidate(mix.cues[i]);
+              player.current?.seekTo(cue.from+(cue.attackOffset??0));
+            }}>{groups.map(({original,label},i)=><option key={original.id} value={i}>{label}</option>)}</select>
+            : <h1>{choices.label}</h1>}
+          {hasMusic&&<label className="choice-music"><input type="checkbox" checked={mix.music} disabled={!storage||saving}
+            onChange={event=>void commit(chosen,event.target.checked)}/> Музыка</label>}
+          {options.length > 0 && <p>Выберите дубль для этого действия.</p>}
         </div>
         {options.length === 0 ? <p className="empty-choice" role="status">{choices.emptyReason ?? 'Для этого действия пока нет подходящих записей.'}</p> : <>
           <div className="choice-modes" role="group" aria-label="Как слушать">
@@ -162,7 +183,7 @@ export function SoundChoicePanel({composition, choices, player, settings, childr
         </>}
       </div>
       {options.length > 0 && <div className="choice-footer">
-          <div className="choice-status" role="status"><span>Звук в сцене</span><strong>{currentLabel}</strong></div>
+          <div className="choice-status" role="status"><span>{groups.length>1?`Выбрано · ${index+1}/${groups.length}`:'Звук в сцене'}</span><strong>{currentLabel}</strong></div>
           {saveError && <p role="alert">{saveError}</p>}
           {storage === 'browser' && <small>Выбор хранится в этом браузере.</small>}
           <div className="choice-actions">

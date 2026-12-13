@@ -1,0 +1,107 @@
+{
+  "composition": "CaseTransferSound",
+  "outputSha256": "a4036c08b8cb3d81b058274b81c984d5bf2fd51d42f3cbe53c09cb6ff1ee7d5a",
+  "version": 1,
+  "fps": 24,
+  "rangeInclusive": [
+    0,
+    119
+  ],
+  "rows": [
+    {
+      "cue": "transfer-room",
+      "label": "Тихий воздух мастерской",
+      "file": "audio/sfx/material-study/mix-room-loop.wav",
+      "sha256": null,
+      "loop": false,
+      "layer": null,
+      "localSeconds": [
+        0,
+        5
+      ],
+      "renderFrames": [
+        0,
+        120
+      ],
+      "playbackRate": 1,
+      "source": null,
+      "sourceSeconds": null
+    },
+    {
+      "cue": "case-grip-close",
+      "label": "Перчатка обхватывает ручку",
+      "file": "audio/sfx/case-transfer/glove-grip.wav",
+      "sha256": null,
+      "loop": false,
+      "layer": null,
+      "localSeconds": [
+        0,
+        0.125
+      ],
+      "renderFrames": [
+        32,
+        35
+      ],
+      "playbackRate": 1,
+      "source": null,
+      "sourceSeconds": null
+    },
+    {
+      "cue": "case-takes-weight",
+      "label": "Перчатка принимает вес на подъёме",
+      "file": "audio/sfx/case-transfer/glove-load.wav",
+      "sha256": null,
+      "loop": false,
+      "layer": null,
+      "localSeconds": [
+        0,
+        0.20833333333333334
+      ],
+      "renderFrames": [
+        40,
+        45
+      ],
+      "playbackRate": 1,
+      "source": null,
+      "sourceSeconds": null
+    },
+    {
+      "cue": "case-carry-adjust",
+      "label": "Небольшой сдвиг перчатки при переносе",
+      "file": "audio/sfx/case-transfer/glove-carry.wav",
+      "sha256": null,
+      "loop": false,
+      "layer": null,
+      "localSeconds": [
+        0,
+        0.375
+      ],
+      "renderFrames": [
+        64,
+        73
+      ],
+      "playbackRate": 1,
+      "source": null,
+      "sourceSeconds": null
+    },
+    {
+      "cue": "case-wood-seat",
+      "label": "Металлический футляр садится на деревянную опору",
+      "file": "audio/sfx/case-transfer/metal-on-wood.wav",
+      "sha256": null,
+      "loop": false,
+      "layer": null,
+      "localSeconds": [
+        0,
+        0.20833333333333334
+      ],
+      "renderFrames": [
+        83,
+        88
+      ],
+      "playbackRate": 1,
+      "source": null,
+      "sourceSeconds": null
+    }
+  ]
+}

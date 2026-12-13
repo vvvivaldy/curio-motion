@@ -1,0 +1,568 @@
+{
+  "version": 2,
+  "id": "last-page",
+  "composition": "LastPage",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "durationInFrames": 432
+  },
+  "input": "authoring/last-page.inputs.json",
+  "actionFiles": [
+    "authoring/last-page.action.txt"
+  ],
+  "observations": [
+    "A round window frames the night sky. A bookbinder in gold-rimmed spectacles holds a leather atlas with a light at the edge of a page."
+  ],
+  "assumptions": [
+    "The near hand lifts the board. The far hand takes the load, checks the fall and opens the gap for a firefly. The cradle takes the initial weight."
+  ],
+  "actionBeats": [
+    "f0 · At the bench",
+    "f19 · Read",
+    "f36 · Wood and skin",
+    "f42 · Grip",
+    "f54 · Lift",
+    "f64 · Look to the far corner",
+    "f72 · Receiving fingers",
+    "f78 · Share the load",
+    "f84 · Let go",
+    "f90 · Fall",
+    "f94 · Low view",
+    "f101 · First light",
+    "f105 · Notice",
+    "f109 · Brake",
+    "f113 · Nearest point",
+    "f118 · Hold",
+    "f132 · Reaction",
+    "f149 · Decision",
+    "f166 · Raise",
+    "f200 · Clear",
+    "f217 · Lift off",
+    "f242 · Out",
+    "f265 · Arc",
+    "f289 · Eye to eye",
+    "f292 · Guest",
+    "f311 · Sleeve",
+    "f318 · Smile",
+    "f336 · Rest",
+    "f337 · Return to wide",
+    "f360 · Gently now",
+    "f397 · Seated",
+    "f408 · Release",
+    "f419 · Quiet",
+    "f431 · Hold"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "binder",
+          "description": "Auburn hair, round glints, two separate hands and a continuous silhouette read against the window.",
+          "required": true,
+          "frames": [
+            0,
+            72,
+            132,
+            166,
+            337
+          ]
+        },
+        {
+          "id": "atlas",
+          "description": "Leather board, page block and glint share one perspective.",
+          "required": true,
+          "frames": [
+            19,
+            94,
+            113,
+            200,
+            397
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "At the bench"
+        },
+        {
+          "frame": 19,
+          "label": "Read"
+        },
+        {
+          "frame": 72,
+          "label": "Receiving fingers"
+        },
+        {
+          "frame": 94,
+          "label": "Low view"
+        },
+        {
+          "frame": 113,
+          "label": "Nearest point"
+        },
+        {
+          "frame": 132,
+          "label": "Reaction"
+        },
+        {
+          "frame": 166,
+          "label": "Raise"
+        },
+        {
+          "frame": 200,
+          "label": "Clear"
+        },
+        {
+          "frame": 337,
+          "label": "Return to wide"
+        },
+        {
+          "frame": 397,
+          "label": "Seated"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "decision",
+          "description": "The falling cover stops at a light and opens to let a visitor climb out.",
+          "required": true,
+          "frames": [
+            90,
+            101,
+            113,
+            149,
+            200,
+            217
+          ]
+        },
+        {
+          "id": "visitor",
+          "description": "The firefly settles before the book closes.",
+          "required": true,
+          "frames": [
+            265,
+            311,
+            360,
+            397
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 90,
+          "label": "Fall"
+        },
+        {
+          "frame": 101,
+          "label": "First light"
+        },
+        {
+          "frame": 113,
+          "label": "Nearest point"
+        },
+        {
+          "frame": 149,
+          "label": "Decision"
+        },
+        {
+          "frame": 200,
+          "label": "Clear"
+        },
+        {
+          "frame": 217,
+          "label": "Lift off"
+        },
+        {
+          "frame": 265,
+          "label": "Arc"
+        },
+        {
+          "frame": 311,
+          "label": "Sleeve"
+        },
+        {
+          "frame": 360,
+          "label": "Gently now"
+        },
+        {
+          "frame": 397,
+          "label": "Seated"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "grip",
+          "description": "Hands exchange the load. The released wrist rests on the table.",
+          "required": true,
+          "frames": [
+            36,
+            42,
+            54,
+            72,
+            78,
+            84,
+            90,
+            166
+          ]
+        },
+        {
+          "id": "gap",
+          "description": "The lid keeps a narrow gap above the light. The block stays fixed through the insert.",
+          "required": true,
+          "frames": [
+            94,
+            101,
+            109,
+            113,
+            118
+          ]
+        },
+        {
+          "id": "sleeve",
+          "description": "Feet land on the embroidery and the resting wrist holds through the last chord.",
+          "required": true,
+          "frames": [
+            289,
+            311,
+            318,
+            397,
+            419,
+            431
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "At the bench"
+        },
+        {
+          "frame": 19,
+          "label": "Read"
+        },
+        {
+          "frame": 36,
+          "label": "Wood and skin",
+          "radius": 1
+        },
+        {
+          "frame": 42,
+          "label": "Grip",
+          "radius": 1
+        },
+        {
+          "frame": 54,
+          "label": "Lift",
+          "radius": 1
+        },
+        {
+          "frame": 64,
+          "label": "Look to the far corner"
+        },
+        {
+          "frame": 72,
+          "label": "Receiving fingers",
+          "radius": 1
+        },
+        {
+          "frame": 78,
+          "label": "Share the load",
+          "radius": 1
+        },
+        {
+          "frame": 84,
+          "label": "Let go",
+          "radius": 1
+        },
+        {
+          "frame": 90,
+          "label": "Fall"
+        },
+        {
+          "frame": 94,
+          "label": "Low view",
+          "radius": 1
+        },
+        {
+          "frame": 101,
+          "label": "First light",
+          "radius": 1
+        },
+        {
+          "frame": 105,
+          "label": "Notice"
+        },
+        {
+          "frame": 109,
+          "label": "Brake",
+          "radius": 1
+        },
+        {
+          "frame": 113,
+          "label": "Nearest point",
+          "radius": 1
+        },
+        {
+          "frame": 118,
+          "label": "Hold"
+        },
+        {
+          "frame": 132,
+          "label": "Reaction",
+          "radius": 1
+        },
+        {
+          "frame": 149,
+          "label": "Decision"
+        },
+        {
+          "frame": 166,
+          "label": "Raise",
+          "radius": 1
+        },
+        {
+          "frame": 200,
+          "label": "Clear"
+        },
+        {
+          "frame": 217,
+          "label": "Lift off",
+          "radius": 1
+        },
+        {
+          "frame": 242,
+          "label": "Out"
+        },
+        {
+          "frame": 265,
+          "label": "Arc"
+        },
+        {
+          "frame": 289,
+          "label": "Eye to eye"
+        },
+        {
+          "frame": 292,
+          "label": "Guest",
+          "radius": 1
+        },
+        {
+          "frame": 311,
+          "label": "Sleeve",
+          "radius": 1
+        },
+        {
+          "frame": 318,
+          "label": "Smile"
+        },
+        {
+          "frame": 336,
+          "label": "Rest"
+        },
+        {
+          "frame": 337,
+          "label": "Return to wide"
+        },
+        {
+          "frame": 360,
+          "label": "Gently now"
+        },
+        {
+          "frame": 397,
+          "label": "Seated",
+          "radius": 1
+        },
+        {
+          "frame": 408,
+          "label": "Release",
+          "radius": 1
+        },
+        {
+          "frame": 419,
+          "label": "Quiet"
+        },
+        {
+          "frame": 431,
+          "label": "Hold"
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "story",
+          "description": "With sound off the light changes the decision. The last close reads gentler.",
+          "required": true,
+          "frames": [
+            90,
+            113,
+            132,
+            149,
+            200,
+            311,
+            360,
+            397,
+            431
+          ]
+        },
+        {
+          "id": "attacks",
+          "description": "The first glint interrupts the rush. The handover and the closing thump line up with the cover.",
+          "required": true,
+          "frames": [
+            78,
+            101,
+            217,
+            311,
+            397
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "At the bench"
+        },
+        {
+          "frame": 19,
+          "label": "Read"
+        },
+        {
+          "frame": 36,
+          "label": "Wood and skin"
+        },
+        {
+          "frame": 42,
+          "label": "Grip"
+        },
+        {
+          "frame": 54,
+          "label": "Lift"
+        },
+        {
+          "frame": 64,
+          "label": "Look to the far corner"
+        },
+        {
+          "frame": 72,
+          "label": "Receiving fingers"
+        },
+        {
+          "frame": 78,
+          "label": "Share the load"
+        },
+        {
+          "frame": 84,
+          "label": "Let go"
+        },
+        {
+          "frame": 90,
+          "label": "Fall"
+        },
+        {
+          "frame": 94,
+          "label": "Low view"
+        },
+        {
+          "frame": 101,
+          "label": "First light"
+        },
+        {
+          "frame": 105,
+          "label": "Notice"
+        },
+        {
+          "frame": 109,
+          "label": "Brake"
+        },
+        {
+          "frame": 113,
+          "label": "Nearest point"
+        },
+        {
+          "frame": 118,
+          "label": "Hold"
+        },
+        {
+          "frame": 132,
+          "label": "Reaction"
+        },
+        {
+          "frame": 149,
+          "label": "Decision"
+        },
+        {
+          "frame": 166,
+          "label": "Raise"
+        },
+        {
+          "frame": 200,
+          "label": "Clear"
+        },
+        {
+          "frame": 217,
+          "label": "Lift off"
+        },
+        {
+          "frame": 242,
+          "label": "Out"
+        },
+        {
+          "frame": 265,
+          "label": "Arc"
+        },
+        {
+          "frame": 289,
+          "label": "Eye to eye"
+        },
+        {
+          "frame": 292,
+          "label": "Guest"
+        },
+        {
+          "frame": 311,
+          "label": "Sleeve"
+        },
+        {
+          "frame": 318,
+          "label": "Smile"
+        },
+        {
+          "frame": 336,
+          "label": "Rest"
+        },
+        {
+          "frame": 337,
+          "label": "Return to wide"
+        },
+        {
+          "frame": 360,
+          "label": "Gently now"
+        },
+        {
+          "frame": 397,
+          "label": "Seated"
+        },
+        {
+          "frame": 408,
+          "label": "Release"
+        },
+        {
+          "frame": 419,
+          "label": "Quiet"
+        },
+        {
+          "frame": 431,
+          "label": "Hold"
+        }
+      ]
+    }
+  }
+}

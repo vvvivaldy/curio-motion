@@ -36,7 +36,7 @@ function line(g:Graphics,points:readonly Point2[],color:number,width=1,alpha=1) 
   g.stroke({color,width,alpha,cap:'round',join:'round'});
 }
 
-function room(g:Graphics) {
+export function room(g:Graphics,clockOffset=0) {
   g.rect(0,0,960,540).fill(0xc9d2c0);
   g.rect(0,335,960,68).fill(0x899f90);
   g.rect(0,335,960,6).fill(0x667f75);
@@ -78,12 +78,12 @@ function room(g:Graphics) {
     g.roundRect(113,y+6,21,5,2).fill(0x60766c);
     g.rect(91,y+6,13,7).fill(0xddcfaa);
   }
-  g.circle(338,105,34).fill(0x5b766d);g.circle(338,104,28).fill(0xdbd6b7);
-  line(g,[[324,112],[338,103],[351,89]],0x485d58,2);
-  g.circle(338,103,4).fill(0x7c745d);
+  g.circle(338+clockOffset,105,34).fill(0x5b766d);g.circle(338+clockOffset,104,28).fill(0xdbd6b7);
+  line(g,[[324+clockOffset,112],[338+clockOffset,103],[351+clockOffset,89]],0x485d58,2);
+  g.circle(338+clockOffset,103,4).fill(0x7c745d);
   for(let i=0;i<7;i++){
     const angle=(Math.PI*.78)+(Math.PI*1.44*i/6), x=Math.cos(angle),y=Math.sin(angle);
-    line(g,[[338+22*x,104+22*y],[338+25*x,104+25*y]],0x727968,1.2);
+    line(g,[[338+clockOffset+22*x,104+22*y],[338+clockOffset+25*x,104+25*y]],0x727968,1.2);
   }
   for(const x of [460,510,559]){
     g.roundRect(x,94,31,37,4).fill(0xa0ae96);
@@ -93,7 +93,7 @@ function room(g:Graphics) {
   g.poly([897,319,680,345,811,456,960,464,960,395]).fill({color:0xead8a3,alpha:.22});
 }
 
-function support(g:Graphics,x:number,y:number,width:number,color:number) {
+export function support(g:Graphics,x:number,y:number,width:number,color:number) {
   g.ellipse(x+width/2+12,480,width*.61,12).fill({color:0x42534c,alpha:.27});
   g.rect(x+14,y+11,14,470-y).fill(0x405e60);
   g.rect(x+width-27,y+11,15,470-y).fill(0x405e60);
@@ -151,7 +151,7 @@ function body(g:Graphics,pose:ReturnType<typeof caseTransferPose>) {
   line(g,[[hx+18,hy+21],[hx+28,hy+20]],0x754f45,1.5);
 }
 
-function brassCase(g:Graphics,base:Point2) {
+export function brassCase(g:Graphics,base:Point2) {
   const [x,y]=base;
   g.roundRect(x-48,y-54,96,54,5).fill(0xa67946).stroke({color:ink,width:2.4});
   g.poly([x-47,y-53,x-36,y-63,x+51,y-63,x+48,y-53]).fill(0xddba75).stroke({color:ink,width:2.1});

@@ -15,7 +15,9 @@ Input/authoring manifests retain whole-input identities and privacy declarations
 
 ## Project films and documentation artwork
 
-Included MP4s are project-created renderer output. The current cat GIF is a derivative of its official MP4; the header and social preview are documentation artwork. Scene renderers never use those movies, GIFs or reference pixels as character textures.
+The included scene films are exports of the project. The current cat GIF comes from its official MP4. The header and social preview are documentation artwork. Scene renderers never use these movies, GIFs or reference pixels as character textures.
+
+[Four Frames Later](docs/TEASER.md) is a separate edit of the 2.2 and 2.3 films, local Viewer captures and original title graphics. Its animated cover is a silent WebP. The [credits](docs/assets/v2-3/CREDITS.md) cover the score, source recordings and edits, including the CC BY 4.0 recording by BathroomCrooner. Keep that credit with the teaser and with the additional [delayed lift](docs/assets/v2-3/case-plus-three.mp4).
 
 [EXAMPLES](docs/EXAMPLES.md) separates selected current films from beta studies. Superseded exports and review sheets are available in the unchanged v1.0.0 Git snapshot. Their historical inspection records apply to those versions.
 
@@ -24,6 +26,12 @@ The 2.0 release includes two silent code-authored films. [Bookbinder workshop](d
 MorningDelivery combines the existing courier and educational chart with new vector titles. The owner accepted its 36-second film. It retains the courier audio credits below.
 
 [November Cancelled](docs/NOVEMBER_CANCELLED.md) is the English version of a CurioWorks cartoon. It retains the original artwork, animation, music and sound effects. English speech was generated with Kokoro-82M (Apache 2.0 model); only the finished audio is distributed.
+
+## 2.3 studies and audio
+
+The new bookbinder, atlas, greenhouse, drop, snail, coastal view, hands and variations of the case handler are original code-drawn studies. Whole local layout sketches stay outside the source archive. No reference pixels are used by the renderer.
+
+[Small Hours](public/audio/sfx/small-hours/CREDITS.md) contains original synthesized music and accents. The [distributed audio inventory](assets/sfx/foley/stock.json) links the processed recordings to existing notices. The two case studies use the [edited metal-on-wood sound](public/audio/sfx/case-transfer/CREDITS.md) by [BathroomCrooner](https://freesound.org/people/BathroomCrooner/sounds/242548/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retain that attribution with films using this recording. See the [material study](assets/sfx/material-study/README.md) and [flight sources](assets/sfx/foley/flight.json) for the other recordings.
 
 ## Recorded footsteps and wooden chair
 

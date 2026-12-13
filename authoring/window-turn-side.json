@@ -1,0 +1,278 @@
+{
+  "version": 2,
+  "id": "window-turn-side",
+  "composition": "WindowTurnSide",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "durationInFrames": 120
+  },
+  "input": "authoring/window-turn.inputs.json",
+  "actionFiles": [
+    "authoring/window-turn.action.txt"
+  ],
+  "observations": [
+    "The window pivots around the upright on the right. Four fingertips curl behind the stile while a thumb stays on the near face."
+  ],
+  "assumptions": [
+    "Two lenses share the same world pose. The sill clips the frame shadow."
+  ],
+  "actionBeats": [
+    "f0 · Relaxed hand",
+    "f6 · Reach",
+    "f26 · Touch",
+    "f34 · Grip",
+    "f40 · Begin swing",
+    "f60 · Changing depth",
+    "f79 · Open",
+    "f90 · Release",
+    "f100 · Clear",
+    "f114 · Rest",
+    "f119 · Hold"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "stile",
+          "description": "Frame and latch separate clearly against the water.",
+          "required": true,
+          "frames": [
+            0,
+            60,
+            79
+          ]
+        },
+        {
+          "id": "thumb",
+          "description": "The thumb has its own silhouette.",
+          "required": true,
+          "frames": [
+            26,
+            34,
+            60,
+            79
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Relaxed hand"
+        },
+        {
+          "frame": 26,
+          "label": "Touch"
+        },
+        {
+          "frame": 34,
+          "label": "Grip"
+        },
+        {
+          "frame": 60,
+          "label": "Changing depth"
+        },
+        {
+          "frame": 79,
+          "label": "Open"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "reach",
+          "description": "A single approach, hold and withdrawal.",
+          "required": true,
+          "frames": [
+            0,
+            26,
+            34,
+            79,
+            100,
+            114
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Relaxed hand"
+        },
+        {
+          "frame": 26,
+          "label": "Touch"
+        },
+        {
+          "frame": 34,
+          "label": "Grip"
+        },
+        {
+          "frame": 79,
+          "label": "Open"
+        },
+        {
+          "frame": 100,
+          "label": "Clear"
+        },
+        {
+          "frame": 114,
+          "label": "Rest"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "grip",
+          "description": "The thumb rides the near side and four fingers curl behind the moving stile.",
+          "required": true,
+          "frames": [
+            26,
+            34,
+            40,
+            60,
+            79,
+            90
+          ]
+        },
+        {
+          "id": "hinge",
+          "description": "Both hinges stay fixed and the sill receives the moving shadow.",
+          "required": true,
+          "frames": [
+            40,
+            60,
+            79,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Relaxed hand"
+        },
+        {
+          "frame": 6,
+          "label": "Reach"
+        },
+        {
+          "frame": 26,
+          "label": "Touch",
+          "radius": 1
+        },
+        {
+          "frame": 34,
+          "label": "Grip",
+          "radius": 1
+        },
+        {
+          "frame": 40,
+          "label": "Begin swing",
+          "radius": 1
+        },
+        {
+          "frame": 60,
+          "label": "Changing depth"
+        },
+        {
+          "frame": 79,
+          "label": "Open",
+          "radius": 1
+        },
+        {
+          "frame": 90,
+          "label": "Release",
+          "radius": 1
+        },
+        {
+          "frame": 100,
+          "label": "Clear",
+          "radius": 1
+        },
+        {
+          "frame": 114,
+          "label": "Rest"
+        },
+        {
+          "frame": 119,
+          "label": "Hold"
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "reveal",
+          "description": "Compare with the other view. The rails and fingertips change their overlap, the palm keeps its volume.",
+          "required": true,
+          "frames": [
+            26,
+            34,
+            60,
+            79,
+            100
+          ]
+        },
+        {
+          "id": "mix",
+          "description": "The wind rises as the view opens.",
+          "required": true,
+          "frames": [
+            40,
+            79,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Relaxed hand"
+        },
+        {
+          "frame": 6,
+          "label": "Reach"
+        },
+        {
+          "frame": 26,
+          "label": "Touch"
+        },
+        {
+          "frame": 34,
+          "label": "Grip"
+        },
+        {
+          "frame": 40,
+          "label": "Begin swing"
+        },
+        {
+          "frame": 60,
+          "label": "Changing depth"
+        },
+        {
+          "frame": 79,
+          "label": "Open"
+        },
+        {
+          "frame": 90,
+          "label": "Release"
+        },
+        {
+          "frame": 100,
+          "label": "Clear"
+        },
+        {
+          "frame": 114,
+          "label": "Rest"
+        },
+        {
+          "frame": 119,
+          "label": "Hold"
+        }
+      ]
+    }
+  }
+}

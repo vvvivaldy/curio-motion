@@ -98,7 +98,9 @@ try {
     const plan=validatePlan(JSON.parse(await readFile(`authoring/${key}.json`,'utf8')));
     if(plan.id!==key)throw Error('EXAMPLE and authoring plan identity differ');
     const last=plan.settings.durationInFrames-1,keys=[...new Set([0,last,...['model','blocking','final'].flatMap(stage=>sampleFrames(plan,stage))])].sort((a,b)=>a-b);
-    const frames=[...new Set([...keys,...sampleFrames(plan,'motion')])].sort((a,b)=>a-b);
+    const {tsImport}=await import('tsx/esm/api');
+    const {currentContacts}=await tsImport('./scene-contacts.ts',import.meta.url);
+    const frames=[...new Set([...keys,...sampleFrames(plan,'motion'),...currentContacts(key)])].sort((a,b)=>a-b);
     specs.push({key,keys,frames:[...frames,...keys.slice().reverse(),last,0],expectedSettings:plan.settings});
   }
   for (const spec of specs) {

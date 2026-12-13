@@ -1,0 +1,173 @@
+{
+  "composition": "CaseTransferHeavy",
+  "outputSha256": "e995280bc03c2518ac8c1c79f6739fd3e960d8a2b96f4868dfbafeb6c48308ae",
+  "masterDb": 15,
+  "version": 1,
+  "fps": 24,
+  "rangeInclusive": [
+    0,
+    119
+  ],
+  "rows": [
+    {
+      "cue": "air",
+      "label": "Workshop air",
+      "file": "audio/sfx/material-study/mix-room-loop.wav",
+      "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        5
+      ],
+      "renderFrames": [
+        0,
+        120
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "richwise",
+        "page": "https://freesound.org/people/richwise/sounds/881436/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/mix-room-loop.wav",
+        "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        5
+      ]
+    },
+    {
+      "cue": "grip",
+      "label": "Fingers close",
+      "file": "audio/sfx/case-transfer/glove-grip.wav",
+      "sha256": "a99b570174082122760a3bbd142e71d2798ac9453285c09aaf4a0de6483b9024",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.125
+      ],
+      "renderFrames": [
+        28,
+        31
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "jfreem3",
+        "page": "https://freesound.org/people/jfreem3/sounds/108533/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/case-transfer/glove-grip.wav",
+        "sha256": "a99b570174082122760a3bbd142e71d2798ac9453285c09aaf4a0de6483b9024",
+        "notice": "public/audio/sfx/case-transfer/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.125
+      ]
+    },
+    {
+      "cue": "load",
+      "label": "Take the load",
+      "file": "audio/sfx/case-transfer/glove-load.wav",
+      "sha256": "b0e66f350f6fd117551008f5b7ab7b3af8f231387ad2ba67680cfdad97141559",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.208
+      ],
+      "renderFrames": [
+        49,
+        53.992
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "jfreem3",
+        "page": "https://freesound.org/people/jfreem3/sounds/108533/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/case-transfer/glove-load.wav",
+        "sha256": "b0e66f350f6fd117551008f5b7ab7b3af8f231387ad2ba67680cfdad97141559",
+        "notice": "public/audio/sfx/case-transfer/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.208
+      ]
+    },
+    {
+      "cue": "transfer",
+      "label": "Leather under tension",
+      "file": "audio/sfx/case-transfer/glove-carry.wav",
+      "sha256": "a464f13ef2d3a2d1648f655d2f792e01a218b341fdcc4a1bb884d968c28af8bd",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.375
+      ],
+      "renderFrames": [
+        67,
+        76
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "jfreem3",
+        "page": "https://freesound.org/people/jfreem3/sounds/108533/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/case-transfer/glove-carry.wav",
+        "sha256": "a464f13ef2d3a2d1648f655d2f792e01a218b341fdcc4a1bb884d968c28af8bd",
+        "notice": "public/audio/sfx/case-transfer/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.375
+      ]
+    },
+    {
+      "cue": "seat",
+      "label": "Brass on wood",
+      "file": "audio/sfx/case-transfer/metal-on-wood.wav",
+      "sha256": "20d0c207b36a4e7080128af521f3f046a7df245c710a6c2a5ba7f3f5efd84bb9",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.208
+      ],
+      "renderFrames": [
+        92,
+        96.992
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "BathroomCrooner",
+        "page": "https://freesound.org/people/BathroomCrooner/sounds/242548/",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "method": "unknown",
+        "file": "audio/sfx/case-transfer/metal-on-wood.wav",
+        "sha256": "20d0c207b36a4e7080128af521f3f046a7df245c710a6c2a5ba7f3f5efd84bb9",
+        "notice": "public/audio/sfx/case-transfer/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.208
+      ]
+    }
+  ]
+}
