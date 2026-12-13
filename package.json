@@ -1,6 +1,6 @@
 {
   "name": "curio-motion",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -10,8 +10,9 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4176",
     "demo": "vite --host 127.0.0.1 --port 4176 --open /viewer.html",
+    "demo:page": "vite --host 127.0.0.1 --port 4176 --open \"/viewer.html?example=last-page\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx scripts/check.ts && npm run test:authoring && npm run test:release",
+    "test": "node scripts/sound-ledger.mjs && node --import tsx scripts/check.ts && node --import tsx --test scripts/check-viewer.mjs && npm run test:authoring && npm run test:release",
     "build": "node scripts/build.mjs",
     "check": "npm run typecheck && npm test && npm run build",
     "render": "node scripts/render.mjs",

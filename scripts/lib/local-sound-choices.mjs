@@ -8,12 +8,19 @@ export function soundChoicePath(root, composition) {
 }
 
 function validate(record, composition) {
-  if (!record || record.version !== 1 || record.composition !== composition ||
-      typeof record.event !== 'string' || !/^[\w.-]{1,120}$/.test(record.event) ||
-      typeof record.file !== 'string' || !/^audio\/(?:[\w-]+\/)*[\w.-]+\.(?:wav|ogg|mp3|m4a|aac)$/i.test(record.file)) {
-    throw Error('Некорректная запись выбора звука для ' + composition + '.');
+  function invalid(){throw Error('Некорректная запись выбора звука для '+composition+'.');}
+  const seen=new Set();
+  function take(item){
+    if (!item || typeof item.event!=='string' || !/^[\w.-]{1,120}$/.test(item.event) || seen.has(item.event) ||
+        typeof item.file!=='string' || item.file.length>240 ||
+        !/^audio\/(?:[\w-]+\/)*[\w.-]+\.(?:wav|ogg|mp3|m4a|aac)$/i.test(item.file))invalid();
+    seen.add(item.event);
+    return {event:item.event,file:item.file};
   }
-  return {version:1, composition, event:record.event, file:record.file};
+  if(!record||record.composition!==composition)invalid();
+  if(record.version===1)return {version:1,composition,...take(record)};
+  if(record.version!==2||typeof record.music!=='boolean'||!Array.isArray(record.events)||record.events.length>32)invalid();
+  return {version:2,composition,events:record.events.map(take),music:record.music};
 }
 
 export async function readSoundChoice(path, composition, optional = false) {
@@ -42,7 +49,7 @@ function install(server) {
       let body = '';
       for await (const chunk of req) {
         body += chunk;
-        if (body.length > 2048) return reply(413, 'Слишком большой файл выбора.');
+        if (body.length > 16384) return reply(413, 'Слишком большой файл выбора.');
       }
       const record = JSON.parse(body);
       if (record === null) {

@@ -1,19 +1,11 @@
 import {compileSceneSound} from '../../audio/scene-sound';
 import {AudioTrack} from '../../audio/track';
-import type {Recording} from '../../audio/timeline';
+import {caseSounds} from './recordings';
 import {createRemotionScene} from '../../remotion/create-scene';
 import {caseTransferPose, caseTransferScene} from './scene';
 import {caseTransferSettings} from './settings';
 
-const path = 'audio/sfx/case-transfer/';
-const grip: Recording = {id:'case-glove-grip',file:path+'glove-grip.wav',seconds:.125,attack:.006,bakedFades:true};
-const load: Recording = {id:'case-glove-load',file:path+'glove-load.wav',seconds:.208,attack:.006,bakedFades:true};
-const carry: Recording = {id:'case-glove-carry',file:path+'glove-carry.wav',seconds:.375,attack:0};
-const placement: Recording = {id:'case-set-down',file:path+'metal-on-wood.wav',seconds:.208,attack:.006,bakedFades:true};
-const room: Recording = {
-  id:'case-room',file:'audio/sfx/material-study/mix-room-loop.wav',seconds:6,attack:0,
-};
-
+const {grip,load,carry,placement,room}=caseSounds;
 const {fps,durationInFrames} = caseTransferSettings;
 const poses = Array.from({length:durationInFrames},(_,frame) => caseTransferPose(frame/fps));
 const initial = poses[0].object;

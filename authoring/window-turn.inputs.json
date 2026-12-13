@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/window-turn/whole.svg",
+    "sha256": "a712d3acee961aa142f899b4478da1042e8c427cfa24fdbca13c941599c1664a",
+    "provenance": "Original whole staging sketch authored for Curio Motion. Guide for placement and silhouette, excluded from playback.",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/window-turn.action.txt",
+    "sha256": "903b411e4f0dfef20f492230ce6f8bc2e8d0194ea3e8a458a720ca6b16bdd7c8",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

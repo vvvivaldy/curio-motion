@@ -1,3 +1,11 @@
+import {lastPageSound} from './last-page/sound';
+import {lastPageScene} from './last-page/scene';
+import {frontSound,sideSound} from './window-turn/sound';
+import {windowTurnScene,windowSideScene} from './window-turn/scene';
+import {dropSound} from './raindrop/sound';
+import {raindropScene} from './raindrop/scene';
+import {heavyCase,lightCase} from './case-transfer/weight-scene';
+import {heavyStudy,lightStudy} from './case-transfer/weight-sound';
 import {lanternFlightScene} from './lantern-flight/scene';
 import {lanternScreenSound,lanternRoomSound} from './lantern-flight/sound';
 import {greenhouseVentScene} from './greenhouse-vent/scene';
@@ -79,6 +87,10 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'last-page':{...entry('LastPage',lastPageScene),...lastPageSound},
+ 'window-turn':{...entry('WindowTurn',windowTurnScene),...frontSound},
+ 'window-turn-side':{...entry('WindowTurnSide',windowSideScene),...sideSound},
+ 'raindrop':{...entry('Raindrop',raindropScene),...dropSound},
  'lantern-flight':{...entry('LanternFlight',lanternFlightScene),...lanternScreenSound},
  'lantern-flight-room':{...entry('LanternFlightRoom',lanternFlightScene),...lanternRoomSound},
  'workshop-door':entry('WorkshopDoor',workshopDoorScene),
@@ -92,6 +104,8 @@ export const scenes={
  'craft-yard':entry('CraftYard',craftYardScene),
  'craft-yard-sound':{...entry('CraftYardSound',craftYardScene),Component:CraftYardSound,audioReview:craftYardAudio},
  'craft-yard-sound-flat':{...entry('CraftYardSoundFlat',craftYardScene),Component:CraftYardSoundFlat},
+ 'case-transfer-light':{...entry('CaseTransferLight',lightCase),...lightStudy},
+ 'case-transfer-heavy':{...entry('CaseTransferHeavy',heavyCase),...heavyStudy},
  'case-transfer':entry('CaseTransfer',caseTransferScene),
  'case-transfer-sound':{...entry('CaseTransferSound',caseTransferScene),Component:CaseTransferSound,audioReview:caseTransferAudio},
  'river-sampling':entry('RiverSampling',riverSamplingScene),

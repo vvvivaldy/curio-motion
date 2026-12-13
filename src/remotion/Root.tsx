@@ -4,13 +4,14 @@ import {CueChoiceContext} from '../audio/track';
 import {PreparedSpatialFiles} from '../audio/spatial-clip';
 import {spatialPlan, type SpatialPlan} from '../audio/spatial';
 import type {AudioCue} from '../audio/timeline';
-import {effectiveCue, selectedCue, type SavedSoundChoice} from '../audio/choice';
+import {mixedCue, selectedMix, type SavedSoundChoice} from '../audio/choice';
 
 type ExportCue = Omit<AudioCue, 'spatial'> & {plan?: SpatialPlan};
 type SoundProps = {
   soundChoice?: SavedSoundChoice | null;
   collectAudio?: boolean;
   exportCues?: ExportCue[];
+  masterDb?: number;
   spatialFiles?: Record<string,string>;
 };
 
@@ -20,8 +21,8 @@ const compositions = Object.values(scenes).map(entry => {
   const program = 'audioReview' in entry ? entry.audioReview : null;
   if (!choices && !program) return <Composition key={entry.id} id={entry.id} component={Scene} {...entry.settings}/>;
   const WithSound = ({soundChoice = null, spatialFiles = {}}:SoundProps) => {
-    const cue = choices && selectedCue(choices, soundChoice, entry.id);
-    return <PreparedSpatialFiles.Provider value={spatialFiles}><CueChoiceContext.Provider value={cue ? {cue,audition:null} : null}>
+    const cue = choices && selectedMix(choices, soundChoice, entry.id);
+    return <PreparedSpatialFiles.Provider value={spatialFiles}><CueChoiceContext.Provider value={cue ? {...cue,audition:null} : null}>
       <Scene/></CueChoiceContext.Provider></PreparedSpatialFiles.Provider>;
   };
   return <Composition key={entry.id} id={entry.id} component={WithSound} defaultProps={{soundChoice:null} as SoundProps}
@@ -29,13 +30,14 @@ const compositions = Object.values(scenes).map(entry => {
       const props: SoundProps = input;
       if (props.soundChoice && !choices) throw new Error('Сохранённая подборка недоступна для '+entry.id);
       if (!props.collectAudio || !program) return {props};
-      const chosen = choices && selectedCue(choices, props.soundChoice ?? null, entry.id);
-      const exportCues = program.cues.map(base => {
-        const cue = effectiveCue(base, chosen);
+      const chosen = choices && selectedMix(choices, props.soundChoice ?? null, entry.id);
+      const exportCues = program.cues.filter(cue=>!chosen||chosen.music||cue.role!=='music').map(base => {
+        const cue = mixedCue(base, chosen);
         const {spatial, ...data} = cue;
         return spatial ? {...data, plan:spatialPlan(cue,entry.settings.fps)} : data;
       });
-      return {props:{...props, exportCues}};
+      const level = 'masterDb' in program ? {masterDb:program.masterDb} : {};
+      return {props:{...props, exportCues, ...level}};
     }} {...entry.settings}/>;
 });
 registerRoot(() => <>{compositions}</>);

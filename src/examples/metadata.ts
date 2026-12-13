@@ -1,3 +1,6 @@
+import {lastPageSettings} from './last-page/settings';
+import {windowTurnSettings} from './window-turn/settings';
+import {raindropSettings} from './raindrop/settings';
 import {lanternFlightSettings} from './lantern-flight/settings';
 import {greenhouseVentSettings} from './greenhouse-vent/settings';
 import {craftYardSettings} from './craft-yard/settings';
@@ -43,6 +46,10 @@ import { seriousBoarSettings } from './serious-boar/settings';
 import {spaceCutSettings} from './sound-trials/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'last-page':{title:'The Last Page',settings:lastPageSettings,audio:true,film:'docs/assets/v2-3/last-page.mp4',reference:null,description:'A bookbinder is about to shut a heavy atlas. A speck of light changes her mind. A wordless story told in four camera setups.'},
+ 'window-turn':{title:'The swinging sash',settings:windowTurnSettings,audio:true,film:'docs/assets/v2-3/window-turn.mp4',reference:null,description:'Follow the thumb on the near face as four fingertips wrap around the far side of the frame.'},
+ 'window-turn-side':{title:'The swinging sash · side view',settings:windowTurnSettings,audio:true,film:'docs/assets/v2-3/window-turn-side.mp4',reference:null,description:'A higher viewpoint on the same hand, frame and hinges. Compare frames 34 and 79.'},
+ 'raindrop':{title:'A Drop of Courage',settings:raindropSettings,audio:true,film:'docs/assets/v2-3/raindrop.mp4',reference:null,description:'A curious drop meets a garden snail. A single changing contour stretches against the glass, snaps free and settles on a leaf.'},
  'lantern-flight':{title:'Ночной полёт · звук по экрану',settings:lanternFlightSettings,reference:null,film:'',audio:true,description:'Светляк летит к бусине и садится на сукно. Звук следует за ним в кадре.'},
  'lantern-flight-room':{title:'Ночной полёт · звук по комнате',settings:lanternFlightSettings,reference:null,film:'',audio:true,description:'Тот же полёт. Звук сохраняет положение относительно комнаты при движении камеры.'},
  'workshop-door':{beta:true,title:'Дверь в мастерской',settings:workshopDoorSettings,film:'',reference:null,description:'Створка поворачивается вокруг петель во время проезда камеры.'},
@@ -71,6 +78,10 @@ export const examples={
  'forge-glow':{beta:true,title:'Свет горна во дворе',settings:forgeGlowSettings,film:'',reference:null,description:'Отблеск огня держится на кладке и прерывается тенью стойки.'},
  'greenhouse-vent':{beta:true,title:'Рассадная оранжерея',settings:greenhouseVentSettings,film:'',reference:null,description:'Садовник ставит поддон с рассадой, а дальняя фрамуга открывается вокруг верхней оси.'},
  'craft-yard':{beta:true,title:'Работа в ремесленном дворе',settings:craftYardSettings,film:'',reference:null,description:'Двое пилят бревно, помощник несёт заготовку, повар вращает вертел.'},
+ 'case-transfer-light':{title:'The empty case',settings:caseTransferSettings,film:'docs/assets/v2-3/case-transfer-light.mp4',reference:null,audio:true,
+   description:'The technician lifts an empty case high, waits and lowers it onto the bench. Compare the loaded take at frame 45.'},
+ 'case-transfer-heavy':{title:'The loaded case',settings:caseTransferSettings,film:'docs/assets/v2-3/case-transfer-heavy.mp4',reference:null,audio:true,
+   description:'Watch the knees and the free hand. The technician braces before lifting, then yields as the weight reaches the bench.'},
  'case-transfer':{beta:true,title:'Техник переставляет футляр',settings:caseTransferSettings,film:'',reference:null,description:'Короткая рука подхватывает ручку, выдерживает вес и опускает футляр на соседнюю опору.'},
  'river-sampling':{beta:true,title:'Речной пункт приёма проб',settings:riverSamplingSettings,film:'',reference:null,description:'Боковой проезд, перекрытие ближней стойкой и постановка цилиндра в приёмное гнездо.'},
  'river-sampling-sound':{beta:true,title:'Речной пункт приёма проб со звуком',settings:riverSamplingSettings,film:'',reference:null,description:'Река за окнами, шаги по плитке, посадка цилиндра и подтверждение прибора.'},

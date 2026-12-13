@@ -1,5 +1,22 @@
 # Примеры и история беты
 
+## Новые примеры 2.3
+
+Запусти `npm run dev` и открой нужный путь по адресу Vite. Нажми на имя композиции в первом столбце, чтобы посмотреть готовый MP4. Это же имя нужно для `COMPOSITION_ID`. Для фильма со звуком используй `RENDER_AUDIO_CODEC=aac`.
+
+| Композиция | Viewer | Что сравнить |
+| --- | --- | --- |
+| [`LastPage`](assets/v2-3/last-page.mp4) | `/viewer.html?example=last-page&frame=78` | [Перехват](LAST_PAGE.md), просвет на 113-м, посадка на 311-м и мягкое закрытие на 397-м |
+| [`CaseTransferLight`](assets/v2-3/case-transfer-light.mp4) | `/viewer.html?example=case-transfer-light&frame=46` | К 46-му кадру лёгкий футляр уже в воздухе |
+| [`CaseTransferHeavy`](assets/v2-3/case-transfer-heavy.mp4) | `/viewer.html?example=case-transfer-heavy&frame=46` | Тяжёлый только начинает подниматься, опора под обеими ногами сохраняется |
+| [`Raindrop`](assets/v2-3/raindrop.mp4) | `/viewer.html?example=raindrop&frame=68` | Растяжение при неподвижном крае и отрыв на 77-м |
+| [`WindowTurn`](assets/v2-3/window-turn.mp4) | `/viewer.html?example=window-turn&frame=79` | Хват и движение тени на подоконнике |
+| [`WindowTurnSide`](assets/v2-3/window-turn-side.mp4) | `/viewer.html?example=window-turn-side&frame=79` | Те же мировые координаты с другой камеры |
+
+Для сравнения открой [исходный экспорт 2.2](assets/v2-3/case-2.2.mp4) или загрузи `case-transfer-sound` в Viewer. У новых вариантов изменены и рисунок, и постановка. Для сравнения только веса используй пару Light и Heavy. На кадре 46 нажми **Compare empty** или **Compare loaded**. У «Створки» ссылки **Side view** и **Front view** меняют ракурс на текущем кадре.
+
+[Записи, музыка и условия использования](assets/v2-3/CREDITS.md)
+
 ## Демонстрационные подборки
 
 Короткие монтажи из официальных экспортов. В ролике с локациями камера идёт вправо, а переходы проходят за ближними краями. Для живого просмотра откройте указанный адрес после `npm run dev`.
@@ -48,7 +65,7 @@
 | Перенос коробки | `ivory-carrier` / `IvoryCarrier` | Живая сцена и экспорт из исходников; готовый фильм не включён |
 | Перенос коробки со звуком | `carrier-surface-sound` / `CarrierSurfaceSound` | Дерево и плитка, постановка на деревянную скамью. Для экспорта укажите `RENDER_AUDIO_CODEC=aac`. |
 
-Открывай `/player.html?example=<имя>` для живой сцены или `/viewer.html?example=<имя>` для сохранённого фильма. Значения инфографики 12/18/30 — учебные. Немой `human-chair-v3.mp4` сохранён как технический baseline команд записанного звука и стилей, отдельно от звуковой версии.
+Открывай `/player.html?example=<имя>` для сцены с плеером или `/viewer.html?example=<имя>` для покадрового просмотра рядом с исходниками. **Film** открывает готовый экспорт при его наличии. Значения инфографики 12/18/30 — учебные. Немой `human-chair-v3.mp4` сохранён как технический baseline команд записанного звука и стилей, отдельно от звуковой версии.
 
 ## Бета и ранние пробы
 

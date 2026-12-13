@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/raindrop/whole.svg",
+    "sha256": "a53fea00a461e97e00d522c4182844587946975d886fe8451edff32d38d53ef8",
+    "provenance": "Original whole staging sketch authored for Curio Motion. Guide for placement and silhouette, excluded from playback.",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/raindrop.action.txt",
+    "sha256": "36e9f39eb33bc05f923eb00d4db586cfbda430e319ae1f3cdac0a0ac73659898",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

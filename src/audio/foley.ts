@@ -1,3 +1,4 @@
+import stock from '../../assets/sfx/foley/stock.json';
 import courier from '../../assets/sfx/courier/catalog-entries.json';
 import flight from '../../assets/sfx/foley/flight.json';
 import type {AudioCue, Recording} from './timeline';
@@ -9,6 +10,7 @@ export interface FoleySource {
   readonly licenseUrl: string;
   readonly method: 'recorded' | 'synthesized' | 'unknown';
   readonly evidence?: string;
+  readonly notice?:string;
   readonly file: string;
   readonly sha256: string;
   readonly timebase: 'official-preview' | 'master' | 'local-file';
@@ -99,6 +101,23 @@ const lanternAssets: FoleyAsset[] = flight.map(entry => ({
 
 export const foleyCatalog: readonly FoleyAsset[] = [...courierAssets, pallet, cards, ...lanternAssets];
 
+// The stock ledger covers the remaining distributed mixes. A prepared WAV
+// may have several credits without an edit decision list for each layer.
+// Keep their timebase local. Never infer upstream sample offsets or promote
+// a file to strict search just because there is a rights notice.
+const preparedFiles=new Map(stock.files.map(file=>[file.file,file]));
+function preparedAsset(file:string):FoleyAsset|undefined{
+  const a=preparedFiles.get(file);
+  if(!a)return;
+  return {file,id:file,attack:0,sha256:a.sha256,seconds:a.seconds,action:'',material:'',
+    layers:a.sources.map(index=>{
+      const source=stock.sources[index];
+      const method=source.method==='recorded'||source.method==='synthesized'?source.method:'unknown';
+      return {at:0,seconds:a.seconds,sourceStart:0,source:{...source,method,file,sha256:a.sha256,
+        notice:a.notice,timebase:'local-file'}};
+    })};
+}
+
 export function findFoleyRecordings(query: {action: string; material: string; strict?: boolean},
   catalog: readonly FoleyAsset[] = foleyCatalog): readonly FoleyAsset[] {
   return catalog.filter(asset => asset.action === query.action && asset.material === query.material &&
@@ -137,7 +156,7 @@ export function buildFoleyManifest(cues: readonly AudioCue[], fps: number, durat
     const start = Math.max(first, cue.from);
     const end = Math.min(last + 1, cue.from + cue.durationInFrames);
     if (end <= start || cue.gain === 0 || cue.perspectiveGain === 0) continue;
-    const asset = catalog.find(entry => entry.file === cue.file);
+    const asset = catalog.find(entry => entry.file === cue.file) ?? (options.catalog ? undefined : preparedAsset(cue.file));
     const trim = (cue.trimBefore ?? 0) / fps;
     const trimEnd = cue.trimAfter === undefined ? Infinity : cue.trimAfter / fps;
     const mediaEnd = Math.min(asset?.seconds ?? Infinity, trimEnd);

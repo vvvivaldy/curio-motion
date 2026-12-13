@@ -1,0 +1,236 @@
+{
+  "composition": "Raindrop",
+  "outputSha256": "f72cfd1478aa0826bce07c54ea01ed2dbefc2ce8559148086729f71161446788",
+  "version": 1,
+  "fps": 24,
+  "rangeInclusive": [
+    0,
+    119
+  ],
+  "rows": [
+    {
+      "cue": "music",
+      "label": "Curiosity",
+      "file": "audio/sfx/small-hours/curiosity.wav",
+      "sha256": "f355ba9dbc254e40a379326a43404eb0d29790abeaefe2830125899ab3206e26",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        5
+      ],
+      "renderFrames": [
+        0,
+        120
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/curiosity.wav",
+        "sha256": "f355ba9dbc254e40a379326a43404eb0d29790abeaefe2830125899ab3206e26",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        5
+      ]
+    },
+    {
+      "cue": "launch",
+      "label": "Прыжок",
+      "file": "audio/sfx/small-hours/skip.wav",
+      "sha256": "bf686e99912fed3e32d7c0a370f8885889b889663e6a949fb7138ffd521b010f",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.375
+      ],
+      "renderFrames": [
+        17,
+        26
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/skip.wav",
+        "sha256": "bf686e99912fed3e32d7c0a370f8885889b889663e6a949fb7138ffd521b010f",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.375
+      ]
+    },
+    {
+      "cue": "stick",
+      "label": "Касание стекла",
+      "file": "audio/sfx/small-hours/glass.wav",
+      "sha256": "6a8afbd663824d9ce9f05391a495d6daae232c88b12c27783e714ecacebbced6",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.375
+      ],
+      "renderFrames": [
+        32,
+        41
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/glass.wav",
+        "sha256": "6a8afbd663824d9ce9f05391a495d6daae232c88b12c27783e714ecacebbced6",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.375
+      ]
+    },
+    {
+      "cue": "pull",
+      "label": "Натяжение",
+      "file": "audio/sfx/small-hours/strain.wav",
+      "sha256": "8fa4ffc7ff833bcb5b0d50e3004afa0b82b1a5018f38bf22e518d4b646e4e7c5",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.9166666666666666
+      ],
+      "renderFrames": [
+        55,
+        77
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/strain.wav",
+        "sha256": "8fa4ffc7ff833bcb5b0d50e3004afa0b82b1a5018f38bf22e518d4b646e4e7c5",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.9166666666666666
+      ]
+    },
+    {
+      "cue": "snap",
+      "label": "Отрыв от стекла",
+      "file": "audio/sfx/small-hours/pop.wav",
+      "sha256": "7346087f5089e3b45dd699a4c0c9c60d1d5cc32449faf871dbb1605fe255872f",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.375
+      ],
+      "renderFrames": [
+        77,
+        86
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/pop.wav",
+        "sha256": "7346087f5089e3b45dd699a4c0c9c60d1d5cc32449faf871dbb1605fe255872f",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.375
+      ]
+    },
+    {
+      "cue": "leaf",
+      "label": "Лист",
+      "file": "audio/sfx/small-hours/leaf.wav",
+      "sha256": "0c4b6f211c9a3668a7eb9f484268acff7007167b1ab6387e58927c6c3e0b3f3d",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.5
+      ],
+      "renderFrames": [
+        95,
+        107
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/leaf.wav",
+        "sha256": "0c4b6f211c9a3668a7eb9f484268acff7007167b1ab6387e58927c6c3e0b3f3d",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "cue": "land",
+      "label": "Посадка",
+      "file": "audio/sfx/small-hours/dew.wav",
+      "sha256": "3ecc8f6bb754b0306480fc45835267e67bc535c1e203b5a806224d1ad5c77db7",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.375
+      ],
+      "renderFrames": [
+        95,
+        104
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/dew.wav",
+        "sha256": "3ecc8f6bb754b0306480fc45835267e67bc535c1e203b5a806224d1ad5c77db7",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.375
+      ]
+    }
+  ]
+}

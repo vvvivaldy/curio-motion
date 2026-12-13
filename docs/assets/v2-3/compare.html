@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion studies · Curio Motion</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#131418;--paper:#f5f2ea;--soft:#abaeb9;--line:#34353d;--accent:#ff8a62;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:auto;max-width:1800px;background:var(--ink);color:var(--paper);font:16px/1.5 system-ui,sans-serif;padding:0 clamp(16px,4vw,70px)}
+button,input,a,select{cursor:pointer;color:inherit;font:inherit}
+button,select{background:#24252c;border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:14px;font-weight:550}
+button:hover,a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a{color:inherit;text-underline-offset:4px}
+header,nav,.control,fieldset,footer,figcaption,.wordmark,.pair,.beats{display:flex;align-items:center}
+header,figcaption,footer{justify-content:space-between}
+header{height:80px;border-bottom:1px solid var(--line);gap:10px}
+.wordmark{gap:9px;font-size:22px;font-weight:700;letter-spacing:-.7px}
+.wordmark svg,#counter b,button[data-frame] span{color:var(--accent)}
+nav,fieldset{gap:3px;padding:4px;background:#0a0b0e;border:none;border-radius:10px;margin:0}
+nav button,fieldset button{background:transparent;color:var(--soft);border:none;white-space:nowrap}
+[aria-pressed=true]{color:var(--paper);background:#33343c}
+h1{font-size:clamp(28px,3.8vw,60px);font-weight:620;letter-spacing:-.046em;line-height:1.12;margin:26px 0 10px;text-wrap:balance}
+p{margin:0 0 24px;color:#c5c6cf;text-wrap:pretty}
+.pair{gap:15px;align-items:flex-start}
+figure{min-width:0;flex:1;margin:0}
+figcaption{font-size:16px;font-weight:550;margin-bottom:8px;gap:12px}
+figcaption b{font:13px var(--mono);letter-spacing:1px;color:var(--accent);margin-right:8px}
+figcaption a,footer,#counter,label,output{font:13px/1.45 var(--mono);color:var(--soft)}
+figcaption a{font-size:12px;text-decoration:none}
+video{display:block;width:100%;aspect-ratio:16/9;background:#08090b;border-radius:10px}
+.control{gap:10px;margin:19px 0 24px}
+.control button{padding:9px 11px;min-width:39px;min-height:40px}
+#play{background:var(--accent);color:var(--ink);border:none;min-width:88px;font-weight:730}
+#play:hover{background:#ffb290}
+#seek{flex:1;width:100%;min-width:42px;accent-color:var(--accent);height:22px;margin:0 5px}
+#counter{min-width:75px;font-size:14px}
+#source{min-height:40px}
+.beats{gap:9px;flex-wrap:wrap}
+.beats button{background:transparent;display:flex;align-items:center;gap:10px;padding:9px 14px}
+.beats button[aria-pressed=true]{border-color:var(--accent);background:#322322}
+.beats span{font:13px var(--mono)}
+#error{color:var(--accent);margin:10px 0 0}
+footer{padding:16px 0 36px;margin-top:30px;border-top:1px solid var(--line);gap:10px;flex-wrap:wrap}
+@media(min-width:1500px) and (max-height:940px){main{max-width:1460px;margin:auto}}
+@media(max-width:850px){.control{flex-wrap:wrap;gap:7px}.control input{flex-basis:40%}header{height:auto;flex-wrap:wrap;padding:16px 0}fieldset button{min-width:32px!important}figcaption{font-size:14px}nav button{padding:8px 10px}}
+@media(max-width:660px){nav{width:100%}nav button{flex:1;padding:8px 3px}h1{margin-top:16px}p{font-size:14px;margin-bottom:12px}.pair{display:grid;grid-template-columns:1fr;gap:12px}figcaption{margin-bottom:4px}video{border-radius:6px;max-height:28vh}#seek{order:-2;flex-basis:65%}#counter{order:-1}.control{margin:10px 0 14px}.control button,.beats button{padding:6px 9px;min-height:36px;font-size:13px}#play{min-width:66px}.beats{gap:6px}.control fieldset{margin-left:auto}footer{margin-top:18px}label,footer{font-size:12px}#source{min-height:34px}}
+#listening{padding:10px 0 0}
+#listening button{display:flex;align-items:center;width:100%;text-align:left;background:#1d1e23;gap:14px;padding:clamp(12px,1.4vw,25px);margin-bottom:10px}
+#listening button[aria-pressed=true]{border-color:var(--accent);background:#322322}
+#listening button b{display:grid;place-items:center;min-width:36px;height:36px;border-radius:50%;background:#32343c}
+#listening button[aria-pressed=true] b{background:var(--accent);color:var(--ink)}
+#listening strong,#listening small{display:block}
+#listening small{font-weight:450;color:#d4d1cb;font-size:14px;margin-top:3px}
+#listening strong{font-size:clamp(16px,1.5vw,25px);letter-spacing:-.02em}
+#listening p{color:var(--soft);font-size:13px;margin:12px 0}
+.is-sound figure:last-child video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.is-sound figure:last-child{align-self:flex-start}
+@media(max-width:850px){nav{display:flex;flex-wrap:wrap}nav button{flex:auto;font-size:13px;padding:8px 6px}}
+@media(max-width:660px){nav button{font-size:clamp(11px,3vw,14px);padding:10px 3px}#listening{padding:4px 0 0}#listening button{gap:10px;padding:8px;margin-bottom:6px}#listening small{font-size:13px;margin:0}#listening p{margin:8px 0}}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;width:fit-content;font-weight:600;letter-spacing:-.02em}
+summary::marker{font-size:.8em;color:var(--accent)}
+details p{font-size:14px;color:var(--soft);margin:12px 0}
+#prompt{color:var(--paper);font:500 clamp(16px,1.3vw,20px)/1.5 system-ui;max-width:76ch;padding-left:16px;border-left:3px solid var(--accent);margin-bottom:18px}
+details a{color:var(--accent);font-size:14px;margin-left:12px}
+#copyNote{display:inline-block;font-size:14px;margin:6px;color:var(--soft)}
+.heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 10px}
+.heading h1{margin:0;flex:1 1 auto}
+#zoom{color:var(--accent);white-space:nowrap;margin-left:auto}
+.view{overflow:hidden;border-radius:10px;background:#08090b}
+.view video{border-radius:0}
+.is-sound figure:last-child .view{position:absolute;background:transparent}
+.close-up video{transform:scale(2);transform-origin:38% 30%}
+.close-up.sash video{transform:scale(1.65);transform-origin:50% 49%}
+@media(max-width:660px){.heading{margin-top:16px;gap:8px}.view{border-radius:6px}#zoom{font-size:13px;padding:6px 10px;margin-left:0}}
+
+.brand{display:flex;align-items:center;gap:clamp(10px,2.4vw,36px);white-space:nowrap}
+#watch{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--accent);background:none;border-color:#514039}
+#watch::before{content:'';border-block:6px solid transparent;border-left:9px solid currentColor}
+#watch:hover{border-color:var(--accent)}
+#watch time{font:12px var(--mono);color:var(--soft)}
+#cinema{padding:0;width:min(95vw,1400px,calc((100dvh - 162px)*16/9));min-width:min(360px,95vw);max-height:97dvh;color:var(--paper);background:var(--ink);border:1px solid #47454e;border-radius:12px}
+#cinema::backdrop{background:rgba(2,5,11,.91)}
+body:has(#cinema[open]){overflow:hidden}
+#cinema video{border-radius:0}
+#delay{color:var(--accent)}
+#delay[aria-pressed=true]{border-color:var(--accent);background:#322322}
+.close-up.insert video{transform:none}
+#zoom:disabled{color:var(--soft);background:none;border-color:transparent;cursor:default}
+@media(max-width:660px){#delay{font-size:13px}}
+#cinema:has(#reading:not([hidden])){width:min(95vw,1400px,calc((100dvh - 244px)*16/9))}
+#reading{font:500 clamp(14px,1.42vw,21px)/1.32 system-ui;color:#fff4d8;background:#080e18;text-align:center;white-space:pre-line;min-height:calc(2.64em + 16px);padding:8px 12px;text-wrap:balance}
+@media(max-width:500px){#reading{min-height:calc(5.28em + 16px)}}
+.screenbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 19px}
+#filmTitle{margin:0;font:700 19px system-ui;letter-spacing:-.03em}
+#filmTitle small{color:var(--accent);font:500 13px var(--mono);margin-left:11px}
+#dismiss{padding:3px 8px;font-size:20px;border:none;background:none;line-height:1.55}
+#inspect{background:var(--accent);color:var(--ink);font-weight:680;min-height:42px}
+#cc{font:700 14px var(--mono);padding:11px}
+#cc[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#screenError{padding:13px 15px;margin:0}
+#chapter{min-width:0;max-width:100%;margin-right:auto;min-height:42px;flex-shrink:1}
+@media(max-width:940px){
+ header{height:auto;flex-wrap:wrap;padding:16px 0}
+ .brand,nav{width:100%;justify-content:space-between}
+ nav button{flex:auto}
+}
+@media(max-width:660px){
+ .screenbar{padding:10px 12px;flex-wrap:wrap}
+ #filmTitle small{display:none}
+ #inspect{width:100%}
+ #chapter{flex:1}
+}
+@media(max-width:420px){
+ #watch time{display:none}#watch{padding:6px 9px}
+ .wordmark{font-size:19px;gap:5px}
+}
+</style></head>
+<body>
+<header>
+ <div class="brand"><div class="wordmark"><svg width="35" height="31" viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-width="4.3" aria-hidden="true"><path d="M25 4A15 15 0 1 0 25 32 M31 6A13 13 0 1 0 31 30 M37 9A10 10 0 1 0 37 27"/></svg>Curio Motion</div><button id="watch" aria-haspopup="dialog">Teaser <time datetime="PT54S">0:54</time></button></div>
+ <nav aria-label="Comparison"><button data-pair="versions">2.2 vs 2.3</button><button data-pair="weight">Weight</button><button data-pair="depth">Depth</button><button data-pair="timing">Timing</button><button data-pair="sound">Sound</button></nav>
+</header>
+<main>
+ <div class="heading"><h1 id="title"></h1><button id="delay" hidden>Compare a later lift</button><button id="zoom" hidden>See the hands</button></div><p id="description"></p>
+ <div class="pair">
+  <figure><figcaption><div><b>A</b><span></span></div><a>MP4 ↗</a></figcaption><div class="view"><video muted playsinline preload="auto"></video></div></figure>
+  <figure><figcaption><div><b>B</b><span></span></div><a>MP4 ↗</a></figcaption><div class="view"><video muted playsinline preload="auto"></video></div>
+   <div id="listening" hidden>
+    <button data-audio="0"><b>A</b><span><strong>Play the original</strong><small>Glass ring · Pop · Music on</small></span></button>
+    <button data-audio="1"><b>B</b><span><strong>Play the new takes</strong><small>Low bounce · Bright ping · Music off</small></span></button>
+    <p>Each take starts at frame 0. Use the audio menu to switch during playback.</p>
+   </div>
+  </figure>
+ </div>
+ <div class="control">
+  <button id="play">Play</button><button id="previous" title="Previous frame" aria-label="Previous frame">‹</button><button id="next" title="Next frame" aria-label="Next frame">›</button>
+  <input id="seek" type="range" min="0" max="119" value="0" aria-label="Frame">
+  <output id="counter" for="seek" aria-live="off"><b>000</b> / <span id="last">119</span></output>
+  <select id="source" aria-label="Soundtrack"><option value="-1">Muted</option><option value="0">Audio A</option><option value="1">Audio B</option></select>
+  <fieldset aria-label="Playback speed"><button data-rate="0.5">½×</button><button data-rate="1" aria-pressed="true">1×</button></fieldset>
+ </div>
+ <div class="beats" aria-label="Jump to a pose"></div>
+ <details>
+  <summary>Try this edit in Codex</summary>
+  <p>Open the extracted project in Codex, select GPT-6.3 Astra if available and paste the request in a new chat. The project includes its own authoring skill.</p>
+  <p id="prompt"></p>
+  <button id="copy">Copy prompt</button><a id="example">View source ↗</a><span role="status" id="copyNote"></span>
+ </details>
+ <p id="error" role="alert" hidden>Open this page from the extracted folder with the MP4 files beside it. You can also use the individual film links.</p>
+</main>
+<footer><span>24 fps · <span id="duration">5 seconds</span> · Space to play · ← → to step</span><a href="CREDITS.md">Film &amp; recording credits</a></footer>
+<dialog id="cinema" aria-labelledby="filmTitle">
+ <div class="screenbar">
+  <h2 id="filmTitle">Four Frames Later <small>Curio Motion 2.3</small></h2>
+  <button id="dismiss" aria-label="Close film" autofocus>✕</button>
+ </div>
+ <div id="screen"></div>
+ <div id="reading" hidden></div>
+ <p id="screenError" role="alert" hidden>Open the unpacked folder with <a href="curio-motion-2.3.mp4">the teaser MP4</a> beside this page.</p>
+ <div class="screenbar">
+  <button id="cc" aria-label="English captions" aria-pressed="false" disabled>CC</button>
+  <select id="chapter" aria-label="Go to chapter" disabled></select>
+  <button id="inspect">Compare this shot</button>
+ </div>
+</dialog>
+<script>
+const studies={
+ timing:{
+  example:"last-page",
+  source:"last-page/motion.ts",
+  prompt:"In The Last Page, let the first hand hold the book for four extra frames. Keep the flash, the flight and the final chord on time. Show me where the weight changes hands, then check the tap in the exported movie.",
+  title:'What changes in four frames?',
+  text:'Watch the receiving hand. The tap moves with the handover from frame 78 to 82. The warning light still appears on 101.',
+  films:[['2.3  ·  Original','last-page',0],['2.3  ·  Four frames later','handover-plus-four',62]],
+  range:[62,131],
+  frames:[[62,'Start'],[72,'Catch A'],[78,'Tap A'],[82,'Tap B'],[88,'Release B'],[101,'Both flash'],[113,'Closest']]
+ },
+ sound:{
+  example:"raindrop",
+  source:"raindrop/sound.tsx",
+  prompt:"In A Drop of Courage, give the glass contact a lower bounce and the release a bright ping. Turn off the music. Keep the picture and timing intact. Let me hear both versions and check that the new takes survive reopening Player and exporting the movie.",
+  title:'Can you hear the glass?',
+  text:'One animation, two soundtracks. Compare the impact at frame 32 and the snap at 77. The second mix changes both effects and drops the score.',
+  films:[['2.3  ·  Original','raindrop'],['2.3  ·  Alternate mix','raindrop-takes']],
+  frames:[[0,'Start'],[17,'Jump'],[32,'Glass'],[77,'Snap'],[95,'Leaf']]
+ },
+ versions:{
+  example:"case-transfer-heavy",
+  source:"case-transfer/weight-scene.ts",
+  prompt:"In The loaded case, let the technician notice the weight a little earlier. Keep the 2.2 original, room, camera, contact times and duration intact. Show me where the effort first reads with the sound off. Check the grip and both heels in the exported film.",
+  title:'When does the lift begin?',
+  text:'The original transfer and a new performance. At frame 46 the new figure is still bracing for the lift. The artwork also changed.',
+  films:[['2.2  ·  Original','case-2.2'],['2.3  ·  Loaded','case-transfer-heavy']],
+  frames:[[0,'Start'],[38,'Original lift'],[46,'New lift'],[64,'Transfer'],[89,'New landing']]
+ },
+ weight:{
+  example:"case-transfer-heavy",
+  source:"case-transfer/weight-motion.ts",
+  prompt:"Give the loaded case three more frames of anticipation before it leaves the bench. Leave the grip, both feet, the empty version and the length of the shot alone. Show the difference side by side and check the new landing against its sound.",
+  title:'Which case is full?',
+  text:'Same room, same camera. Watch the knees before the lift, then listen to each case land on the bench.',
+  films:[['2.3  ·  Empty','case-transfer-light'],['2.3  ·  Loaded','case-transfer-heavy']],
+  frames:[[0,'Start'],[28,'Grip'],[46,'Lift'],[76,'Empty lands'],[89,'Loaded lands']]
+ },
+ depth:{
+  example:"window-turn",
+  source:"window-turn/motion.ts",
+  prompt:"Open the swinging sash to 32 degrees in both views. Keep the same timing and hand action. Show me the fingertips, thumb and shadow when it stops. Check that the hinges stay put and the hand keeps its shape through the turn.",
+  title:'What slips behind the frame?',
+  text:'Two cameras follow the same hinge. Look for the thumb on the near face and the moving shadow on the sill.',
+  films:[['2.3  ·  Front','window-turn'],['2.3  ·  Side','window-turn-side']],
+  frames:[[0,'Start'],[34,'Grip'],[60,'Turn'],[79,'Stop'],[90,'Release']]
+ }
+};
+const el=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const films=all('.pair video'),slider=el('#seek'),play=el('#play'),sound=el('#source');
+let frame=0,rate=1,playing=false,loop=0,revision=0;
+let first=0,last=119,offset=[0,0];
+const sourceLink=el('#example');
+const online=/^https?:$/.test(location.protocol);
+let activeStudy;
+function linkSource(){
+ if(online){
+  const {example,source}=activeStudy;
+  sourceLink.textContent='Open in Viewer ↗';
+  sourceLink.href='../../../viewer.html?'+new URLSearchParams({example,frame,source});
+ }else{
+  // Opening the build inside a local checkout adds a dist directory.
+  const insideBuild=location.pathname.endsWith('/dist/docs/assets/v2-3/compare.html');
+  sourceLink.href=(insideBuild?'../':'')+'../../../src/examples/'+activeStudy.source;
+ }
+}
+const time=(n,i)=>(n-offset[i]+.2)/24;
+const padded=n=>String(n).padStart(3,'0');
+function highlight(selector,key,selected){
+ for(const button of all(selector))button.setAttribute('aria-pressed',String(button.dataset[key]===String(selected)));
+}
+function display(n){
+ frame=Math.max(first,Math.min(last,n));
+ const insert=selected==='timing'&&frame>=94;
+ el('.pair').classList.toggle('insert',insert);
+ const button=el('#zoom');
+ if(button.disabled!==insert){
+  button.disabled=insert;
+  button.textContent=insert?'Camera close-up':el('.pair').classList.contains('close-up')?'Show full shot':'See the hands';
+ }
+ slider.value=frame;
+ linkSource();
+ el('#counter b').textContent=padded(frame);
+ highlight('[data-frame]','frame',frame);
+}
+function stop(){
+ revision++;
+ playing=false;
+ cancelAnimationFrame(loop);
+ play.textContent='Play';
+ for(const film of films)film.pause();
+}
+function seek(n){
+ stop();display(n);
+ films.forEach((v,i)=>{if(v.readyState)v.currentTime=time(frame,i)});
+}
+function fail(){stop();el('#error').hidden=false}
+function run(){
+ if(playing){seek(frame);return}
+ if(frame===last)seek(first);
+ if(!films.every(v=>v.readyState))return;
+ const token=++revision;
+ playing=true;
+ play.textContent='Pause';
+ const [a,b]=films;
+ function step(){
+  if(token!==revision)return;
+  const index=Math.floor(a.currentTime*24)+offset[0];
+  if(a.ended||b.ended||index>last){seek(last);return}
+  if(index!==frame)display(index);
+  const secondTime=a.currentTime+(offset[0]-offset[1])/24;
+  if(!a.seeking&&!b.seeking&&Math.abs(secondTime-b.currentTime)>.055)b.currentTime=Math.max(0,secondTime);
+  loop=requestAnimationFrame(step);
+ }
+ Promise.all(films.map(v=>v.play())).then(step).catch(()=>{if(token===revision)fail()});
+}
+function focusHands(enabled){
+ el('.pair').classList.toggle('close-up',enabled);
+ el('#zoom').textContent=enabled?'Show full shot':'See the hands';
+}
+el('#zoom').onclick=()=>focusHands(!el('.pair').classList.contains('close-up'));
+let selected='versions';
+function show(id,still){
+ selected=id;
+ const delayed=id==='delay';
+ const pair=delayed?{
+  ...studies.weight,
+  title:'What if he waits?',
+  text:'Both cases are loaded. In B, he waits three more frames before lifting. The grip stays at 28 and the landing moves with the sound.',
+  films:[['2.3  ·  Loaded','case-transfer-heavy'],['2.3  ·  Three frames later','case-plus-three']],
+  frames:[[28,'Both grip'],[46,'Lift A'],[49,'Lift B'],[67,'Transfer B'],[89,'Land A'],[92,'Land B']]
+ }:studies[id];
+ el('#delay').hidden=id!=='weight'&&!delayed;
+ el('#delay').textContent=delayed?'Compare empty and loaded':'Compare a later lift';
+ el('#delay').setAttribute('aria-pressed',String(delayed));
+ stop();
+ [first,last]=pair.range??[0,119];
+ offset=pair.films.map(item=>item[2]??0);
+ slider.min=first;
+ slider.max=last;
+ el('#last').textContent=padded(last);
+ el('#duration').textContent=pair.range?'Frames '+first+'–'+last:'5 seconds';
+ el('.pair').classList.toggle('is-sound',id==='sound');
+ el('.pair').classList.toggle('sash',id==='depth');
+ el('#zoom').hidden=id!=='depth' && id!=='timing';
+ focusHands(id==='timing');
+ el('#listening').hidden=id!=='sound';
+ highlight('[data-pair]','pair',delayed?'weight':id);
+ el('#title').textContent=pair.title;
+ el('#prompt').textContent='Use $curio-authoring. '+pair.prompt;
+ activeStudy=pair;
+ el('#copyNote').textContent='';
+ el('#description').textContent=pair.text;
+ el('#error').hidden=true;
+ el('.beats').replaceChildren(...pair.frames.map(([number,label])=>{
+  const button=document.createElement('button'),code=document.createElement('span');
+  code.textContent=padded(number);button.append(code,label);
+  button.dataset.frame=number;button.onclick=()=>seek(number);
+  return button;
+ }));
+ display(still??pair.frames[2][0]);
+ play.disabled=true;
+ for(const button of all('[data-audio]'))button.disabled=true;
+ films.forEach((v,i)=>{
+  const [label,filename]=pair.films[i],figure=v.closest('figure');
+  figure.querySelector('a').setAttribute('aria-label',label+' MP4');
+  figure.querySelector('span').textContent=label;
+  v.setAttribute('aria-label',label);
+  v.onloadedmetadata=()=>{
+   v.playbackRate=rate;
+   v.currentTime=time(frame,i);
+   play.disabled=films.some(video=>!video.readyState);
+   for(const button of all('[data-audio]'))button.disabled=play.disabled;
+   listen(sound.value);
+  };
+  v.onerror=fail;
+  figure.querySelector('a').href=v.src=filename+'.mp4';
+ });
+}
+el('#delay').onclick=()=>{
+ const id=selected==='delay'?'weight':'delay';
+ history.replaceState(null,'','#'+id);
+ show(id,frame);
+};
+for(const button of all('[data-pair]'))button.onclick=()=>{
+ const id=button.dataset.pair;location.hash=id;
+};
+for(const button of all('[data-rate]'))button.onclick=()=>{
+ rate=Number(button.dataset.rate);
+ films.forEach(v=>v.playbackRate=rate);
+ highlight('[data-rate]','rate',rate);
+};
+slider.oninput=()=>seek(Number(slider.value));
+play.onclick=run;
+el('#previous').onclick=()=>seek(frame-1);
+el('#next').onclick=()=>seek(frame+1);
+function listen(value){
+ sound.value=String(value);
+ films.forEach((v,i)=>v.muted=i!==Number(value));
+ highlight('[data-audio]','audio',value);
+}
+sound.onchange=()=>listen(sound.value);
+for(const button of all('[data-audio]'))button.onclick=()=>{
+ listen(button.dataset.audio);seek(first);run();
+};
+document.onkeydown=e=>{
+ if(el('#cinema').open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return;
+ if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();run()}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();seek(frame+(e.code==='ArrowLeft'?-1:1))}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)seek(frame);trailer?.pause()}});
+// Source frames in the release edit. The first 46 is held for one extra second.
+// Single-source narrative shots link to a related checkpoint shown on the button.
+function target(n){
+ if(n<48)return ['timing',84+n];
+ if(n<72)return ['timing',113];
+ if(n<132)return ['versions',46];
+ if(n<276)return ['versions',n<178?n-132:n<=202?46:n-156];
+ if(n<348)return ['weight',26+n-276];
+ if(n<444)return ['depth',12+n-348];
+ if(n<540)return ['sound',8+n-444,0];
+ if(n<684)return ['sound',20+(n-540)%72,n>=612?1:0];
+ if(n<876)return ['timing',n<843?78:82];
+ if(n<972)return ['timing',62+Math.floor((n-876)/2)];
+ if(n<994)return ['timing',110+n-972];
+ return n<1212?['timing',113]:['versions',46];
+}
+const cinema=el('#cinema'),chapter=el('#chapter'),inspect=el('#inspect'),cc=el('#cc');
+const scenes=[[0, "The near miss"], [132, "Curio Motion 2.2 vs 2.3"], [276, "Empty and loaded"], [348, "One hinge, two views"], [444, "Animating the outline"], [540, "Mix A · Glass and pop"], [612, "Mix B · Bounce and ping"], [684, "Two bookbinders"], [780, "An edit in Codex"], [876, "Four frames later"], [972, "The Last Page"], [1212, "Try the scene"]];
+const captions=[[0.0, 2.95, "[A book cover rushes down. A chime.]\nThe bookbinder catches a flash of light."], [3.0, 5.3, "Curio Motion 2.3\nEditable 2.5D animation."], [5.6, 8.44, "In 2.2, the case is already airborne.\nIn 2.3, the technician is still bracing."], [8.5, 11.43, "[Two knocks on wood.]\nThe loaded case lands later."], [11.5, 14.33, "Both takes are from 2.3.\nThe empty case rises higher."], [14.5, 18.36, "[The hinge creaks.]\nFingers curl behind the frame as it turns."], [18.5, 22.41, "[A droplet jumps, sticks and snaps free.]\nIts outline stretches without a skeleton."], [22.5, 25.45, "[Music, a glass ring, then a soft pop.]"], [25.5, 28.44, "[Music off. A low bounce, then a bright ping.]\nBoth changes are saved in one mix."], [28.5, 30.43, "A bookbinder lifts an atlas in 2.2."], [30.5, 32.42, "Another workshop, after dark, in 2.3."], [32.5, 36.39, "An example request for GPT-6.3 Astra in Codex.\n“Hold the book four frames longer.”"], [36.5, 39.04, "[Two taps, left then right.]\nThe handover moves from frame 78 to 82."], [39.08, 40.93, "[Chime.] Both lights appear on 101."], [41.0, 43.09, "She stops the cover just in time."], [43.17, 46.9, "[The melody rises. Wings flutter.]\nA firefly circles above the open book."], [47.04, 48.5, "It lands on her cuff."], [48.58, 50.4, "[Soft rustle.]\nShe closes the atlas gently."], [50.5, 53.9, "Curio Motion 2.3\nTry it in Codex with GPT-6.3 Astra."]];
+let trailer,track,strip=false,restoreStrip=false;
+const reading=el('#reading');
+function updateCaption(){
+ const native=track?.mode==='showing';
+ if(native)strip=false;
+ reading.hidden=!strip;
+ const t=trailer.currentTime;
+ const line=strip?(captions.find(([a,b])=>t>=a&&t<b)?.[2]??''):'';
+ if(reading.textContent!==line)reading.textContent=line;
+ cc.setAttribute('aria-pressed',String(strip||native));
+}
+function fullScreenCaption(full){
+ if(!track)return;
+ if(full&&strip){
+  restoreStrip=true;track.mode='showing';
+ }else if(!full&&restoreStrip){
+  strip=track.mode==='showing';restoreStrip=false;
+  if(strip)track.mode='hidden';
+ }
+ updateCaption();
+}
+const names={versions:'2.2 vs 2.3',weight:'Weight',depth:'Depth',sound:'Sound',timing:'Timing'};
+for(const [n,title] of scenes){
+ const seconds=Math.floor(n/24);
+ const time='0:'+String(seconds).padStart(2,'0')+(n%24?'.5':'');
+ chapter.add(new Option(time+'   '+title,n));
+}
+function currentShot(){
+ const n=Math.max(0,Math.min(1295,Math.floor(trailer.currentTime*24+.00001)));
+ const [id,still,take]=target(n);
+ if(strip)updateCaption();
+ const start=scenes.filter(([f])=>f<=n).at(-1)[0];
+ if(document.activeElement!==chapter)chapter.value=String(start);
+ inspect.textContent='Inspect '+names[id]+' · '+padded(still)+' →';
+ return {id,still,take};
+}
+function loadFilm(){
+ trailer=document.createElement('video');
+ trailer.controls=true;trailer.playsInline=true;
+ trailer.poster='last-page.jpg';
+ trailer.setAttribute('aria-label','Four Frames Later, 54 seconds, English');
+ el('#screen').append(trailer);
+ trailer.addEventListener('loadedmetadata',()=>{
+  chapter.disabled=false;
+  track=Array.from(trailer.textTracks).find(t=>t.kind==='captions'||t.kind==='subtitles');
+  if(!track&&window.VTTCue){
+   track=trailer.addTextTrack('captions','English','en');
+   track.mode='hidden';
+   for(const [a,b,line] of captions)track.addCue(new VTTCue(a,b,line));
+  }
+  if(track){
+   cc.disabled=false;
+   trailer.textTracks.addEventListener('change',updateCaption);
+   track.addEventListener('cuechange',updateCaption);
+   document.addEventListener('fullscreenchange',()=>fullScreenCaption(!!document.fullscreenElement));
+   trailer.addEventListener('webkitbeginfullscreen',()=>fullScreenCaption(true));
+   trailer.addEventListener('webkitendfullscreen',()=>fullScreenCaption(false));
+   updateCaption();
+  }
+  currentShot();
+ });
+ trailer.addEventListener('timeupdate',currentShot);
+ trailer.addEventListener('seeked',currentShot);
+ trailer.addEventListener('error',()=>{el('#screenError').hidden=false});
+ trailer.src='curio-motion-2.3.mp4';
+}
+function present(userGesture){
+ if(playing)seek(frame);
+ if(!trailer)loadFilm();
+ if(!cinema.open)cinema.showModal();
+ if(trailer.ended)trailer.currentTime=0;
+ currentShot();
+ if(userGesture)trailer.play().catch(()=>{});
+}
+function exitFilm(){
+ if(!cinema.open)return;
+ trailer.pause();cinema.close();
+ if(location.hash==='#film')history.replaceState(null,'','#'+selected);
+ el('#watch').focus({preventScroll:true});
+}
+chapter.onchange=()=>{
+ trailer.currentTime=Number(chapter.value)/24;
+ currentShot();trailer.focus({preventScroll:true});
+};
+chapter.onblur=()=>{if(trailer)currentShot()};
+cc.onclick=()=>{
+ strip=!strip&&track.mode!=='showing';
+ track.mode='hidden';
+ updateCaption();
+};
+inspect.onclick=()=>{
+ trailer.pause();
+ const {id,still,take}=currentShot();
+ exitFilm();
+ history.replaceState(null,'','#'+id);
+ show(id,still);
+ listen(take??-1);
+ slider.focus({preventScroll:true});
+ el('#title').scrollIntoView({block:'nearest'});
+};
+el('#watch').onclick=()=>present(true);
+el('#dismiss').onclick=exitFilm;
+cinema.addEventListener('cancel',e=>{e.preventDefault();exitFilm()});
+const route=()=>{
+ const id=location.hash.slice(1);
+ if(id==='film'){
+  if(!activeStudy)show('versions');
+  present(false);
+ }else{
+  exitFilm();
+  show(id==='delay'||Object.hasOwn(studies,id)?id:'weight');
+ }
+};
+el('#copy').onclick=async()=>{
+ const node=el('#prompt'),text=node.textContent;
+ try{
+  await navigator.clipboard.writeText(text);
+  if(text===node.textContent)el('#copyNote').textContent='Copied';
+ }catch{
+  if(text!==node.textContent)return;
+  const selection=window.getSelection();
+  if(selection){
+   const range=document.createRange();
+   range.selectNodeContents(node);
+   selection.removeAllRanges();
+   selection.addRange(range);
+  }
+  el('#copyNote').textContent='Use your device’s Copy command.';
+ }
+};
+window.onhashchange=route;
+listen(-1);
+route();
+</script>
+</body></html>

@@ -1,0 +1,588 @@
+{
+  "composition": "LastPage",
+  "outputSha256": "609ebfd44cc7d90a9ec808b0d91336168335365cb67b67a9cd9b992fdb44be99",
+  "version": 1,
+  "fps": 24,
+  "rangeInclusive": [
+    0,
+    431
+  ],
+  "rows": [
+    {
+      "cue": "air",
+      "label": "Night room",
+      "file": "audio/sfx/material-study/mix-room-loop.wav",
+      "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+      "loop": true,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        6
+      ],
+      "renderFrames": [
+        0,
+        144
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "richwise",
+        "page": "https://freesound.org/people/richwise/sounds/881436/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/mix-room-loop.wav",
+        "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        6
+      ]
+    },
+    {
+      "cue": "air",
+      "label": "Night room",
+      "file": "audio/sfx/material-study/mix-room-loop.wav",
+      "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+      "loop": true,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        6
+      ],
+      "renderFrames": [
+        144,
+        288
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "richwise",
+        "page": "https://freesound.org/people/richwise/sounds/881436/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/mix-room-loop.wav",
+        "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        6
+      ]
+    },
+    {
+      "cue": "air",
+      "label": "Night room",
+      "file": "audio/sfx/material-study/mix-room-loop.wav",
+      "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+      "loop": true,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        6
+      ],
+      "renderFrames": [
+        288,
+        432
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "richwise",
+        "page": "https://freesound.org/people/richwise/sounds/881436/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/mix-room-loop.wav",
+        "sha256": "f91e9e20ca7368f8a544949e5a7274c491a57ebdf62d5cdeadf1a247a031ee44",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        6
+      ]
+    },
+    {
+      "cue": "score",
+      "label": "Last Light",
+      "file": "audio/sfx/small-hours/last-light.wav",
+      "sha256": "6f79351977a8b868eda083b4bbfc61bcb3a0740ff9a06fb9025099cf7b7a2825",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        18
+      ],
+      "renderFrames": [
+        0,
+        432
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/last-light.wav",
+        "sha256": "6f79351977a8b868eda083b4bbfc61bcb3a0740ff9a06fb9025099cf7b7a2825",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        18
+      ]
+    },
+    {
+      "cue": "touch",
+      "label": "Sleeve on leather",
+      "file": "audio/sfx/courier/bag-cotton-rustle.wav",
+      "sha256": "13bc7754c87ade4a52029cb95d1808c1072832bbfff9e2e4178534dc53330eb7",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        1.2
+      ],
+      "renderFrames": [
+        36,
+        64.8
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "khenshom",
+        "page": "https://freesound.org/people/khenshom/sounds/481075/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "recorded",
+        "evidence": "Audio-Technica boom mic on Tascam DR60dM2",
+        "file": "assets/sfx/courier/originals/cotton-rustle-official-hq-preview.mp3",
+        "sha256": "9b7e5537e661d7a561fc462d9363febd8b68956ae1b252af8b672953468b66e1",
+        "timebase": "official-preview"
+      },
+      "sourceSeconds": [
+        2.55,
+        3.75
+      ]
+    },
+    {
+      "cue": "lift",
+      "label": "Lift the board",
+      "file": "audio/sfx/material-study/mix-atlas-pickup.wav",
+      "sha256": "0e844516f77eb94df3a7be973d771b172e7750002eef6a65f93facebf2437d91",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.13
+      ],
+      "renderFrames": [
+        53,
+        56.12
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "kevinpro",
+        "page": "https://freesound.org/people/kevinpro/sounds/382231/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/mix-atlas-pickup.wav",
+        "sha256": "0e844516f77eb94df3a7be973d771b172e7750002eef6a65f93facebf2437d91",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.13
+      ]
+    },
+    {
+      "cue": "pass",
+      "label": "Handover",
+      "file": "audio/sfx/lantern-flight/bead.wav",
+      "sha256": "20e7332157b9708c0a9c5c24845eb03e5723cff75b7aa71ce34c58038620efd8",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.2
+      ],
+      "renderFrames": [
+        78,
+        82.8
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Raclure",
+        "page": "https://freesound.org/people/Raclure/sounds/405550/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "recorded",
+        "evidence": "Two stiff wooden pieces struck together, recorded on PC.",
+        "timebase": "official-preview",
+        "file": "https://cdn.freesound.org/previews/405/405550_6436863-lq.mp3",
+        "sha256": "5f4adf955c240a92fbff2a9469fb48c80f37ab83dbd759bf816826ca20167338"
+      },
+      "sourceSeconds": [
+        0.06320833333333334,
+        0.2632083333333334
+      ]
+    },
+    {
+      "cue": "release",
+      "label": "First hand clears",
+      "file": "audio/sfx/courier/bag-cotton-rustle.wav",
+      "sha256": "13bc7754c87ade4a52029cb95d1808c1072832bbfff9e2e4178534dc53330eb7",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        1.2
+      ],
+      "renderFrames": [
+        84,
+        112.8
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "khenshom",
+        "page": "https://freesound.org/people/khenshom/sounds/481075/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "recorded",
+        "evidence": "Audio-Technica boom mic on Tascam DR60dM2",
+        "file": "assets/sfx/courier/originals/cotton-rustle-official-hq-preview.mp3",
+        "sha256": "9b7e5537e661d7a561fc462d9363febd8b68956ae1b252af8b672953468b66e1",
+        "timebase": "official-preview"
+      },
+      "sourceSeconds": [
+        2.55,
+        3.75
+      ]
+    },
+    {
+      "cue": "drop",
+      "label": "Falling cover",
+      "file": "audio/sfx/small-hours/rush.wav",
+      "sha256": "300bda9106d7cd734b68e22b7d9d245b36f510e10672309f8b61837c69fe7ef9",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.75
+      ],
+      "renderFrames": [
+        90,
+        108
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/rush.wav",
+        "sha256": "300bda9106d7cd734b68e22b7d9d245b36f510e10672309f8b61837c69fe7ef9",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.75
+      ]
+    },
+    {
+      "cue": "warn",
+      "label": "First light",
+      "file": "audio/sfx/small-hours/spark.wav",
+      "sha256": "53aed0ee2f7d492306ed55849e8060e1efb3ff62c3cbaef6dc6d9ecc73da3bc4",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.875
+      ],
+      "renderFrames": [
+        101,
+        122
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/spark.wav",
+        "sha256": "53aed0ee2f7d492306ed55849e8060e1efb3ff62c3cbaef6dc6d9ecc73da3bc4",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.875
+      ]
+    },
+    {
+      "cue": "brake",
+      "label": "Brake",
+      "file": "audio/sfx/material-study/mix-atlas-pickup.wav",
+      "sha256": "0e844516f77eb94df3a7be973d771b172e7750002eef6a65f93facebf2437d91",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.13
+      ],
+      "renderFrames": [
+        108,
+        111.12
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "kevinpro",
+        "page": "https://freesound.org/people/kevinpro/sounds/382231/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/mix-atlas-pickup.wav",
+        "sha256": "0e844516f77eb94df3a7be973d771b172e7750002eef6a65f93facebf2437d91",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.13
+      ]
+    },
+    {
+      "cue": "reopen",
+      "label": "The gap opens",
+      "file": "audio/sfx/small-hours/leaf.wav",
+      "sha256": "0c4b6f211c9a3668a7eb9f484268acff7007167b1ab6387e58927c6c3e0b3f3d",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.5
+      ],
+      "renderFrames": [
+        166,
+        178
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/leaf.wav",
+        "sha256": "0c4b6f211c9a3668a7eb9f484268acff7007167b1ab6387e58927c6c3e0b3f3d",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "cue": "takeoff",
+      "label": "Through the gap",
+      "file": "audio/sfx/small-hours/pearl.wav",
+      "sha256": "210c0c0d0787b1834f0250b954cd4666dbf19631aab90b2f99de9c0b95efc1d8",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.375
+      ],
+      "renderFrames": [
+        217,
+        226
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/pearl.wav",
+        "sha256": "210c0c0d0787b1834f0250b954cd4666dbf19631aab90b2f99de9c0b95efc1d8",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.375
+      ]
+    },
+    {
+      "cue": "wings",
+      "label": "Firefly",
+      "file": "audio/sfx/lantern-flight/bee.wav",
+      "sha256": "d88ccd6777e9d12bea81991cd13b76acc6eb226a06b6e4bf81f3240eb51b07b9",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        3.5
+      ],
+      "renderFrames": [
+        220,
+        304
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "TheKingOfGeeks360",
+        "page": "https://freesound.org/people/TheKingOfGeeks360/sounds/846433/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "recorded",
+        "evidence": "Western honeybee recorded on an LG Stylus 2022.",
+        "timebase": "official-preview",
+        "file": "https://cdn.freesound.org/previews/846/846433_15895934-lq.mp3",
+        "sha256": "c5c80ff8580de05a438b025b0e4e5765f3a7ae8364d561a108ff5d2168d6858d"
+      },
+      "sourceSeconds": [
+        0.1,
+        3.6
+      ]
+    },
+    {
+      "cue": "land",
+      "label": "Embroidery",
+      "file": "audio/sfx/courier/bag-cotton-rustle.wav",
+      "sha256": "13bc7754c87ade4a52029cb95d1808c1072832bbfff9e2e4178534dc53330eb7",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        1.2
+      ],
+      "renderFrames": [
+        311,
+        339.8
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "khenshom",
+        "page": "https://freesound.org/people/khenshom/sounds/481075/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "recorded",
+        "evidence": "Audio-Technica boom mic on Tascam DR60dM2",
+        "file": "assets/sfx/courier/originals/cotton-rustle-official-hq-preview.mp3",
+        "sha256": "9b7e5537e661d7a561fc462d9363febd8b68956ae1b252af8b672953468b66e1",
+        "timebase": "official-preview"
+      },
+      "sourceSeconds": [
+        2.55,
+        3.75
+      ]
+    },
+    {
+      "cue": "gentle",
+      "label": "The board settles",
+      "file": "audio/sfx/small-hours/leaf.wav",
+      "sha256": "0c4b6f211c9a3668a7eb9f484268acff7007167b1ab6387e58927c6c3e0b3f3d",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.5
+      ],
+      "renderFrames": [
+        370,
+        382
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Curio Motion",
+        "page": "scripts/compose-small-hours.mjs",
+        "license": "project-original",
+        "licenseUrl": "ASSETS.md",
+        "method": "synthesized",
+        "file": "audio/sfx/small-hours/leaf.wav",
+        "sha256": "0c4b6f211c9a3668a7eb9f484268acff7007167b1ab6387e58927c6c3e0b3f3d",
+        "notice": "public/audio/sfx/small-hours/CREDITS.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "cue": "seat",
+      "label": "Close the atlas",
+      "file": "audio/sfx/material-study/mix-atlas-to-table.wav",
+      "sha256": "ec7f1ec74cfe44dabd949a0f82ac7124dfe865707f202fd07d2e19dcf0fbd68a",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        0.3
+      ],
+      "renderFrames": [
+        395,
+        402.2
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "Sheyvan",
+        "page": "https://freesound.org/people/Sheyvan/sounds/480891/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "unknown",
+        "file": "audio/sfx/material-study/mix-atlas-to-table.wav",
+        "sha256": "ec7f1ec74cfe44dabd949a0f82ac7124dfe865707f202fd07d2e19dcf0fbd68a",
+        "notice": "assets/sfx/material-study/README.md",
+        "timebase": "local-file"
+      },
+      "sourceSeconds": [
+        0,
+        0.3
+      ]
+    },
+    {
+      "cue": "off",
+      "label": "Fingertips leave",
+      "file": "audio/sfx/courier/bag-cotton-rustle.wav",
+      "sha256": "13bc7754c87ade4a52029cb95d1808c1072832bbfff9e2e4178534dc53330eb7",
+      "loop": false,
+      "layer": 0,
+      "localSeconds": [
+        0,
+        1
+      ],
+      "renderFrames": [
+        408,
+        432
+      ],
+      "playbackRate": 1,
+      "source": {
+        "author": "khenshom",
+        "page": "https://freesound.org/people/khenshom/sounds/481075/",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "method": "recorded",
+        "evidence": "Audio-Technica boom mic on Tascam DR60dM2",
+        "file": "assets/sfx/courier/originals/cotton-rustle-official-hq-preview.mp3",
+        "sha256": "9b7e5537e661d7a561fc462d9363febd8b68956ae1b252af8b672953468b66e1",
+        "timebase": "official-preview"
+      },
+      "sourceSeconds": [
+        2.55,
+        3.55
+      ]
+    }
+  ]
+}

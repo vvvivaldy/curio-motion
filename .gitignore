@@ -10,3 +10,7 @@ outputs/
 .DS_Store
 # Whole user-provided screen recording: local authoring input, not distributed.
 reference/serious-boar/source.mp4
+# Whole staging sketches, local-only in their authoring input manifests.
+reference/last-page/whole.svg
+reference/window-turn/whole.svg
+reference/raindrop/whole.svg

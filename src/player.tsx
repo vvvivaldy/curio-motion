@@ -1,9 +1,10 @@
+import {takeGroups} from './audio/choice';
 import {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player, type PlayerRef} from '@remotion/player';
 import {scenes} from './examples/scenes';
 import {examples} from './examples/metadata';
-import {exampleChoice} from './example-choice';
+import {exampleChoice,previewFrame} from './example-choice';
 import {FrameReview} from './player/frame-review';
 import {SoundReview} from './player/sound-review';
 import {ChartTransport, chartPlaybackRates} from './player/chart-transport';
@@ -14,15 +15,22 @@ import './player/workspace.css';
 const example = exampleChoice(location.search);
 const entry = scenes[example];
 const {settings, Component: Scene} = entry;
-const choices = 'soundChoices' in entry ? entry.soundChoices : undefined;
+const groups = 'soundChoices' in entry && entry.soundChoices ? takeGroups(entry.soundChoices) : [];
+const requested = new URLSearchParams(location.search).get('sound');
+const firstGroup = Math.max(0,groups.findIndex(group=>group.original.id===requested));
+const initialFrame=previewFrame(location.search,settings.durationInFrames,
+  requested && groups[firstGroup]?.original.id===requested ? groups[firstGroup].original.from+(groups[firstGroup].original.attackOffset??0) : 0);
 const program = 'audioReview' in entry ? entry.audioReview : undefined;
-const eventFrame = choices && choices.original.from + (choices.original.attackOffset ?? 0);
 const names = {choice:'Подбор звука', frame:'Заметки', mix:'Микс'};
 type Tool = keyof typeof names;
-const tools: Tool[] = [...(choices ? ['choice' as const] : []), 'frame', ...(program ? ['mix' as const] : [])];
+const tools: Tool[] = [...(groups.length ? ['choice' as const] : []), 'frame', ...(program ? ['mix' as const] : [])];
 const sceneOptions = Object.entries(examples).filter(([id, scene]) => id === example || !('hidden' in scene && scene.hidden));
 
 function Preview() {
+  const [activeGroup,changeGroup]=useState(firstGroup);
+  const choices=groups[activeGroup];
+  const eventFrame=choices && choices.original.from+(choices.original.attackOffset??0);
+
   const player = useRef<PlayerRef>(null);
   const [rate, setRate] = useState(1);
   const [tool, setTool] = useState<Tool>(choices ? 'choice' : 'frame');
@@ -55,13 +63,14 @@ function Preview() {
     showTool('choice');
     if (eventFrame !== undefined) player.current?.seekTo(eventFrame);
   }
+  const frameSearch=()=>'?example='+example+'&frame='+(player.current?.getCurrentFrame()??initialFrame);
   const transport = <ChartTransport player={player} lastFrame={settings.durationInFrames - 1} fps={settings.fps}
     rate={rate} onRate={setRate} cue={choices && eventFrame !== undefined ? {frame:eventFrame, label:choices.label, open:showEvent} : undefined}/>;
   const frameMode = expanded && tool === 'frame';
   const screen = <FrameReview transport={transport} panel={panel} enabled={frameMode}
     scene={example} revision={__CURIO_REVIEW_REVISION__} settings={settings} player={player}>
     <Player ref={player} component={Scene} durationInFrames={settings.durationInFrames} fps={settings.fps}
-      initialFrame={choices && new URLSearchParams(location.search).get('sound') === choices.original.id ? eventFrame : 0}
+      initialFrame={initialFrame}
       numberOfSharedAudioTags={8} compositionWidth={settings.width} compositionHeight={settings.height}
       controls={false} spaceKeyToPlayOrPause={false} clickToPlay={!frameMode} loop allowFullscreen={false} playbackRate={rate} showPlaybackRateControl={[...chartPlaybackRates]}
       errorFallback={({error}) => <p role="alert" className="review-player-error">{
@@ -80,6 +89,7 @@ function Preview() {
           const url = new URL(location.href);
           url.searchParams.set('example', event.target.value);
           url.searchParams.delete('sound');
+          url.searchParams.delete('frame');
           location.assign(url.href);
         }}>{[false, true].map(beta => <optgroup key={String(beta)} label={beta ? 'Экспериментальные сцены' : 'Сцены'}>
           {sceneOptions.filter(([, item]) => Boolean('beta' in item && item.beta) === beta)
@@ -95,15 +105,18 @@ function Preview() {
           <button type="button" ref={menuButton} className="icon-btn" aria-label="Другие способы просмотра"
             aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name="more"/></button>
           {menu && <nav aria-label="Другие способы просмотра" className="more-menu">
-            <a id="viewer-link" href={'viewer.html' + location.search}>Ролик и референс</a>
-            <a id="direct-link" href={'index.html' + location.search}>Просмотр в Pixi</a>
+            <a id="viewer-link" href={'viewer.html'+frameSearch()}
+              onClick={event=>{event.currentTarget.href='viewer.html'+frameSearch();}}>Исходники и кадр</a>
+            <a id="direct-link" href={'index.html'+frameSearch()}
+              onClick={event=>{event.currentTarget.href='index.html'+frameSearch();}}>Просмотр в Pixi</a>
           </nav>}
         </div>
       </div>
     </header>
     <main className="workspace" data-inspector={expanded}>
       <section className="monitor" aria-label="Предпросмотр сцены">
-        {choices ? <SoundChoicePanel composition={entry.id} choices={choices} player={player} settings={settings}
+        {choices ? <SoundChoicePanel composition={entry.id} groups={groups} index={activeGroup} changeGroup={changeGroup}
+          hasMusic={!!program?.cues.some(cue=>cue.role==='music')} player={player} settings={settings}
           panel={panel} open={expanded && tool === 'choice'}>{reviewed}</SoundChoicePanel> : reviewed}
       </section>
       <aside className="inspector" id="inspector" hidden={!expanded}>

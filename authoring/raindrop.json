@@ -1,0 +1,342 @@
+{
+  "version": 2,
+  "id": "raindrop",
+  "composition": "Raindrop",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "durationInFrames": 120
+  },
+  "input": "authoring/raindrop.inputs.json",
+  "actionFiles": [
+    "authoring/raindrop.action.txt"
+  ],
+  "observations": [
+    "The blue shape and the snail face each other across a narrow vertical pane. A leaf supports the resting body."
+  ],
+  "assumptions": [
+    "One closed contour can flatten against the glass. The neck thins while the glass anchor stays fixed."
+  ],
+  "actionBeats": [
+    "f0 · Leaf",
+    "f12 · Compression",
+    "f17 · Leap",
+    "f25 · Arc",
+    "f32 · Glass contact",
+    "f36 · Flat",
+    "f44 · Still",
+    "f52 · Turn",
+    "f55 · Peel",
+    "f68 · Tension",
+    "f77 · Snap",
+    "f80 · Free",
+    "f86 · Flight",
+    "f95 · Landing",
+    "f98 · Compression",
+    "f108 · Recovery",
+    "f119 · Hold"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "body",
+          "description": "A single rounded body reads clearly against the leaf and the glass.",
+          "required": true,
+          "frames": [
+            0,
+            36,
+            68,
+            119
+          ]
+        },
+        {
+          "id": "eyes",
+          "description": "Both creatures have a legible gaze.",
+          "required": true,
+          "frames": [
+            0,
+            44,
+            52
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Leaf"
+        },
+        {
+          "frame": 36,
+          "label": "Flat"
+        },
+        {
+          "frame": 44,
+          "label": "Still"
+        },
+        {
+          "frame": 52,
+          "label": "Turn"
+        },
+        {
+          "frame": 68,
+          "label": "Tension"
+        },
+        {
+          "frame": 119,
+          "label": "Hold"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "arc",
+          "description": "The drop leaves its perch, sticks, stretches, and springs back.",
+          "required": true,
+          "frames": [
+            17,
+            25,
+            32,
+            68,
+            77,
+            86,
+            95
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 17,
+          "label": "Leap"
+        },
+        {
+          "frame": 25,
+          "label": "Arc"
+        },
+        {
+          "frame": 32,
+          "label": "Glass contact"
+        },
+        {
+          "frame": 68,
+          "label": "Tension"
+        },
+        {
+          "frame": 77,
+          "label": "Snap"
+        },
+        {
+          "frame": 86,
+          "label": "Flight"
+        },
+        {
+          "frame": 95,
+          "label": "Landing"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "seam",
+          "description": "The seam stays on the glass through the last attached frame. The body springs free without a cut.",
+          "required": true,
+          "frames": [
+            32,
+            36,
+            55,
+            68,
+            77,
+            80
+          ]
+        },
+        {
+          "id": "perch",
+          "description": "Body meets leaf and compresses without penetrating the perch.",
+          "required": true,
+          "frames": [
+            0,
+            95,
+            98,
+            108,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Leaf"
+        },
+        {
+          "frame": 12,
+          "label": "Compression"
+        },
+        {
+          "frame": 17,
+          "label": "Leap",
+          "radius": 1
+        },
+        {
+          "frame": 25,
+          "label": "Arc"
+        },
+        {
+          "frame": 32,
+          "label": "Glass contact",
+          "radius": 1
+        },
+        {
+          "frame": 36,
+          "label": "Flat"
+        },
+        {
+          "frame": 44,
+          "label": "Still"
+        },
+        {
+          "frame": 52,
+          "label": "Turn"
+        },
+        {
+          "frame": 55,
+          "label": "Peel",
+          "radius": 1
+        },
+        {
+          "frame": 68,
+          "label": "Tension"
+        },
+        {
+          "frame": 77,
+          "label": "Snap",
+          "radius": 1
+        },
+        {
+          "frame": 80,
+          "label": "Free",
+          "radius": 1
+        },
+        {
+          "frame": 86,
+          "label": "Flight"
+        },
+        {
+          "frame": 95,
+          "label": "Landing",
+          "radius": 1
+        },
+        {
+          "frame": 98,
+          "label": "Compression"
+        },
+        {
+          "frame": 108,
+          "label": "Recovery"
+        },
+        {
+          "frame": 119,
+          "label": "Hold"
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "story",
+          "description": "The snail reacts to the impact. Both the return and the held smile read without sound.",
+          "required": true,
+          "frames": [
+            32,
+            36,
+            77,
+            95,
+            119
+          ]
+        },
+        {
+          "id": "mix",
+          "description": "The attacks follow glass contact and release. A separate score can be muted.",
+          "required": true,
+          "frames": [
+            32,
+            77,
+            95
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Leaf"
+        },
+        {
+          "frame": 12,
+          "label": "Compression"
+        },
+        {
+          "frame": 17,
+          "label": "Leap"
+        },
+        {
+          "frame": 25,
+          "label": "Arc"
+        },
+        {
+          "frame": 32,
+          "label": "Glass contact"
+        },
+        {
+          "frame": 36,
+          "label": "Flat"
+        },
+        {
+          "frame": 44,
+          "label": "Still"
+        },
+        {
+          "frame": 52,
+          "label": "Turn"
+        },
+        {
+          "frame": 55,
+          "label": "Peel"
+        },
+        {
+          "frame": 68,
+          "label": "Tension"
+        },
+        {
+          "frame": 77,
+          "label": "Snap"
+        },
+        {
+          "frame": 80,
+          "label": "Free"
+        },
+        {
+          "frame": 86,
+          "label": "Flight"
+        },
+        {
+          "frame": 95,
+          "label": "Landing"
+        },
+        {
+          "frame": 98,
+          "label": "Compression"
+        },
+        {
+          "frame": 108,
+          "label": "Recovery"
+        },
+        {
+          "frame": 119,
+          "label": "Hold"
+        }
+      ]
+    }
+  }
+}

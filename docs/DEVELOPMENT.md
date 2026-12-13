@@ -4,9 +4,9 @@
 
 ## Requirements and first run
 
-The verified scope is macOS arm64 with the recorded Chrome/WebGL environment; Linux/Windows are unverified. Node 22.12.0 / npm 10.9.0 is the compatibility minimum; the recommended control runtime is Node 26.13.0 LTS / npm 11.20.0. See [release status](RELEASE_RU.md) for the exact archive receipt and public-verification state.
+The verified scope is macOS arm64 with the recorded Chrome/WebGL environment; Linux/Windows are unverified. Node 22.12.0 / npm 10.9.0 is the compatibility minimum; the recommended control runtime is Node 26.13.0 LTS / npm 11.20.0. For this candidate see [release status](RELEASE_RU.md). A local source archive has a separate SHA-256 file and receipt.
 
-Use **Node ≥22.12**, npm and a WebGL-capable browser. This is the 1.0.1 source project (`private: true`), not an npm-distributed library package. Unpack the matching archive into a writable project folder. Installation needs npm registry access; included scene preview/export needs no account, API key or remote AI service.
+Use **Node ≥22.12**, npm and a WebGL-capable browser. This is the 2.3.0 source project (`private: true`), not an npm-distributed library package. Unpack the matching archive into a writable project folder. Installation needs npm registry access; included scene preview/export needs no account, API key or remote AI service.
 
 ```sh
 npm ci
@@ -20,7 +20,7 @@ Use the URL printed by Vite. The usual address is `http://127.0.0.1:4176/player.
 | --- | --- |
 | `/player.html?example=raccoon-courier` | Live code-rendered Remotion Player; play, pause, seek and sound |
 | `/player.html?example=delivery-infographic` | Live educational infographic |
-| `/viewer.html?example=…` | Preserved exported movie, available whole reference and source |
+| `/viewer.html?example=…` | Live Pixi preview and source browser with optional movie and reference links. Add `&frame=78` for a local frame |
 | `/index.html?example=…` | Direct Pixi baseline using the same scene |
 
 Private local-only references are intentionally absent from the package. The included code scenes still run and export; their original reference-based reviews need the matching input. `npm run build` creates `dist/`, including distributable references/films and runtime audio. The manifest-driven filter excludes declared `local-only` references independently of Git ignore. Serve the build over HTTP rather than opening HTML with `file://`.
@@ -69,6 +69,7 @@ The official exporter uses Remotion `renderMedia()`, H.264/yuv420p and the insta
 | Command | Actual behavior |
 | --- | --- |
 | `npm run dev` / `npm run demo` | Vite server without opening a page / opens the viewer |
+| `npm run demo:page` | Open the source and preview of [The Last Page](LAST_PAGE.md) |
 | `npm run demo:cat` / `demo:raccoon` / `demo:infographic` | Open the selected live Player |
 | `npm run check` | TypeScript, numeric/authoring tests and production build; no browser or artistic acceptance |
 | `npm run create:example -- …` | Blank typed scene, whole-input copy, unchanged ACTION, provenance and v2 plan; manual registration instructions |

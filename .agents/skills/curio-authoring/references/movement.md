@@ -1,0 +1,39 @@
+# Drawing, locomotion and contact checks
+
+Choose the sections that apply to the requested motion. The example techniques are optional.
+
+## Walking and running
+
+For an ordinary unloaded human walk, start with the beta [walking and relaxed-arm recipe](../../../../docs/API.md#unloaded-walking-and-resting-arms). Choose the limb lengths and the heel/toe contour from the drawing. Mark shoulder, elbow and wrist in a held profile and in a front view. Give the resting arm a small bend and hang the hand below the elbow. Check the projected sleeve and hand at the delivered scale. A flat front projection can hide a real elbow bend.
+
+Follow the same anatomical leg for a full stride in both directions. At the opposite heel strike, look for the body in front of the old supporting ankle and the old thigh trailing behind its hip. Follow that toe through release, then the knee through early swing and the ankle through the next heel strike. Inspect a fixed-camera sequence of consecutive frames at the normal playback speed. Track a shoulder or head landmark against the background to locate any abrupt vertical reversal. Compare its position on neighboring frames wherever the limiting leg changes. Dimension the stride and pelvis trajectory together so grounded shoes keep their contacts and the body moves continuously. A scene measured with different proportions needs its own reach and silhouette checks.
+
+For a walk that reads as mechanical, compare two consecutive steps with a fixed-camera recording at normal speed and a phase-aligned sequence. Inspect how the trailing heel leaves the ground, when the knee unfolds, and where the elbow and wrist reverse relative to the opposite foot. Track the shoulder line relative to the hips. A continuous curve can still dwell at a pose or reverse several parts together. Keep a floor contact fixed and preserve the exact rest pose when retiming adjacent phases.
+
+When a walker reads as crouching, track one planted leg as the pelvis passes over it. Compare the crown and pelvis to their own floor lane at full support, before the stop, and in the final hold. Check how the hip height is set between contacts and how it changes when the other foot swings. During a turn, follow each anatomical foot through the change of depth and allow enough time for weight transfer. Inspect the back view and the neighboring frames at normal speed.
+
+For an ordinary running request consider the opt-in `core/run.ts` plan with its normal defaults; crouching/stalking is a separately authored intention, not a permanent pelvis lowering to compensate for unreachable footsteps.
+
+For running backswing inspect the actual elbow against the drawn back contour, not only the wrist. The optional `core/arm-motion.ts` helper uses actual drawing dimensions and explicit motion calibration; keep the FK and hinge frame consistent.
+
+## Hands and props
+
+For a rigid prop picked up from a surface, pin its resting frame and a contact on its drawing. Stage the approach, finger closure, lift, rotation in the hand, settling on the surface, release and withdrawal. The beta `core/grip.ts` track checks the full object frame at both handoffs. Render the hand on both sides of the actual prop where needed. Inspect the closed grasp in profile: a visible thumb and curled fingers should communicate how the object stays held. On the release, check adjacent frames for a gap or a jump, and verify the whole prop stays at rest while the hand withdraws.
+
+For an overhand grasp, stage a view of the top edge and the thickness of the prop. Draw the approach from above. Close the thumb against the near face and curl the opposing fingers over the rim onto the far face before lifting. Choose the contact surfaces for the specific grip. A tracked point can stay aligned even when both digits appear on the same side. Draw the exposed forearm, wrist and back of the hand with a continuous outer contour. Check the open and loaded silhouettes and the release at full speed and close up. A rear finger must disappear behind the whole opaque volume. Check the real drawing with the rear layer toggled and deliberately reversed to verify that the test can reveal an overlap. For the book example, run `node scripts/check-bookbinder-grip-layers.mjs` with `CHROME_PATH` set.
+
+## Spatial character controls before a full film
+
+For a new 2.5D scene, use the [runnable recipes and review checkpoints](../../../../docs/AUTHORING_25D_RU.md). Choose a depth convention, define world-space contacts and check the occlusion change at a clear silhouette before animating the camera.
+
+When a scene uses depth/turning, keep one explicit rigid body space and permanent anatomical left/right IDs. The torso, shoulder/hip roots, tail and authored views must agree. Compose relative neck/head orientation from that body space; keep gaze separate. Consult the opt-in `Frame3`, directed hinge and opaque paper surface contracts in `docs/API.md`; older 2D examples keep their original defaults.
+
+Author clean front, profile, back and action-extreme drawings before the full timeline. A numerical yaw does not create a convincing side/back drawing. Preserve the accepted character's identifying features, proportions and paper style when repairing hidden views. A turning head must not move the torso or silently switch an entire arm layer.
+
+Check the signed elbow/knee branch in its authored shoulder/hip frame. A target can be reachable with correct lengths and still have a backwards joint. Do not project a held wrist into a convenient plane; orient the shoulder explicitly or revise the action. Correct partial visibility requires actual drawn surfaces/depth, not shoulder/root or average-depth sorting. If a hand floats in the middle of a torso without a readable chain, check for physical penetration before calling it occlusion.
+
+At action boundaries compare orientations and corresponding actual contour/mesh vertices as well as anchor positions. A stationary head origin can hide a large rotation jump. Capture the adjacent frames around takeoff, contact and controller changes; a geometry check that only compares roots and endpoints is insufficient.
+
+For floor/seat support inspect actual foot/paw contours or volumes and the knee/shin/pelvis clearance, not only the endpoint/contact flag. Require a clean action view and, when ambiguous, the same pose from a diagnostic side. If knee versus foot or elbow versus hand remains unclear in the main view, keep the criterion OPEN. Front/back prop materials follow the surface normal and actual projection ray, including camera elevation. Paint facial details on the real surface; they must not cut under its shell or show through its back.
+
+Use **Проверка кадра** in the standalone Player to open a local note by frame. Check the clean frame and the geometry overlay when the scene supplies it. The same note file can be opened locally to return to the reported frame.
