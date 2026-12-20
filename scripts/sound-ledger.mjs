@@ -140,6 +140,7 @@ pack('chart-foley/choices',[
 for(const a of json('assets/sfx/foley/flight.json')){
  put(prefix+'lantern-flight/'+a.id+'.wav',source(a.author,a.page,'CC0-1.0','recorded'),'public/audio/sfx/lantern-flight/CREDITS.md',a.sha256);
 }
+pack('chime-bench',[['sol la do re mi sol-high la-high',synth('scripts/compose-chimes.mjs','MIT')]]);
 const inventory=readdirSync('public/audio',{recursive:true})
  .filter(f=>/\.(?:wav|ogg|mp3|m4a|flac|aac)$/i.test(f)).map(f=>'audio/'+f.replaceAll('\\','/')).sort();
 assert.deepEqual([...files.keys()].sort(),inventory,'Missing notice or unregistered public audio');

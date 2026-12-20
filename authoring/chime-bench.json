@@ -1,0 +1,290 @@
+{
+  "version": 2,
+  "id": "chime-bench",
+  "composition": "ChimeBench",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 72
+  },
+  "input": "authoring/chime-bench.inputs.json",
+  "actionFiles": [
+    "authoring/chime-bench.action.txt"
+  ],
+  "observations": [
+    "A single orange ball rests on the first of seven shrinking brass plates. A white lamp sits below the left end."
+  ],
+  "assumptions": [
+    "Model gravity in screen units, keep the upper surfaces coplanar and let the final interval be shorter."
+  ],
+  "actionBeats": [
+    "First attack at the opening frame",
+    "Arc onto each key, with a sustained fourth note",
+    "Finish on the seventh key at the last frame"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "model-1",
+          "description": "A complete ball and seven distinct brass keys sit above a wood base",
+          "frames": [
+            0,
+            6,
+            71
+          ],
+          "required": true
+        },
+        {
+          "id": "model-2",
+          "description": "The readout stays clear of the instrument",
+          "frames": [
+            0,
+            6,
+            71
+          ],
+          "required": true
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 6,
+          "label": "Airborne with unlit witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 71,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "blocking-1",
+          "description": "Strike the correct key without penetration",
+          "frames": [
+            0,
+            12,
+            24,
+            36,
+            48,
+            60,
+            71
+          ],
+          "required": true
+        },
+        {
+          "id": "blocking-2",
+          "description": "The single-frame lamp follows each impact",
+          "frames": [
+            0,
+            12,
+            24,
+            36,
+            48,
+            60,
+            71
+          ],
+          "required": true
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 12,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 24,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 36,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 48,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 60,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 71,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "motion-1",
+          "description": "Keep the arc above the keys between contacts",
+          "frames": [
+            0,
+            12,
+            24,
+            36,
+            48,
+            60,
+            71
+          ],
+          "required": true
+        },
+        {
+          "id": "motion-2",
+          "description": "A shorter final flight lands exactly at frame 71",
+          "frames": [
+            0,
+            12,
+            24,
+            36,
+            48,
+            60,
+            71
+          ],
+          "required": true
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 1
+        },
+        {
+          "frame": 12,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 1
+        },
+        {
+          "frame": 24,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 1
+        },
+        {
+          "frame": 36,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 1
+        },
+        {
+          "frame": 48,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 1
+        },
+        {
+          "frame": 60,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 1
+        },
+        {
+          "frame": 71,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "final-1",
+          "description": "Every visible contact has a soft onset within one frame",
+          "frames": [
+            0,
+            6,
+            12,
+            24,
+            36,
+            40,
+            48,
+            60,
+            71
+          ],
+          "required": true
+        },
+        {
+          "id": "final-2",
+          "description": "The fourth note sustains longer and the last hit remains audible",
+          "frames": [
+            0,
+            6,
+            12,
+            24,
+            36,
+            40,
+            48,
+            60,
+            71
+          ],
+          "required": true
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 6,
+          "label": "Airborne with unlit witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 12,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 24,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 36,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 40,
+          "label": "Airborne with unlit witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 48,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 60,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        },
+        {
+          "frame": 71,
+          "label": "Ball strikes brass and lights the witness lamp",
+          "radius": 0
+        }
+      ]
+    }
+  }
+}

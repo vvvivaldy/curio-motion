@@ -504,6 +504,13 @@
       "license": "CC0-1.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "method": "recorded"
+    },
+    {
+      "author": "Curio Motion",
+      "page": "scripts/compose-chimes.mjs",
+      "license": "MIT",
+      "licenseUrl": "LICENSE",
+      "method": "synthesized"
     }
   ],
   "files": [
@@ -767,6 +774,69 @@
       "notice": "public/audio/sfx/chart-foley/CREDITS.md",
       "sources": [
         14
+      ]
+    },
+    {
+      "file": "audio/sfx/chime-bench/do.wav",
+      "seconds": 0.12,
+      "sha256": "7ebadf46d9ab5d85d5b932cf89124c17f15399a0d17dd0a6654044323b58e6c8",
+      "notice": "public/audio/sfx/chime-bench/CREDITS.md",
+      "sources": [
+        72
+      ]
+    },
+    {
+      "file": "audio/sfx/chime-bench/la-high.wav",
+      "seconds": 0.12,
+      "sha256": "946ad3a7ca9ead92d0db5376f2145a60840fd7c6fac4e56e8d4d0c5f1e6de76b",
+      "notice": "public/audio/sfx/chime-bench/CREDITS.md",
+      "sources": [
+        72
+      ]
+    },
+    {
+      "file": "audio/sfx/chime-bench/la.wav",
+      "seconds": 0.12,
+      "sha256": "9c1b6b8120385adbadbaa18e5847fdb2110c33e0c30142cfba15e830ab46f7ae",
+      "notice": "public/audio/sfx/chime-bench/CREDITS.md",
+      "sources": [
+        72
+      ]
+    },
+    {
+      "file": "audio/sfx/chime-bench/mi.wav",
+      "seconds": 0.12,
+      "sha256": "d45ab17e8fb685dc64d9177ac3668b510b9210e2a945905351cca61513ec9e31",
+      "notice": "public/audio/sfx/chime-bench/CREDITS.md",
+      "sources": [
+        72
+      ]
+    },
+    {
+      "file": "audio/sfx/chime-bench/re.wav",
+      "seconds": 0.25,
+      "sha256": "0a14dd3390dd24637cf1c36ce28284b860e1f6a78edb6e4e8ac81bb94bec1f20",
+      "notice": "public/audio/sfx/chime-bench/CREDITS.md",
+      "sources": [
+        72
+      ]
+    },
+    {
+      "file": "audio/sfx/chime-bench/sol-high.wav",
+      "seconds": 0.12,
+      "sha256": "9db794ada6cff206ee2dca1fc89fb75a40ed46416d3464d8aad7f49d0ffdde03",
+      "notice": "public/audio/sfx/chime-bench/CREDITS.md",
+      "sources": [
+        72
+      ]
+    },
+    {
+      "file": "audio/sfx/chime-bench/sol.wav",
+      "seconds": 0.12,
+      "sha256": "ca598fc7be29c7f69848e66db58bc5e9cb24c09d7fbf376e702f8385fb34fdd2",
+      "notice": "public/audio/sfx/chime-bench/CREDITS.md",
+      "sources": [
+        72
       ]
     },
     {

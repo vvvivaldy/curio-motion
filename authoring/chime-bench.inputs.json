@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/chime-bench/whole.svg",
+    "sha256": "c2c5c42a7607df32206ba9c403db54f80f56196151b846dd6eb562c9fb392328",
+    "provenance": "Original authoring sketch of the brass instrument, drawn for the contact study",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/chime-bench.action.txt",
+    "sha256": "7ac91c63c64e8ae4785ef89b69b3885d15cc863f94bcea04bd711fbdb536d154",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

@@ -52,3 +52,7 @@ Tile and fabric recordings are disclosed foley for paws/grooming, not recordings
 The expansion includes 16 WAV variants from 13 source recordings by 12 accounts. CC0 notices, primary pages, official HQ MP3 previews, cuts/fades/gains and hashes remain in `assets/sfx/courier`; runtime WAVs, [credits](public/audio/sfx/courier/CREDITS.md) and catalog remain in `public/audio/sfx/courier`.
 
 Banknote/book-page and leather-jacket sounds are disclosed foley substitutions for the envelope and bag. Downloaded previews are not lossless masters. Provenance is not a guarantee of acoustic fit or absence of background speech. Keep required attribution with derived films; inspect and listen to the actual result.
+
+### The Chime Bench
+
+The drawing, motion and seven [individual chimes](public/audio/sfx/chime-bench/CREDITS.md) are original MIT examples. The whole staging sketch is local-only. The source files contain everything needed for playback.

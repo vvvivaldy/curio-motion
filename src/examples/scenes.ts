@@ -1,3 +1,5 @@
+import {chimeBenchScene} from './chime-bench/scene';
+import {chimeSound} from './chime-bench/sound';
 import {lastPageSound} from './last-page/sound';
 import {lastPageScene} from './last-page/scene';
 import {frontSound,sideSound} from './window-turn/sound';
@@ -88,6 +90,7 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
  'last-page':{...entry('LastPage',lastPageScene),...lastPageSound},
+ 'chime-bench':{...entry('ChimeBench',chimeBenchScene),...chimeSound},
  'window-turn':{...entry('WindowTurn',windowTurnScene),...frontSound},
  'window-turn-side':{...entry('WindowTurnSide',windowSideScene),...sideSound},
  'raindrop':{...entry('Raindrop',raindropScene),...dropSound},

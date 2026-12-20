@@ -1,3 +1,4 @@
+import {chimeBenchSettings} from './chime-bench/settings';
 import {lastPageSettings} from './last-page/settings';
 import {windowTurnSettings} from './window-turn/settings';
 import {raindropSettings} from './raindrop/settings';
@@ -47,6 +48,7 @@ import {spaceCutSettings} from './sound-trials/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
  'last-page':{title:'The Last Page',settings:lastPageSettings,audio:true,film:'docs/assets/v2-3/last-page.mp4',reference:null,description:'A bookbinder is about to shut a heavy atlas. A speck of light changes her mind. A wordless story told in four camera setups.'},
+ 'chime-bench':{title:'The Chime Bench',settings:chimeBenchSettings,audio:true,film:'',reference:null,description:'Follow a ball across seven brass keys. Compare the contact light to the attack of each note.'},
  'window-turn':{title:'The swinging sash',settings:windowTurnSettings,audio:true,film:'docs/assets/v2-3/window-turn.mp4',reference:null,description:'Follow the thumb on the near face as four fingertips wrap around the far side of the frame.'},
  'window-turn-side':{title:'The swinging sash · side view',settings:windowTurnSettings,audio:true,film:'docs/assets/v2-3/window-turn-side.mp4',reference:null,description:'A higher viewpoint on the same hand, frame and hinges. Compare frames 34 and 79.'},
  'raindrop':{title:'A Drop of Courage',settings:raindropSettings,audio:true,film:'docs/assets/v2-3/raindrop.mp4',reference:null,description:'A curious drop meets a garden snail. A single changing contour stretches against the glass, snaps free and settles on a leaf.'},
