@@ -1,13 +1,13 @@
 # Curio Motion — instructions for coding agents
 
-This is Curio Motion 2.5.0. Keep the 1.x source contract. Read the [README](README.md) and see [release status](docs/RELEASE_RU.md) for verified distribution details.
+This is Curio Motion 2.6.0. Keep the 1.x source contract. Read the [README](README.md) and see [release status](docs/RELEASE_RU.md) for verified distribution details.
 
 For animation authoring, edits or visual review, use the local [curio-authoring skill](.agents/skills/curio-authoring/SKILL.md) and [start guide](AGENT_START_HERE_RU.md). Work as one author unless the user explicitly requests delegation for this task. Leave Codex settings alone. Respect existing independent review requirements. A separate human inspection can remain pending while you complete the author's work.
 
 - Use Node ≥22.12, the pinned dependencies and `npm ci`. Use an existing Chrome/Chromium; set `CHROME_PATH` if necessary. No global tools, accounts, hosted AI or automatic browser download is required for runtime.
 - Pixi draws code-authored vector geometry; Remotion owns composition, frame time, Player and official MP4 export. Keep pose evaluation pure and seekable. Do not replace the scene with a prerecorded movie, sliced reference parts or image sprites.
 - Choose a relevant source example in `src/examples/`. Character proportions, drawing style, anatomy and action timing remain authored there; shared geometry belongs in core only for an observed reusable need. Do not build a new language, universal rig or large framework speculatively.
-- For a new scene use `npm run create:example -- …` as described in [AUTHORING](docs/AUTHORING.md). The starter is blank and requires explicit registry/metadata edits; it does not infer the drawing or finish the action.
+- For a new scene use `npm run create:example -- …` as described in [AUTHORING](docs/AUTHORING.md). Use `--register --dry-run` to inspect registry changes, then `--register` to apply. Manual registration remains the default. See [the audio starter](docs/PROJECT_RU.md). The starter is blank and requires original illustration and motion.
 - Define visible and audible success criteria from the request. Preserve the baseline. For a new scene inspect the whole reference and start with control drawings, then blocking, transitions, deliberate holds and sound. For edits check affected beats and their neighbors against the original. A solver's reach pass does not approve anatomy: inspect both full limb chains, bend directions, supports and dangerous neighboring frames.
 - Keep anatomical left/right IDs, torso orientation, independent head turns and actual depth/surface visibility consistent. A hand layer cannot disappear just because the head turns. Props need front/back materials where exposed.
 - Choose recorded effects by material/action from the [sound catalog](docs/SFX_CATALOG_RU.md), preserve credits and use actual contact times. Different source recordings provide variety. An offscreen source can remain audible; fade departing footsteps over a plausible short distance instead of cutting sound at the image boundary.

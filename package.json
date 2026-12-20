@@ -1,6 +1,6 @@
 {
   "name": "curio-motion",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -21,6 +21,8 @@
     "preview:gif": "node scripts/preview-gif.mjs",
     "review": "node scripts/review.mjs",
     "test:authoring": "node --test scripts/check-scan.mjs scripts/check-authoring.mjs scripts/check-create-example.mjs scripts/check-distribution.mjs",
+    "sound:update": "node scripts/sound-ledger.mjs --write",
+    "sound:check": "node scripts/sound-ledger.mjs",
     "create:example": "node scripts/create-example.mjs",
     "check:objects": "node scripts/check-objects-browser.mjs",
     "check:starter": "node scripts/check-create-example-browser.mjs",

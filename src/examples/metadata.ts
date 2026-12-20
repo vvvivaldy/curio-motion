@@ -1,3 +1,4 @@
+import {tideMarkSettings} from './tide-mark/settings';
 import {pageFollowSettings} from './page-follow/settings';
 import {signalKeeperSettings} from './signal-keeper/settings';
 import {chimeBenchSettings} from './chime-bench/settings';
@@ -49,6 +50,7 @@ import { seriousBoarSettings } from './serious-boar/settings';
 import {spaceCutSettings} from './sound-trials/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'tide-mark': {title: "Tide · 09", settings: tideMarkSettings, audio: true, reference: null, film: '', description: 'Two waves lift a buoy. Watch the lamp and listen for the high points through a brass porthole.'},
  'signal-keeper':{title:'Night Mail',settings:signalKeeperSettings,audio:true,film:'',reference:null,description:'A post owl watches the harbor signal. Three short takes compare the timing of eyes, head and body, with the same view and supports.'},
  'harbor-sharp':{title:'Night Mail · camera',settings:signalKeeperSettings,audio:true,film:'',reference:null,description:'Compare a dolly move, a longer lens and a short orbit through the harbor. The decks and boots share a plane.'},
  'harbor-focus':{title:'Night Mail · focus',settings:signalKeeperSettings,audio:true,film:'',reference:null,description:'The same three camera moves with a depth-dependent soft background. The postal signal stays sharp.'},

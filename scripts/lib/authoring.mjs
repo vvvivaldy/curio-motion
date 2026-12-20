@@ -25,7 +25,7 @@ export async function sourceSnapshot(read=readFile) {
       else if(extension.test(path))files.push(path);
     }
   }
-  await walk('src',/(?:\.tsx?$|^src\/examples\/sound-(?:stage|mix)-catalog\.json$)/);
+  await walk('src',/(?:\.tsx?$|^src\/examples\/(?:sound-(?:stage|mix)-catalog|[^/]+\/audio)\.json$)/);
   await walk('public/audio',/\.(?:wav|ogg|mp3|flac|aac|m4a|opus|webm)$/i);
   return snapshotFiles(files,read);
 }

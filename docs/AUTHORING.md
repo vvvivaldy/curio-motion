@@ -6,6 +6,8 @@ The three plans in [authoring](../authoring) exercise the same tooling with diff
 
 ## Prepare a local example
 
+For a reviewable patch run the following command with `--register --dry-run` and use `npm run -s` to keep stdout clean. Repeat with `--register` to apply the changes and prepare the blank starter in one call. The default still leaves both registries alone. Use `--audio path/to/audio.json` for declared, redistributable PCM16 contacts. Review the source notices, run `npm run sound:update` and inspect the stock diff before `npm run sound:check`. See [a complete CLI session and audio schema](PROJECT_RU.md) and the [Tide source](../src/examples/tide-mark).
+
 The project-local [curio-authoring skill](../.agents/skills/curio-authoring/SKILL.md) gives a future coding agent the drawing, relationship and repair workflow without this chat. Start from a whole image/video file and an unchanged UTF-8 ACTION file:
 
 ```sh

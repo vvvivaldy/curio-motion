@@ -1,0 +1,6 @@
+audio/projects/tide-mark/hollow-bell.wav
+Author — Curio Motion
+Source — scripts/tide-inputs.mjs
+Method — synthesized
+License — MIT (LICENSE)
+Unmodified WAV · SHA-256 9ff299079317204841366b1654eeadf8825fc36ce3e3e860e78812471e9d1089

@@ -1,3 +1,4 @@
+import './check-tide';
 import './check-page-follow';
 import './check-camera';
 import './check-secondary';

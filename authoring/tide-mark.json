@@ -1,0 +1,335 @@
+{
+  "version": 2,
+  "id": "tide-mark",
+  "composition": "TideMark",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 96
+  },
+  "input": "authoring/tide-mark.inputs.json",
+  "actionFiles": [
+    "authoring/tide-mark.action.txt"
+  ],
+  "observations": [
+    "A brass rim surrounds a sunset, a moon on the upper right and a single caged lamp. The painted name sits below. The two-color float meets the front wave.",
+    "The orange float and uprights must read against the cool water and headland, as one craft."
+  ],
+  "assumptions": [
+    "One fixed camera looking through the porthole. A passing wave lifts a signalling buoy that is moored near the center. A second swell is a little lower.",
+    "A hollow bell sound is synthesized for this instrument. Its two contact frames are 24 and 66. The reference stays local and never appears in the runtime."
+  ],
+  "actionBeats": [
+    "Hold at the trough, lamp dim",
+    "Lift with the first swell and sound the buoy",
+    "Rock back as the crest passes and leave a lull",
+    "Answer with a smaller crest and bell",
+    "Return to rest and let the sound die"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "model-1",
+          "description": "Keep the complete ring and painted name. The mask stops the water, sky and lamp at its inner edge.",
+          "required": true,
+          "frames": [
+            0,
+            24,
+            66,
+            95
+          ]
+        },
+        {
+          "id": "model-2",
+          "description": "A single buoy. Lantern and braces are connected, yellow float separates from the water, far moon clears the rim.",
+          "required": true,
+          "frames": [
+            0,
+            46,
+            66
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Tide · 0"
+        },
+        {
+          "frame": 24,
+          "label": "Tide · 24"
+        },
+        {
+          "frame": 46,
+          "label": "Tide · 46"
+        },
+        {
+          "frame": 66,
+          "label": "Tide · 66"
+        },
+        {
+          "frame": 95,
+          "label": "Tide · 95"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "blocking-1",
+          "description": "The larger swell peaks on 24, the next on 66. The buoy returns to the trough between them.",
+          "required": true,
+          "frames": [
+            3,
+            14,
+            24,
+            35,
+            46,
+            56,
+            66,
+            77,
+            88
+          ]
+        },
+        {
+          "id": "blocking-2",
+          "description": "The flash reads on both crests. No other signal in the rest pose.",
+          "required": true,
+          "frames": [
+            0,
+            24,
+            46,
+            66,
+            95
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Tide · 0"
+        },
+        {
+          "frame": 3,
+          "label": "Tide · 3"
+        },
+        {
+          "frame": 14,
+          "label": "Tide · 14"
+        },
+        {
+          "frame": 24,
+          "label": "Tide · 24"
+        },
+        {
+          "frame": 35,
+          "label": "Tide · 35"
+        },
+        {
+          "frame": 46,
+          "label": "Tide · 46"
+        },
+        {
+          "frame": 56,
+          "label": "Tide · 56"
+        },
+        {
+          "frame": 66,
+          "label": "Tide · 66"
+        },
+        {
+          "frame": 77,
+          "label": "Tide · 77"
+        },
+        {
+          "frame": 88,
+          "label": "Tide · 88"
+        },
+        {
+          "frame": 95,
+          "label": "Tide · 95"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "motion-1",
+          "description": "The lit cage rocks with the float. A wave covers just the waterline while the float keeps its weight.",
+          "required": true,
+          "frames": [
+            14,
+            24,
+            35,
+            46,
+            56,
+            66,
+            77
+          ]
+        },
+        {
+          "id": "motion-2",
+          "description": "No drifting on either hold. Both flashes start on the crest, then decay smoothly on the descent.",
+          "required": true,
+          "frames": [
+            3,
+            24,
+            28,
+            66,
+            70,
+            90,
+            94
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 3,
+          "label": "Tide · 3",
+          "radius": 1
+        },
+        {
+          "frame": 14,
+          "label": "Tide · 14",
+          "radius": 1
+        },
+        {
+          "frame": 24,
+          "label": "Tide · 24",
+          "radius": 1
+        },
+        {
+          "frame": 28,
+          "label": "Tide · 28",
+          "radius": 1
+        },
+        {
+          "frame": 35,
+          "label": "Tide · 35",
+          "radius": 1
+        },
+        {
+          "frame": 46,
+          "label": "Tide · 46",
+          "radius": 1
+        },
+        {
+          "frame": 56,
+          "label": "Tide · 56",
+          "radius": 1
+        },
+        {
+          "frame": 66,
+          "label": "Tide · 66",
+          "radius": 1
+        },
+        {
+          "frame": 70,
+          "label": "Tide · 70",
+          "radius": 1
+        },
+        {
+          "frame": 77,
+          "label": "Tide · 77",
+          "radius": 1
+        },
+        {
+          "frame": 90,
+          "label": "Tide · 90",
+          "radius": 1
+        },
+        {
+          "frame": 94,
+          "label": "Tide · 94",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "final-1",
+          "description": "Read TIDE and 09 over the full shot. Two clear notes meet the peaks, no gap at the rim or white flash across the frame.",
+          "required": true,
+          "frames": [
+            0,
+            23,
+            24,
+            25,
+            46,
+            65,
+            66,
+            67,
+            95
+          ]
+        },
+        {
+          "id": "final-2",
+          "description": "The second swell is smaller. Both returns are clear and the last note has time to die.",
+          "required": true,
+          "frames": [
+            14,
+            24,
+            46,
+            66,
+            77,
+            88,
+            95
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Tide · 0"
+        },
+        {
+          "frame": 14,
+          "label": "Tide · 14"
+        },
+        {
+          "frame": 23,
+          "label": "Tide · 23"
+        },
+        {
+          "frame": 24,
+          "label": "Tide · 24"
+        },
+        {
+          "frame": 25,
+          "label": "Tide · 25"
+        },
+        {
+          "frame": 46,
+          "label": "Tide · 46"
+        },
+        {
+          "frame": 65,
+          "label": "Tide · 65"
+        },
+        {
+          "frame": 66,
+          "label": "Tide · 66"
+        },
+        {
+          "frame": 67,
+          "label": "Tide · 67"
+        },
+        {
+          "frame": 77,
+          "label": "Tide · 77"
+        },
+        {
+          "frame": 88,
+          "label": "Tide · 88"
+        },
+        {
+          "frame": 95,
+          "label": "Tide · 95"
+        }
+      ]
+    }
+  }
+}

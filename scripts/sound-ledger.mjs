@@ -5,6 +5,7 @@ import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
+import {projectLicenses,registerProjectAudio} from './lib/project-audio.mjs';
 
 const ledgerPath='assets/sfx/foley/stock.json';
 const json=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -12,11 +13,7 @@ const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const sources=new Map();
 const files=new Map();
 const licenseUrls={
- 'CC0-1.0':'https://creativecommons.org/publicdomain/zero/1.0/',
- 'CC-BY-3.0':'https://creativecommons.org/licenses/by/3.0/',
- 'CC-BY-4.0':'https://creativecommons.org/licenses/by/4.0/',
- 'MIT':'LICENSE',
- 'project-original':'ASSETS.md',
+ ...projectLicenses,
  'project-mix':'docs/NOVEMBER_CANCELLED.md',
 };
 function source(author,page,license='CC0-1.0',method='unknown'){
@@ -141,6 +138,7 @@ for(const a of json('assets/sfx/foley/flight.json')){
  put(prefix+'lantern-flight/'+a.id+'.wav',source(a.author,a.page,'CC0-1.0','recorded'),'public/audio/sfx/lantern-flight/CREDITS.md',a.sha256);
 }
 pack('chime-bench',[['sol la do re mi sol-high la-high',synth('scripts/compose-chimes.mjs','MIT')]]);
+registerProjectAudio({put,source});
 const inventory=readdirSync('public/audio',{recursive:true})
  .filter(f=>/\.(?:wav|ogg|mp3|m4a|flac|aac)$/i.test(f)).map(f=>'audio/'+f.replaceAll('\\','/')).sort();
 assert.deepEqual([...files.keys()].sort(),inventory,'Missing notice or unregistered public audio');

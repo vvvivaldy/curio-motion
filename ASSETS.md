@@ -64,3 +64,7 @@ The harbor, signal, owl, luggage and animation are original MIT studies. The thr
 ### Camera studies
 
 HarborSharp and HarborFocus reuse Night Mail. PageFollow reuses The Last Page, including the [Small Hours score](public/audio/sfx/small-hours/CREDITS.md) and existing sound notices above. Its local staging reference is a whole frame of the original 2.4 example. Neither study plays a captured frame.
+
+### Tide · 09
+
+The cabin, buoy illustration, motion and [synthesized bell](public/audio/projects/tide-mark/CREDITS.txt) are original MIT studies. The [input recipe](scripts/tide-inputs.mjs) produces a whole local-only sketch and a PCM recording. Only the vector scene and the declared audio are used at runtime. The label uses available system fonts. No font file is bundled.

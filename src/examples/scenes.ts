@@ -1,3 +1,5 @@
+import {tideMarkScene} from './tide-mark/scene';
+import {tideMarkSound} from './tide-mark/sound';
 import {pageFollowScene} from './page-follow/scene';
 import {pageFollowSound} from './page-follow/sound';
 import {signalKeeperScene} from './signal-keeper/scene';
@@ -94,6 +96,7 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'tide-mark': {...entry('TideMark', tideMarkScene), ...tideMarkSound},
  'signal-keeper':{...entry('SignalKeeper',signalKeeperScene),...keeperSound},
  'harbor-sharp':{...entry('HarborSharp',sharpScene),...sharpSound},
  'harbor-focus':{...entry('HarborFocus',focusScene),...focusSound},

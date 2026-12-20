@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "hollow-bell",
+      "file": "audio/projects/tide-mark/hollow-bell.wav",
+      "author": "Curio Motion",
+      "page": "scripts/tide-inputs.mjs",
+      "license": "MIT",
+      "method": "synthesized",
+      "distribution": "public",
+      "seconds": 1,
+      "attack": 0.041666666666666664,
+      "cues": [
+        {
+          "frame": 24,
+          "gain": 0.82
+        },
+        {
+          "frame": 66,
+          "gain": 0.69
+        }
+      ],
+      "sha256": "9ff299079317204841366b1654eeadf8825fc36ce3e3e860e78812471e9d1089"
+    }
+  ]
+}

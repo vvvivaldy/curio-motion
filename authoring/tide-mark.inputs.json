@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/tide-mark/whole.svg",
+    "sha256": "6ac893cdd8077df9938829ea9f697aa556b78b3fb1935699114fc6de396ed05f",
+    "provenance": "Original whole study drawn for Tide 09 with scripts/tide-inputs.mjs",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/tide-mark.action.txt",
+    "sha256": "a6bc303d023c5a4cbfd4436f2d8f94c2c8bb9d202a8b5842af7951b666385677",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

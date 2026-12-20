@@ -511,6 +511,13 @@
       "license": "MIT",
       "licenseUrl": "LICENSE",
       "method": "synthesized"
+    },
+    {
+      "author": "Curio Motion",
+      "page": "scripts/tide-inputs.mjs",
+      "license": "MIT",
+      "licenseUrl": "LICENSE",
+      "method": "synthesized"
     }
   ],
   "files": [
@@ -566,6 +573,15 @@
       "notice": "docs/NOVEMBER_CANCELLED.md",
       "sources": [
         27
+      ]
+    },
+    {
+      "file": "audio/projects/tide-mark/hollow-bell.wav",
+      "seconds": 1,
+      "sha256": "9ff299079317204841366b1654eeadf8825fc36ce3e3e860e78812471e9d1089",
+      "notice": "public/audio/projects/tide-mark/CREDITS.txt",
+      "sources": [
+        73
       ]
     },
     {
