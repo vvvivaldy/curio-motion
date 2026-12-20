@@ -4,7 +4,7 @@ import {AudioTrack} from '../../audio/track';
 import {createRemotionScene} from '../../remotion/create-scene';
 import library from '../sound-mix-catalog.json';
 import {prop,takes} from '../small-hours';
-import {pageEvents,pageMotion,handoverDelay} from './motion';
+import {pageEvents,pageMarkers,pageMotion,handoverDelay} from './motion';
 import {lastPageScene} from './scene';
 import {lastPageSettings as settings} from './settings';
 
@@ -23,7 +23,7 @@ export function pageMix(delay=handoverDelay){
   {kind:'span',id:'score',label:'Last Light',role:'music',from:0,to:settings.durationInFrames,recording:prop('last-light'),gain:.8,fadeOut:8},
   {kind:'contact',id:'touch',label:'Sleeve on leather',role:'contact',frame:e.touch,recording:cloth,gain:.37},
   {kind:'contact',id:'lift',label:'Lift the board',role:'motion',frame:e.lift,recording:pickup,gain:.76},
-  {kind:'contact',id:'pass',label:'Handover',role:'contact',frame:e.pass,recording:wood,gain:.46},
+  {kind:'contact',id:'pass',label:'Handover',role:'contact',frame:pageMarkers(delay).frames.tap,recording:wood,gain:.46},
   {kind:'contact',id:'release',label:'First hand clears',role:'motion',frame:e.release,recording:cloth,gain:.32},
   {kind:'contact',id:'drop',label:'Falling cover',role:'motion',frame:e.fall,recording:prop('rush'),gain:.73},
   {kind:'contact',id:'warn',label:'First light',role:'motion',frame:e.glow,recording:prop('spark'),gain:.72},

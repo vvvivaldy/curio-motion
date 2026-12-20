@@ -2,23 +2,41 @@ import type {Vec3,Point2} from '../../core/spatial';
 import {composeFrame3,yawFrame3,pointInFrame3} from '../../core/frame3';
 import {projectPerspective,type PerspectiveCamera} from '../../core/perspective';
 import {mix,tween,clamp} from '../../core/time';
-import {eventFrames,contactFrames} from '../event-frames';
+import {eventFrames,contactFrames,resolveMarkers} from '../../core/events';
 import {lastPageSettings as settings} from './settings';
 
 // Try 4. The upper hand, glance, taps and contact checks move together.
 // The warning, flight and last chord have their own time.
 export const handoverDelay=0;
-export function pageEvents(delay=0){
+export function pageMarkers(delay=0){
  if(!Number.isInteger(delay)||delay<0||delay>5)throw new RangeError('Handover delay must be 0–5 frames');
- const pass=78+delay;
+ return resolveMarkers(settings,[
+  {id:'pass',role:'motion',at:78+delay},
+  {id:'glance',role:'motion',at:{ref:'pass',offset:-14}},
+  {id:'catch',role:'motion',at:{ref:'pass',offset:-6}},
+  {id:'release',role:'motion',at:{ref:'pass',offset:6}},
+  {id:'tap',role:'sound',at:{ref:'pass'}},
+  {id:'contact',role:'check',at:{ref:'pass'}},
+  {id:'insert',role:'camera',at:94},
+  {id:'glow',role:'motion',at:101},
+  {id:'eyes',role:'camera',at:132},
+  {id:'raise',role:'motion',at:166},
+  {id:'land',role:'motion',at:311},
+  {id:'visitor',role:'camera',at:{ref:'land',offset:-19}},
+  {id:'room',role:'camera',at:{ref:'land',offset:26}},
+  {id:'rest',role:'motion',at:419},
+ ]);
+}
+export function pageEvents(delay=0){
+ const {glance,catch:receive,pass,release,glow,raise,land,rest}=pageMarkers(delay).frames;
  return eventFrames(settings,{look:9,reach:19,touch:36,grip:42,lift:54,
-   glance:pass-14,catch:pass-6,pass,release:pass+6,fall:90,glow:101,notice:105,
-   brake:109,hover:118,decision:149,raise:166,clear:200,launch:217,
-   arc:265,land:311,smile:318,lower:360,seat:397,off:408,rest:419});
+   glance,catch:receive,pass,release,fall:90,glow,notice:105,
+   brake:109,hover:118,decision:149,raise,clear:200,launch:217,
+   arc:265,land,smile:318,lower:360,seat:397,off:408,rest});
 }
 export function pageChecks(delay=handoverDelay){
  const e=pageEvents(delay);
- return contactFrames(settings,e.touch,e.grip,e.lift,e.catch,e.pass,e.release,e.brake,e.launch,e.land,e.seat,e.off);
+ return contactFrames(settings,e.touch,e.grip,e.lift,e.catch,pageMarkers(delay).frames.contact,e.release,e.brake,e.launch,e.land,e.seat,e.off);
 }
 export const width=330,depth=288;
 const base=yawFrame3([0,0,0],.46);
@@ -38,7 +56,7 @@ function arc(f:number,keys:readonly Knot[]){
 const blend=(a:Point2,b:Point2,u:number):Point2=>[mix(a[0],b[0],u),mix(a[1],b[1],u)];
 const pt=(x:number,y:number):Point2=>[x,y];
 export const pageMotion=(delay=handoverDelay)=>{
- const e=pageEvents(delay);
+ const e=pageEvents(delay),cuts=pageMarkers(delay).frames;
  return (time:number)=>{
   const f=time*settings.fps;
   const s=(a:number,b:number)=>tween(f,a,b);
@@ -54,7 +72,7 @@ export const pageMotion=(delay=handoverDelay)=>{
   const lid=composeFrame3(base,{origin:[0,0,0],x:[c,sn,0],y:[-sn,c,0],z:[0,0,1]});
   // A low insert looks into the gap. Recompute the lid, shadow and both
   // anchors in world space with the same pose as the wide master.
-  const insert=f>=94&&f<132;
+  const insert=f>=cuts.insert&&f<cuts.eyes;
   const lens:PerspectiveCamera=insert?{x:395,y:192,z:-1040,focal:1200}:{x:66,y:498,z:-1420,focal:1408};
   const centre:Point2=insert?[1043,329]:[686,55];
   const screen=(q:Vec3)=>projectPerspective(q,lens,centre);
@@ -118,12 +136,12 @@ export const pageMotion=(delay=handoverDelay)=>{
   const gaze=Math.atan2(fy-face[1]-15,fx-face[0]-37)-headTilt;
   const eyeX=9*Math.cos(gaze),eyeY=8*Math.sin(gaze);
   // Cuts track the cause, then the reaction. Allow quiet holds either side of the change of mind.
-  const shot=insert?'crack':f>=132&&f<166?'eyes':f>=292&&f<337?'visitor':'room';
+  const shot=insert?'crack':f>=cuts.eyes&&f<cuts.raise?'eyes':f>=cuts.visitor&&f<cuts.room?'visitor':'room';
   let zoom=1+.088*s(0,89)+.058*s(152,213)-.14*s(219,253)+.067*s(261,299)-.073*s(343,e.rest);
   let centreX=640+17*s(12,82)+14*pulse(166,215,250),centreY=360+12*s(22,75)+19*pulse(166,210,238);
-  if(shot==='crack'){zoom=2.24+.17*s(94,128);centreX=905;centreY=508;}
-  if(shot==='eyes'){zoom=2.03+.16*s(132,165);centreX=555;centreY=209;}
-  if(shot==='visitor'){zoom=2.21-.66*s(314,336);centreX=497;centreY=335+105*s(292,309)-89*s(314,336);}
+  if(shot==='crack'){zoom=2.24+.17*s(cuts.insert,cuts.eyes-4);centreX=905;centreY=508;}
+  if(shot==='eyes'){zoom=2.03+.16*s(cuts.eyes,cuts.raise-1);centreX=555;centreY=209;}
+  if(shot==='visitor'){zoom=2.21-.66*s(cuts.land+3,cuts.room-1);centreX=497;centreY=335+105*s(cuts.visitor,cuts.land-2)-89*s(cuts.land+3,cuts.room-1);}
   return {e,f,angle,c,sn,lid,base,lens,centre,shot,zoom,centreX,centreY,
     grip,approach,lowerHand,take,catchHand,front,frontWrist,frontElbow,back,backWrist,backElbow,
     shoulder,distant,face,lean,down,strain,speed,shock,headTilt,track,eyeX,eyeY,eyeOpen,

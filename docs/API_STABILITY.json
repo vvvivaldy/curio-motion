@@ -28,6 +28,10 @@
       "default": "internal",
       "stable": []
     },
+    "src/core/events.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/eye.ts": {
       "default": "experimental",
       "stable": []
