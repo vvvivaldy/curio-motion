@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/signal-keeper/whole.svg",
+    "sha256": "ee5a4ab1d20f2cb51ac38617dc37c94b242705329453ccc1d41f0cf4d8646a82",
+    "provenance": "Original staging study of the post owl, drawn as a single whole scene for this example",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/signal-keeper.action.txt",
+    "sha256": "26839e9055ea6350848f4ccc71a750213ec4d7f62d8c6330fb1d2ea1c7a4041a",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

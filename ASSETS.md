@@ -56,3 +56,7 @@ Banknote/book-page and leather-jacket sounds are disclosed foley substitutions f
 ### The Chime Bench
 
 The drawing, motion and seven [individual chimes](public/audio/sfx/chime-bench/CREDITS.md) are original MIT examples. The whole staging sketch is local-only. The source files contain everything needed for playback.
+
+### Night Mail
+
+The harbor, signal, owl, luggage and animation are original MIT studies. The three sounds are drawn from the same [chime recordings](public/audio/sfx/chime-bench/CREDITS.md). The whole sketch is local-only and absent at playback.

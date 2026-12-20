@@ -1,0 +1,431 @@
+{
+  "version": 2,
+  "id": "signal-keeper",
+  "composition": "SignalKeeper",
+  "settings": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationInFrames": 216
+  },
+  "input": "authoring/signal-keeper.inputs.json",
+  "actionFiles": [
+    "authoring/signal-keeper.action.txt"
+  ],
+  "observations": [
+    "Whole study shows a round owl in a navy peaked postal cap and coral scarf. One wing covers a leather handle. Boots and case meet the timber pier.",
+    "The moon is above the water between the owl and the right-hand signal. The trailing ends of the scarf extend to the left."
+  ],
+  "assumptions": [
+    "Original illustrations and timing by the example author. Three presentations of one action use distinct eye leads, blinks and torso response. A brass inlay marks each take.",
+    "Look for the light, catch the handle, keep boots on the pier. Only the signal and short designed chimes supply timing."
+  ],
+  "actionBeats": [
+    "Rest on the pier",
+    "Lighthouse answers, eyes then head turn",
+    "Delay and narrow the lids on the second flash",
+    "Startle, recover the grip and settle after the third"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "model-1",
+          "description": "Postal badge, beak, eyes and scarf read on one silhouette. Negative space separates the brim and moon.",
+          "required": true,
+          "frames": [
+            0,
+            24,
+            172
+          ]
+        },
+        {
+          "id": "model-2",
+          "description": "Luggage has a complete handle under the wing. Boots sit flat on the decking and the lamp is attached to its post.",
+          "required": true,
+          "frames": [
+            12,
+            112,
+            180
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Curious · 0"
+        },
+        {
+          "frame": 12,
+          "label": "Curious · 12"
+        },
+        {
+          "frame": 24,
+          "label": "Curious · 24"
+        },
+        {
+          "frame": 112,
+          "label": "Cautious · 40"
+        },
+        {
+          "frame": 172,
+          "label": "Startled · 28"
+        },
+        {
+          "frame": 180,
+          "label": "Startled · 36"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "blocking-1",
+          "description": "Signal leads the eye, then head and upper coat. Three distinct responses read with the same fixed camera.",
+          "required": true,
+          "frames": [
+            12,
+            16,
+            23,
+            34,
+            84,
+            90,
+            104,
+            115,
+            156,
+            163,
+            171
+          ]
+        },
+        {
+          "id": "blocking-2",
+          "description": "Recovery is followed by an intentional pause. Wing holds the handle, both soles stay planted.",
+          "required": true,
+          "frames": [
+            0,
+            68,
+            72,
+            142,
+            144,
+            155,
+            178,
+            215
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Curious · 0"
+        },
+        {
+          "frame": 12,
+          "label": "Curious · 12"
+        },
+        {
+          "frame": 16,
+          "label": "Curious · 16"
+        },
+        {
+          "frame": 23,
+          "label": "Curious · 23"
+        },
+        {
+          "frame": 34,
+          "label": "Curious · 34"
+        },
+        {
+          "frame": 68,
+          "label": "Curious · 68"
+        },
+        {
+          "frame": 72,
+          "label": "Cautious · 0"
+        },
+        {
+          "frame": 84,
+          "label": "Cautious · 12"
+        },
+        {
+          "frame": 90,
+          "label": "Cautious · 18"
+        },
+        {
+          "frame": 104,
+          "label": "Cautious · 32"
+        },
+        {
+          "frame": 115,
+          "label": "Cautious · 43"
+        },
+        {
+          "frame": 142,
+          "label": "Cautious · 70"
+        },
+        {
+          "frame": 144,
+          "label": "Startled · 0"
+        },
+        {
+          "frame": 155,
+          "label": "Startled · 11"
+        },
+        {
+          "frame": 156,
+          "label": "Startled · 12"
+        },
+        {
+          "frame": 163,
+          "label": "Startled · 19"
+        },
+        {
+          "frame": 171,
+          "label": "Startled · 27"
+        },
+        {
+          "frame": 178,
+          "label": "Startled · 34"
+        },
+        {
+          "frame": 215,
+          "label": "Startled · 71"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "motion-1",
+          "description": "Gaze changes direction without the pupil or reflection escaping the lid at a blink.",
+          "required": true,
+          "frames": [
+            13,
+            17,
+            22,
+            49,
+            52,
+            87,
+            94,
+            100,
+            160,
+            162,
+            165,
+            169
+          ]
+        },
+        {
+          "id": "motion-2",
+          "description": "Scarf attaches to the collar and the case and wing move together. There is a real rest after the gust.",
+          "required": true,
+          "frames": [
+            33,
+            62,
+            101,
+            123,
+            154,
+            175,
+            186,
+            196,
+            212
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 13,
+          "label": "Curious · 13"
+        },
+        {
+          "frame": 17,
+          "label": "Curious · 17",
+          "radius": 1
+        },
+        {
+          "frame": 22,
+          "label": "Curious · 22"
+        },
+        {
+          "frame": 33,
+          "label": "Curious · 33"
+        },
+        {
+          "frame": 49,
+          "label": "Curious · 49"
+        },
+        {
+          "frame": 52,
+          "label": "Curious · 52",
+          "radius": 1
+        },
+        {
+          "frame": 62,
+          "label": "Curious · 62"
+        },
+        {
+          "frame": 87,
+          "label": "Cautious · 15"
+        },
+        {
+          "frame": 94,
+          "label": "Cautious · 22",
+          "radius": 1
+        },
+        {
+          "frame": 100,
+          "label": "Cautious · 28"
+        },
+        {
+          "frame": 101,
+          "label": "Cautious · 29"
+        },
+        {
+          "frame": 123,
+          "label": "Cautious · 51"
+        },
+        {
+          "frame": 154,
+          "label": "Startled · 10"
+        },
+        {
+          "frame": 160,
+          "label": "Startled · 16"
+        },
+        {
+          "frame": 162,
+          "label": "Startled · 18",
+          "radius": 1
+        },
+        {
+          "frame": 165,
+          "label": "Startled · 21"
+        },
+        {
+          "frame": 169,
+          "label": "Startled · 25",
+          "radius": 1
+        },
+        {
+          "frame": 175,
+          "label": "Startled · 31"
+        },
+        {
+          "frame": 186,
+          "label": "Startled · 42"
+        },
+        {
+          "frame": 196,
+          "label": "Startled · 52"
+        },
+        {
+          "frame": 212,
+          "label": "Startled · 68"
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "final-1",
+          "description": "Reading the encoded picture, the three chimes match the lamp. The three responses have distinct timing.",
+          "required": true,
+          "frames": [
+            12,
+            23,
+            34,
+            84,
+            101,
+            114,
+            156,
+            164,
+            172
+          ]
+        },
+        {
+          "id": "final-2",
+          "description": "The lamp never covers the face, boots hold, the scarf and luggage settle. Check at normal and half speed.",
+          "required": true,
+          "frames": [
+            0,
+            51,
+            71,
+            143,
+            171,
+            187,
+            197,
+            215
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Curious · 0"
+        },
+        {
+          "frame": 12,
+          "label": "Curious · 12"
+        },
+        {
+          "frame": 23,
+          "label": "Curious · 23"
+        },
+        {
+          "frame": 34,
+          "label": "Curious · 34"
+        },
+        {
+          "frame": 51,
+          "label": "Curious · 51"
+        },
+        {
+          "frame": 71,
+          "label": "Curious · 71"
+        },
+        {
+          "frame": 84,
+          "label": "Cautious · 12"
+        },
+        {
+          "frame": 101,
+          "label": "Cautious · 29"
+        },
+        {
+          "frame": 114,
+          "label": "Cautious · 42"
+        },
+        {
+          "frame": 143,
+          "label": "Cautious · 71"
+        },
+        {
+          "frame": 156,
+          "label": "Startled · 12"
+        },
+        {
+          "frame": 164,
+          "label": "Startled · 20"
+        },
+        {
+          "frame": 171,
+          "label": "Startled · 27"
+        },
+        {
+          "frame": 172,
+          "label": "Startled · 28"
+        },
+        {
+          "frame": 187,
+          "label": "Startled · 43"
+        },
+        {
+          "frame": 197,
+          "label": "Startled · 53"
+        },
+        {
+          "frame": 215,
+          "label": "Startled · 71"
+        }
+      ]
+    }
+  }
+}

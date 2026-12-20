@@ -1,3 +1,4 @@
+import './check-attention';
 import './check-markers';
 import './check-readability';
 import './check-motion-inspection';

@@ -1,3 +1,4 @@
+import {signalKeeperSettings} from './signal-keeper/settings';
 import {chimeBenchSettings} from './chime-bench/settings';
 import {lastPageSettings} from './last-page/settings';
 import {windowTurnSettings} from './window-turn/settings';
@@ -47,6 +48,7 @@ import { seriousBoarSettings } from './serious-boar/settings';
 import {spaceCutSettings} from './sound-trials/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'signal-keeper':{title:'Night Mail',settings:signalKeeperSettings,audio:true,film:'',reference:null,description:'A post owl watches the harbor signal. Three short takes compare the timing of eyes, head and body, with the same view and supports.'},
  'last-page':{title:'The Last Page',settings:lastPageSettings,audio:true,film:'docs/assets/v2-3/last-page.mp4',reference:null,description:'A bookbinder is about to shut a heavy atlas. A speck of light changes her mind. A wordless story told in four camera setups.'},
  'chime-bench':{title:'The Chime Bench',settings:chimeBenchSettings,audio:true,film:'',reference:null,description:'Follow a ball across seven brass keys. Compare the contact light to the attack of each note.'},
  'window-turn':{title:'The swinging sash',settings:windowTurnSettings,audio:true,film:'docs/assets/v2-3/window-turn.mp4',reference:null,description:'Follow the thumb on the near face as four fingertips wrap around the far side of the frame.'},

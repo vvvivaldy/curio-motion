@@ -1,3 +1,5 @@
+import {signalKeeperScene} from './signal-keeper/scene';
+import {keeperSound} from './signal-keeper/sound';
 import {chimeBenchScene} from './chime-bench/scene';
 import {chimeSound} from './chime-bench/sound';
 import {lastPageSound} from './last-page/sound';
@@ -89,6 +91,7 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'signal-keeper':{...entry('SignalKeeper',signalKeeperScene),...keeperSound},
  'last-page':{...entry('LastPage',lastPageScene),...lastPageSound},
  'chime-bench':{...entry('ChimeBench',chimeBenchScene),...chimeSound},
  'window-turn':{...entry('WindowTurn',windowTurnScene),...frontSound},

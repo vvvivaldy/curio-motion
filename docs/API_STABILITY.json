@@ -7,6 +7,10 @@
       "default": "experimental",
       "stable": []
     },
+    "src/core/attention.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/constraints.ts": {
       "default": "experimental",
       "stable": []
