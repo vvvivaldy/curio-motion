@@ -3,22 +3,6 @@
   "scope": "Stable 1.x source contract carried forward. Optional scene extensions and unlisted core exports are experimental unless marked internal.",
   "unlistedSourcePaths": "internal; editable examples are templates, not stable export contracts",
   "modules": {
-    "src/core/grip.ts": {
-      "default": "experimental",
-      "stable": []
-    },
-    "src/core/relaxed-arm.ts": {
-      "default": "experimental",
-      "stable": []
-    },
-    "src/core/walk-leg.ts": {
-      "default": "experimental",
-      "stable": []
-    },
-    "src/core/profile-walk.ts": {
-      "default": "experimental",
-      "stable": []
-    },
     "src/core/arm-motion.ts": {
       "default": "experimental",
       "stable": []
@@ -64,6 +48,10 @@
       "default": "experimental",
       "stable": []
     },
+    "src/core/grip.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/handling.ts": {
       "default": "experimental",
       "stable": []
@@ -77,6 +65,10 @@
       "stable": []
     },
     "src/core/limb.ts": {
+      "default": "experimental",
+      "stable": []
+    },
+    "src/core/motion-inspection.ts": {
       "default": "experimental",
       "stable": []
     },
@@ -96,7 +88,15 @@
       "default": "experimental",
       "stable": []
     },
+    "src/core/profile-walk.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/relations.ts": {
+      "default": "experimental",
+      "stable": []
+    },
+    "src/core/relaxed-arm.ts": {
       "default": "experimental",
       "stable": []
     },
@@ -154,6 +154,10 @@
       "stable": []
     },
     "src/core/views.ts": {
+      "default": "experimental",
+      "stable": []
+    },
+    "src/core/walk-leg.ts": {
       "default": "experimental",
       "stable": []
     },
