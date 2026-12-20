@@ -1,3 +1,4 @@
+import './check-audio-contact';
 import './check-23';
 import './check-foley';
 import './check-spatial-audio';

@@ -33,8 +33,12 @@ const picked = resolveContacts([event,second],[generic,exact],24,'test');
 assert.deepEqual(picked,resolveContacts([second,event],[generic,exact],24,'test'));
 assert.notEqual(picked[0].recording!.id,picked[1].recording!.id);
 assert.equal(picked[0].cue!.from,0);
-assert.equal(picked[0].cue!.trimBefore,2);
-assert.equal(picked[0].cue!.durationInFrames,10);
+// 83 ms lies just BEFORE the two-frame boundary (83.333 ms). Keep that sample.
+assert.equal(picked[0].cue!.trimBefore,1);
+assert.equal(picked[0].cue!.durationInFrames,11);
+const aligned = resolveContacts([event],[{...exact,recordings:[{...asset,attack:2/24}]}],24,'test');
+assert.equal(aligned[0].cue!.trimBefore,2);
+assert.equal(aligned[0].cue!.durationInFrames,10);
 assert.equal(resolveContacts([event],[generic],24,'test')[0].warning,'unspecified-source');
 assert.equal(resolveContacts([{...event,material:'wrong'}],[generic],24,'test')[0].cue,null);
 assert.throws(()=>resolveContacts([event,event],[exact],24,'test'),RangeError);
@@ -89,7 +93,7 @@ assert.equal(ducked.attackOffset,shifted.attackOffset);
 assert.equal(applyMixCurve(shifted,[{frame:4,gain:1},{frame:6,gain:0},{frame:9,gain:1}]),shifted);
 
 assert.throws(()=>defineAudioProgram([{...automated,gainEnvelope:[{frame:5,gain:1},{frame:5,gain:.5}]}]),RangeError);
-assert.throws(()=>defineAudioProgram([{...automated,gainEnvelope:[{frame:10,gain:1}]}]),RangeError);
+assert.throws(()=>defineAudioProgram([{...automated,gainEnvelope:[{frame:automated.durationInFrames,gain:1}]}]),RangeError);
 assert.throws(()=>defineAudioProgram([{...automated,gainEnvelope:[{frame:0,gain:NaN}]}]),RangeError);
 const reference = bookbinderAudio.reference!.cues;
 assert.deepEqual(bookbinderAudio.cues.map(cue=>[cue.file,cue.from,cue.durationInFrames,cue.attackOffset]),

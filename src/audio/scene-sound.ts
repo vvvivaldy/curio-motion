@@ -1,4 +1,4 @@
-import {clipAtContact, defineAudioProgram, type AudioCue, type AudioProgram, type AudioRole, type Recording} from './timeline';
+import {clipAtContact, defineAudioProgram, recordingFrames, type AudioCue, type AudioProgram, type AudioRole, type Recording} from './timeline';
 
 interface SceneSoundAction {
   readonly spatial?: AudioCue['spatial'];
@@ -54,9 +54,7 @@ export function compileSceneSound({fps, durationInFrames}: SceneSoundSettings,
       missingSounds.push({id, label, frame});
       continue;
     }
-    const sourceFrames = Math.ceil(recording.seconds * fps);
-    if (!recording.file.trim() || !Number.isSafeInteger(sourceFrames) || sourceFrames < 1 ||
-        !Number.isFinite(recording.attack) || recording.attack < 0 || recording.attack >= recording.seconds) {
+    if (!recording.file.trim()) {
       throw new RangeError('Invalid recording for scene sound event: ' + id);
     }
     if (event.kind === 'contact') {
@@ -64,6 +62,7 @@ export function compileSceneSound({fps, durationInFrames}: SceneSoundSettings,
       cues.push({...cue, label, role, ...(spatial && {spatial}), ...(gainEnvelope && {gainEnvelope})});
       continue;
     }
+    const sourceFrames = recordingFrames(recording, fps);
     const length = end - frame;
     const {fadeIn, fadeOut, loop} = event;
     if ((!loop && length > sourceFrames) ||

@@ -135,11 +135,26 @@ export function defineAudioProgram(cues: readonly AudioCue[], reference?: AudioP
   return {cues, reference};
 }
 
+/** Validate before rounding. A late but valid attack may round to the exclusive end. */
+export function recordingFrames(recording: Recording, fps: number): number {
+  const frames = Math.ceil(recording.seconds * fps);
+  if (!Number.isFinite(fps) || fps <= 0 || !Number.isSafeInteger(frames) || frames < 1 ||
+      !Number.isFinite(recording.attack) || recording.attack < 0 || recording.attack >= recording.seconds) {
+    throw new RangeError('Invalid recording duration or attack: ' + recording.id);
+  }
+  return frames;
+}
+
 export function clipAtContact(event: Pick<SoundContact, 'id' | 'frame' | 'gain'>, recording: Recording, fps: number): AudioCue {
-  const offset = Math.round(recording.attack * fps);
+  if (!Number.isSafeInteger(event.frame) || event.frame < 0 || !unitGain(event.gain))
+    throw new RangeError('Invalid sound contact: ' + event.id);
+  const sourceFrames = recordingFrames(recording, fps);
+  const attack = recording.attack * fps;
+  // At frame zero a round-up would physically cut off the transient.
+  const offset = Math.min(sourceFrames - 1, event.frame === 0 ? Math.floor(attack) : Math.round(attack));
   const from = Math.max(0, event.frame - offset);
   const trimBefore = Math.max(0, offset - event.frame);
-  const durationInFrames = Math.ceil(recording.seconds * fps) - trimBefore;
+  const durationInFrames = sourceFrames - trimBefore;
   if (durationInFrames < 1) throw new RangeError('Recording has no audible frames after leading trim');
   return {id: event.id, file: recording.file, from, durationInFrames, gain: event.gain, trimBefore,
     attackOffset: event.frame - from,

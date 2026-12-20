@@ -29,7 +29,9 @@ export function ambienceCue(file: string, durationInFrames: number, fps: number,
 }
 
 export function cueGain(cue: AudioCue, frame: number) {
-  const tail = cue.fadeOut ?? Math.min(3, Math.floor((cue.durationInFrames-1)/2));
+  // Automatic release may only use frames following a marked attack.
+  const afterAttack = cue.durationInFrames - 1 - (cue.attackOffset ?? 0);
+  const tail = cue.fadeOut ?? Math.min(3, Math.floor((cue.durationInFrames-1)/2), afterAttack);
   const attack = cue.fadeIn ? fade(frame/cue.fadeIn) : 1;
   const release = tail ? fade((cue.durationInFrames-1-frame)/tail) : 1;
   return cue.gain * attack * release * (cue.perspectiveGain ?? 1) * gainAtFrame(cue.gainEnvelope, frame);
