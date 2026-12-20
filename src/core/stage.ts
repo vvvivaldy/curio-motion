@@ -5,6 +5,8 @@ export interface SceneSettings extends Timeline {
   readonly width: number;
   readonly height: number;
   readonly background: number;
+  /** Opacity of the clear color. Use zero for transparent overlays. */
+  readonly backgroundAlpha?: number;
 }
 
 export type RendererMode = 'webgl' | 'canvas';
@@ -63,15 +65,26 @@ export async function createPixiStage<Pose, Drawing>(host: HTMLElement, scene: S
   for (const size of [settings.width, settings.height]) {
     if (!Number.isSafeInteger(size) || size <= 0) throw new RangeError('Canvas dimensions must be positive safe integers');
   }
+  const backgroundAlpha = settings.backgroundAlpha ?? 1;
+  if (!Number.isFinite(backgroundAlpha) || backgroundAlpha<0 || backgroundAlpha>1) {
+    throw new RangeError('Expected backgroundAlpha in [0, 1]');
+  }
   const requested = rendererMode(options.renderer ?? scene.renderer ?? 'webgl');
   if (requested==='canvas' && scene.requiresWebGL?.length) {
     throw Error('Canvas cannot render '+scene.requiresWebGL.join(', ')+'. Use WebGL.');
+  }
+  // Timeline scrubbing and screenshot export both read back the same surface.
+  // Request the readback path before Pixi creates its first Canvas context.
+  // Chromium can otherwise switch rasterizers after several captured frames.
+  const canvas = requested==='canvas' ? host.ownerDocument.createElement('canvas') : undefined;
+  if (canvas && !canvas.getContext('2d',{willReadFrequently:true})) {
+    throw Error('Cannot initialize the Canvas 2D context');
   }
   const app = new Application();
   // A one-element preference list prevents Pixi from silently changing the backend.
   try {
     await app.init({width: settings.width, height: settings.height, resolution: 1, antialias: true,
-      autoStart: false, background: settings.background, preference: [requested], preserveDrawingBuffer: true});
+      autoStart: false, ...(canvas ? {canvas} : {}), background: settings.background, backgroundAlpha, preference: [requested], preserveDrawingBuffer: true});
   } catch (error) {
     throw new Error('Cannot initialize Pixi renderer '+requested+': '+String(error), {cause:error});
   }

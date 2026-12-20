@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/port-ticket/whole.svg",
+    "sha256": "73bde8288ea4d1499a6c5adf12b3f6fab421ad431dcd60a9a885f1942a954920",
+    "provenance": "Original vector layout by the Curio Motion example author. Created for this example. MIT.",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/port-ticket.action.txt",
+    "sha256": "43279486714b9c1a78a31a4746603a02f91b8dbfeadc8c921b36686f1545ef4a",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

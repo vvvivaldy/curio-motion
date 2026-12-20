@@ -27,7 +27,7 @@ export function createRemotionScene<Pose, Drawing>(scene: SceneDefinition<Pose, 
       }).catch(error => cancelRender(error));
       return () => { current = false; continueRender(handle); };
     }, [frame, handle,renderer,onReady]);
-    return <AbsoluteFill style={{ backgroundColor: `#${settings.background.toString(16).padStart(6, '0')}` }}>
+    return <AbsoluteFill style={{ backgroundColor: (settings.backgroundAlpha ?? 1)<1 ? 'transparent' : `#${settings.background.toString(16).padStart(6, '0')}` }}>
       <div ref={host} data-testid="code-scene" style={{ width: settings.width, height: settings.height }} />
     </AbsoluteFill>;
   };

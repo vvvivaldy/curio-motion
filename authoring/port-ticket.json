@@ -1,0 +1,376 @@
+{
+  "version": 2,
+  "id": "port-ticket",
+  "composition": "PortTicket",
+  "settings": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationInFrames": 96
+  },
+  "input": "authoring/port-ticket.inputs.json",
+  "actionFiles": [
+    "authoring/port-ticket.action.txt"
+  ],
+  "observations": [
+    "A single pale stock with two semicircular bites, dark destination lettering and a red numbered stub on the right. The stub carries a tower seal.",
+    "The complete ticket is slightly canted, held near the center on a dark backdrop."
+  ],
+  "assumptions": [
+    "A stiff paper pass comes off the left sill. The back shows a wind rose. A turn about the vertical axis reveals the face and the pass steadies in the window.",
+    "The independent study uses solid teal. A second use composites the same drawing over a moving test plate, without the background."
+  ],
+  "actionBeats": [
+    "Show the back coming up from frame left",
+    "Roll through the narrow edge to reveal the destination",
+    "Ease gently into a reading hold",
+    "Keep the paper, shadow and print still",
+    "Lift out to the right, the stub departing first"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "model-1",
+          "description": "Cream stock with opposing cutouts. The lettering, twin rules and seal stay inside the stock when front facing.",
+          "required": true,
+          "frames": [
+            21,
+            27,
+            53,
+            78
+          ]
+        },
+        {
+          "id": "model-2",
+          "description": "The back carries one wind rose, no inverted route. The stub reads 09 when the face appears.",
+          "required": true,
+          "frames": [
+            3,
+            7,
+            20,
+            45
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 3,
+          "label": "Pass · 3"
+        },
+        {
+          "frame": 7,
+          "label": "Pass · 7"
+        },
+        {
+          "frame": 20,
+          "label": "Pass · 20"
+        },
+        {
+          "frame": 21,
+          "label": "Pass · 21"
+        },
+        {
+          "frame": 27,
+          "label": "Pass · 27"
+        },
+        {
+          "frame": 45,
+          "label": "Pass · 45"
+        },
+        {
+          "frame": 53,
+          "label": "Pass · 53"
+        },
+        {
+          "frame": 78,
+          "label": "Pass · 78"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "blocking-1",
+          "description": "The ticket enters lower left, turns once, arrives in the middle and leaves upper right.",
+          "required": true,
+          "frames": [
+            0,
+            6,
+            11,
+            17,
+            27,
+            53,
+            78,
+            86,
+            95
+          ]
+        },
+        {
+          "id": "blocking-2",
+          "description": "No clipping during reading. The full destination and the number appear together.",
+          "required": true,
+          "frames": [
+            24,
+            27,
+            41,
+            70,
+            78
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Pass · 0"
+        },
+        {
+          "frame": 6,
+          "label": "Pass · 6"
+        },
+        {
+          "frame": 11,
+          "label": "Pass · 11"
+        },
+        {
+          "frame": 17,
+          "label": "Pass · 17"
+        },
+        {
+          "frame": 24,
+          "label": "Pass · 24"
+        },
+        {
+          "frame": 27,
+          "label": "Pass · 27"
+        },
+        {
+          "frame": 41,
+          "label": "Pass · 41"
+        },
+        {
+          "frame": 53,
+          "label": "Pass · 53"
+        },
+        {
+          "frame": 70,
+          "label": "Pass · 70"
+        },
+        {
+          "frame": 78,
+          "label": "Pass · 78"
+        },
+        {
+          "frame": 86,
+          "label": "Pass · 86"
+        },
+        {
+          "frame": 95,
+          "label": "Pass · 95"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "motion-1",
+          "description": "A narrow edge separates the back and face, no second silhouette or disconnected seal on the turn.",
+          "required": true,
+          "frames": [
+            4,
+            7,
+            8,
+            9,
+            10,
+            14,
+            19
+          ]
+        },
+        {
+          "id": "motion-2",
+          "description": "Shadow follows the stock, deceleration leads into a locked reading position. Departure accelerates away.",
+          "required": true,
+          "frames": [
+            24,
+            27,
+            42,
+            76,
+            79,
+            83,
+            87,
+            91
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 4,
+          "label": "Pass · 4",
+          "radius": 1
+        },
+        {
+          "frame": 7,
+          "label": "Pass · 7",
+          "radius": 1
+        },
+        {
+          "frame": 8,
+          "label": "Pass · 8",
+          "radius": 1
+        },
+        {
+          "frame": 9,
+          "label": "Pass · 9",
+          "radius": 1
+        },
+        {
+          "frame": 10,
+          "label": "Pass · 10",
+          "radius": 1
+        },
+        {
+          "frame": 14,
+          "label": "Pass · 14",
+          "radius": 1
+        },
+        {
+          "frame": 19,
+          "label": "Pass · 19",
+          "radius": 1
+        },
+        {
+          "frame": 24,
+          "label": "Pass · 24",
+          "radius": 1
+        },
+        {
+          "frame": 27,
+          "label": "Pass · 27",
+          "radius": 1
+        },
+        {
+          "frame": 42,
+          "label": "Pass · 42",
+          "radius": 1
+        },
+        {
+          "frame": 76,
+          "label": "Pass · 76",
+          "radius": 1
+        },
+        {
+          "frame": 79,
+          "label": "Pass · 79",
+          "radius": 1
+        },
+        {
+          "frame": 83,
+          "label": "Pass · 83",
+          "radius": 1
+        },
+        {
+          "frame": 87,
+          "label": "Pass · 87",
+          "radius": 1
+        },
+        {
+          "frame": 91,
+          "label": "Pass · 91",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "final-1",
+          "description": "Read ПОРТ, МАЯК, 19:40 and 09 for at least two seconds of uninterrupted hold.",
+          "required": true,
+          "frames": [
+            21,
+            27,
+            39,
+            56,
+            67,
+            78
+          ]
+        },
+        {
+          "id": "final-2",
+          "description": "Clear back, turn, pause and release. No mirrored type or bright rectangular matte during the turn.",
+          "required": true,
+          "frames": [
+            2,
+            6,
+            8,
+            10,
+            16,
+            27,
+            78,
+            87,
+            93,
+            95
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 2,
+          "label": "Pass · 2"
+        },
+        {
+          "frame": 6,
+          "label": "Pass · 6"
+        },
+        {
+          "frame": 8,
+          "label": "Pass · 8"
+        },
+        {
+          "frame": 10,
+          "label": "Pass · 10"
+        },
+        {
+          "frame": 16,
+          "label": "Pass · 16"
+        },
+        {
+          "frame": 21,
+          "label": "Pass · 21"
+        },
+        {
+          "frame": 27,
+          "label": "Pass · 27"
+        },
+        {
+          "frame": 39,
+          "label": "Pass · 39"
+        },
+        {
+          "frame": 56,
+          "label": "Pass · 56"
+        },
+        {
+          "frame": 67,
+          "label": "Pass · 67"
+        },
+        {
+          "frame": 78,
+          "label": "Pass · 78"
+        },
+        {
+          "frame": 87,
+          "label": "Pass · 87"
+        },
+        {
+          "frame": 93,
+          "label": "Pass · 93"
+        },
+        {
+          "frame": 95,
+          "label": "Pass · 95"
+        }
+      ]
+    }
+  }
+}

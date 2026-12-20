@@ -1,0 +1,14 @@
+{
+  "name": "curio-optional-top",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Opt-in renderer for the isolated spinning-top study.",
+  "license": "MIT",
+  "dependencies": {
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.186.0"
+  }
+}

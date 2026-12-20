@@ -19,6 +19,7 @@ try {
     const {createPixiStage}=await import('/src/core/stage.ts');
     const {tideMarkScene:scene}=await import('/src/examples/tide-mark/scene.ts');
     const {focusScene}=await import('/src/examples/signal-keeper/lens.ts');
+    const {portTicketScene}=await import('/src/examples/port-ticket/scene.ts');
     const host=document.createElement('div');
     async function run(def,options) {
       let stage,reported;
@@ -31,6 +32,27 @@ try {
       } catch(error) {return {error:String(error)};}
       finally {stage?.destroy();}
     }
+    const transparent=[];
+    for (const renderer of ['canvas','webgl']) {
+      const settings={...portTicketScene.settings,backgroundAlpha:0};
+      const stage=await createPixiStage(host,{...portTicketScene,settings},{renderer});
+      stage.draw(39);
+      const buffer=document.createElement('canvas');
+      buffer.width=settings.width;buffer.height=settings.height;
+      const context=buffer.getContext('2d');
+      context.drawImage(host.querySelector('canvas'),0,0);
+      const pixels=context.getImageData(0,0,settings.width,settings.height).data;
+      let clear=0,opaque=0,shadow=0;
+      for(let i=3;i<pixels.length;i+=4) {
+        if (pixels[i]===0)clear++;
+        else if (pixels[i]===255)opaque++;
+        else if(pixels[i]>15 && pixels[i]<165)shadow++;
+      }
+      transparent.push({renderer,clear,opaque,shadow,corner:pixels[3]});
+      stage.destroy();
+    }
+    const badAlpha=await Promise.all([-1,1.1,NaN,Infinity].map(backgroundAlpha=>
+      run({...scene,settings:{...scene.settings,backgroundAlpha}})));
     const inverse=await run({...scene,renderer:'canvas',prepareRenderer({wall}){
       wall.setMask({mask:wall.parent.children[2],inverse:true});
     }});
@@ -41,9 +63,14 @@ try {
     const invalid=await run({...scene,renderer:'no-such-device'});
     const refusal=await run({...focusScene,renderer:'canvas'});
     const feature=await run({...scene,renderer:'canvas',requiresWebGL:['custom fog shader']});
-    return {inverse,ready,base,optIn,override,invalid,refusal,feature,children:host.children.length};
+    return {transparent,badAlpha,inverse,ready,base,optIn,override,invalid,refusal,feature,children:host.children.length};
   });
   console.log(JSON.stringify({result,warnings}));
+  for (const sample of result.transparent) {
+    assert.equal(sample.corner,0);
+    assert.ok(sample.clear>600000 && sample.opaque>200000 && sample.shadow>9000);
+  }
+  for(const rejection of result.badAlpha)assert.match(rejection.error,/backgroundAlpha/);
   assert.deepEqual(result.ready,['webgl']);
   assert.match(result.inverse.error,/inverse mask/i);
   assert.equal(result.base.actual,'webgl');

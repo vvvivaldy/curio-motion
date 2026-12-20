@@ -1,5 +1,11 @@
 # Changes
 
+## 2.6.0
+
+- Preview a registration patch, add the scene and its metadata together, and declare original sound inputs. TideMark uses a two-note buoy.
+- Keep WebGL as the default. Select Canvas explicitly, observe the actual renderer in receipts and support transparent scene backgrounds.
+- Compose a marked video plate, the PortTicket vector scene, a spinning top and a stereo mix in one 288-frame edit. Keep optional Three.js outside the base install. The PNG path can render from prepared frames.
+
 ## 2.5.0
 
 - Add experimental gaze and blink sampling, bounded turns, delayed secondary motion, anchored wind and damped settling. Night Mail is an original nine-second example.

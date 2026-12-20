@@ -1,3 +1,4 @@
+import './check-mixed';
 import './check-tide';
 import './check-page-follow';
 import './check-camera';

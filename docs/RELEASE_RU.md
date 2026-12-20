@@ -2,6 +2,10 @@
 
 Скачайте [исходники выбранной версии](https://github.com/vvvivaldy/curio-motion/releases) вместе с файлом контрольной суммы. Сверьте его через `shasum -a 256 -c ИМЯ.zip.sha256`. В чистой папке распакованного архива выполните `node scripts/verify-package.mjs`, `npm ci`, `npm run check`, `npm run check:api` и `npm run dev`. Укажите `CHROME_PATH` для локального экспорта. Откройте [описание версий](../CHANGELOG.md) и [руководства](README.md).
 
+## Ветка 2.6
+
+Откройте [практикум по добавлению сцены](PROJECT_RU.md), [проверку рендереров](RENDERERS_RU.md) или [инструкцию по монтажу](MIXED_RU.md). Для проверки без дополнительных пакетов выберите `tide-mark` и `port-ticket` в [каталоге](EXAMPLES.md). Ветка сохраняет 20 стабильных имён исходного API.
+
 ## Архивный выпуск 2.3.0
 
 [Скачать исходники 2.3.0](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/curio-motion-2.3.0-macos.zip) · [SHA-256](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/curio-motion-2.3.0-macos.zip.sha256) · [Релиз на GitHub](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.0)

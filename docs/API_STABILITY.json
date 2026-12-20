@@ -149,6 +149,7 @@
         "createPixiStage"
       ],
       "experimentalMembers": [
+        "SceneSettings.backgroundAlpha",
         "SceneDefinition.poseAtFrame",
         "SceneDefinition.renderer",
         "SceneDefinition.requiresWebGL",
@@ -217,6 +218,7 @@
       "review",
       "capture:controls",
       "verify:package",
+      "mixed",
       "check:renderer",
       "sound:check",
       "sound:update"

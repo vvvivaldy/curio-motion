@@ -36,3 +36,7 @@ The separate courier selection contains 16 prepared WAV variants from 13 CC0 sou
 
 
 The beta pins Vite 6.4.5 and Puppeteer Core 25.16.0 after checking the concrete dependency advisories reported by a clean installation. An exact-version npm override upgrades only transitive `zod@4.5.4` to `4.6.6`; it does not force Zod 3 callers onto a new major. Remotion/React/Pixi/TypeScript versions are unchanged. Dependency audit results are time-specific metadata, not a complete security audit.
+
+## Optional mixed study
+
+Only [the optional geometry package](scripts/mixed/geometry/package.json) uses Three.js 0.186.0, including RoomEnvironment, under its [MIT license](docs/licenses/three-LICENSE). Its development types use @types/three 0.186.0 under [MIT](docs/licenses/types-three-LICENSE). Other type dependencies retain their own licenses in the isolated installation. See the [separate lock](scripts/mixed/geometry/package-lock.json). None of these dependencies is required for the base examples.

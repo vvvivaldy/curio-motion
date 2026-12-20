@@ -68,3 +68,7 @@ HarborSharp and HarborFocus reuse Night Mail. PageFollow reuses The Last Page, i
 ### Tide · 09
 
 The cabin, buoy illustration, motion and [synthesized bell](public/audio/projects/tide-mark/CREDITS.txt) are original MIT studies. The [input recipe](scripts/tide-inputs.mjs) produces a whole local-only sketch and a PCM recording. Only the vector scene and the declared audio are used at runtime. The label uses available system fonts. No font file is bundled.
+
+### To the lighthouse
+
+PortTicket, the lettering, scenery, spinning top, lighthouse seal, camera and music in [the mixed study](docs/MIXED_RU.md) are original code-authored work. The synthetic plate, proxy, stems, generated layers and resulting study may be used and redistributed with the project's MIT notice. No live-action source is bundled or needed. The whole layout sketch is a local-only authoring input. Keep the third-party notices for the tools and dependencies.
