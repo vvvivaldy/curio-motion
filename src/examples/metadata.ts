@@ -1,3 +1,4 @@
+import {pageFollowSettings} from './page-follow/settings';
 import {signalKeeperSettings} from './signal-keeper/settings';
 import {chimeBenchSettings} from './chime-bench/settings';
 import {lastPageSettings} from './last-page/settings';
@@ -51,6 +52,7 @@ export const examples={
  'signal-keeper':{title:'Night Mail',settings:signalKeeperSettings,audio:true,film:'',reference:null,description:'A post owl watches the harbor signal. Three short takes compare the timing of eyes, head and body, with the same view and supports.'},
  'harbor-sharp':{title:'Night Mail · camera',settings:signalKeeperSettings,audio:true,film:'',reference:null,description:'Compare a dolly move, a longer lens and a short orbit through the harbor. The decks and boots share a plane.'},
  'harbor-focus':{title:'Night Mail · focus',settings:signalKeeperSettings,audio:true,film:'',reference:null,description:'The same three camera moves with a depth-dependent soft background. The postal signal stays sharp.'},
+ 'page-follow':{title:'The Last Page · Follow the light',settings:pageFollowSettings,audio:true,film:'',reference:null,description:'The original handover and flight, with a moving gaze and a separate camera track. Watch the light cross the moon and land.'},
  'last-page':{title:'The Last Page',settings:lastPageSettings,audio:true,film:'docs/assets/v2-3/last-page.mp4',reference:null,description:'A bookbinder is about to shut a heavy atlas. A speck of light changes her mind. A wordless story told in four camera setups.'},
  'chime-bench':{title:'The Chime Bench',settings:chimeBenchSettings,audio:true,film:'',reference:null,description:'Follow a ball across seven brass keys. Compare the contact light to the attack of each note.'},
  'window-turn':{title:'The swinging sash',settings:windowTurnSettings,audio:true,film:'docs/assets/v2-3/window-turn.mp4',reference:null,description:'Follow the thumb on the near face as four fingertips wrap around the far side of the frame.'},

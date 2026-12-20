@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/page-follow/whole.png",
+    "sha256": "88af8166e4dd36093ae8706ba2f5b87f342d0b7836af72db64e0757febf27037",
+    "provenance": "Whole frame 244 of LastPage, local official export of the original Curio 2.4 example",
+    "mediaType": "image/png",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/page-follow.action.txt",
+    "sha256": "104ff89a836e96b84ee30dfe840fe3fa807a67013449292ad1e5daaa53aac2c0",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

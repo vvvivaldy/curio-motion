@@ -60,3 +60,7 @@ The drawing, motion and seven [individual chimes](public/audio/sfx/chime-bench/C
 ### Night Mail
 
 The harbor, signal, owl, luggage and animation are original MIT studies. The three sounds are drawn from the same [chime recordings](public/audio/sfx/chime-bench/CREDITS.md). The whole sketch is local-only and absent at playback.
+
+### Camera studies
+
+HarborSharp and HarborFocus reuse Night Mail. PageFollow reuses The Last Page, including the [Small Hours score](public/audio/sfx/small-hours/CREDITS.md) and existing sound notices above. Its local staging reference is a whole frame of the original 2.4 example. Neither study plays a captured frame.

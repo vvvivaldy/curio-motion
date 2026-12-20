@@ -1,0 +1,454 @@
+{
+  "version": 2,
+  "id": "page-follow",
+  "composition": "PageFollow",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "durationInFrames": 432
+  },
+  "input": "authoring/page-follow.inputs.json",
+  "actionFiles": [
+    "authoring/page-follow.action.txt"
+  ],
+  "observations": [
+    "The complete frame shows the bookbinder in round brass glasses, a pencil in a bun, the raised book cover, a relaxed hand and a light crossing the moon.",
+    "The near cuff is over a wooden desk. The window, tools and table bracket the face and hands."
+  ],
+  "assumptions": [
+    "Use the original handover, book rotations, landing and sound. Keep the eyes open as the light crosses the moon. Show the whole bun in the wide shots and retain both lenses in the reaction insert.",
+    "The source plate is only a staging reference. The vector drawing is shared with the original scene."
+  ],
+  "actionBeats": [
+    "Reach for and raise the lid",
+    "Transfer the load at frame 78",
+    "Hold when the light is revealed",
+    "Meet the passing light with the gaze",
+    "Follow the descent with a slight camera delay",
+    "Smile, then lower and seat the cover"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "model-1",
+          "description": "Bun and pencil clear the edge in the wide shot, glasses stay legible in the reaction insert.",
+          "required": true,
+          "frames": [
+            0,
+            78,
+            132,
+            244
+          ]
+        },
+        {
+          "id": "model-2",
+          "description": "Keep fingers, raised cover, cuff and light distinct. No exposed edges behind the scenery.",
+          "required": true,
+          "frames": [
+            94,
+            166,
+            311,
+            397
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Page · 0"
+        },
+        {
+          "frame": 78,
+          "label": "Page · 78"
+        },
+        {
+          "frame": 94,
+          "label": "Page · 94"
+        },
+        {
+          "frame": 132,
+          "label": "Page · 132"
+        },
+        {
+          "frame": 166,
+          "label": "Page · 166"
+        },
+        {
+          "frame": 244,
+          "label": "Page · 244"
+        },
+        {
+          "frame": 311,
+          "label": "Page · 311"
+        },
+        {
+          "frame": 397,
+          "label": "Page · 397"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "blocking-1",
+          "description": "The receiving hand reaches the moving lid. Foreground hand relaxes after contact.",
+          "required": true,
+          "frames": [
+            36,
+            64,
+            72,
+            78,
+            84,
+            88,
+            107
+          ]
+        },
+        {
+          "id": "blocking-2",
+          "description": "Light stops the cover, then the gaze follows the arc and comes down to the sleeve before the final close.",
+          "required": true,
+          "frames": [
+            118,
+            135,
+            180,
+            218,
+            242,
+            275,
+            292,
+            311,
+            332,
+            397
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 36,
+          "label": "Page · 36"
+        },
+        {
+          "frame": 64,
+          "label": "Page · 64"
+        },
+        {
+          "frame": 72,
+          "label": "Page · 72"
+        },
+        {
+          "frame": 78,
+          "label": "Page · 78"
+        },
+        {
+          "frame": 84,
+          "label": "Page · 84"
+        },
+        {
+          "frame": 88,
+          "label": "Page · 88"
+        },
+        {
+          "frame": 107,
+          "label": "Page · 107"
+        },
+        {
+          "frame": 118,
+          "label": "Page · 118"
+        },
+        {
+          "frame": 135,
+          "label": "Page · 135"
+        },
+        {
+          "frame": 180,
+          "label": "Page · 180"
+        },
+        {
+          "frame": 218,
+          "label": "Page · 218"
+        },
+        {
+          "frame": 242,
+          "label": "Page · 242"
+        },
+        {
+          "frame": 275,
+          "label": "Page · 275"
+        },
+        {
+          "frame": 292,
+          "label": "Page · 292"
+        },
+        {
+          "frame": 311,
+          "label": "Page · 311"
+        },
+        {
+          "frame": 332,
+          "label": "Page · 332"
+        },
+        {
+          "frame": 397,
+          "label": "Page · 397"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "motion-1",
+          "description": "Across the transfer, retain the finger shape and support. Look down after the flash and blink before the decision.",
+          "required": true,
+          "frames": [
+            60,
+            76,
+            78,
+            80,
+            86,
+            132,
+            153,
+            157
+          ]
+        },
+        {
+          "id": "motion-2",
+          "description": "Keep both eyes open at the moon. The camera eases onto the landing. Avoid drag at the cuff, seat the cover cleanly.",
+          "required": true,
+          "frames": [
+            226,
+            236,
+            242,
+            249,
+            271,
+            291,
+            292,
+            301,
+            307,
+            311,
+            328,
+            337,
+            395,
+            397,
+            408
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 60,
+          "label": "Page · 60"
+        },
+        {
+          "frame": 76,
+          "label": "Page · 76"
+        },
+        {
+          "frame": 78,
+          "label": "Page · 78",
+          "radius": 1
+        },
+        {
+          "frame": 80,
+          "label": "Page · 80"
+        },
+        {
+          "frame": 86,
+          "label": "Page · 86",
+          "radius": 1
+        },
+        {
+          "frame": 132,
+          "label": "Page · 132"
+        },
+        {
+          "frame": 153,
+          "label": "Page · 153",
+          "radius": 1
+        },
+        {
+          "frame": 157,
+          "label": "Page · 157"
+        },
+        {
+          "frame": 226,
+          "label": "Page · 226"
+        },
+        {
+          "frame": 236,
+          "label": "Page · 236"
+        },
+        {
+          "frame": 242,
+          "label": "Page · 242",
+          "radius": 1
+        },
+        {
+          "frame": 249,
+          "label": "Page · 249"
+        },
+        {
+          "frame": 271,
+          "label": "Page · 271"
+        },
+        {
+          "frame": 291,
+          "label": "Page · 291"
+        },
+        {
+          "frame": 292,
+          "label": "Page · 292"
+        },
+        {
+          "frame": 301,
+          "label": "Page · 301"
+        },
+        {
+          "frame": 307,
+          "label": "Page · 307"
+        },
+        {
+          "frame": 311,
+          "label": "Page · 311",
+          "radius": 1
+        },
+        {
+          "frame": 328,
+          "label": "Page · 328"
+        },
+        {
+          "frame": 337,
+          "label": "Page · 337"
+        },
+        {
+          "frame": 395,
+          "label": "Page · 395"
+        },
+        {
+          "frame": 397,
+          "label": "Page · 397",
+          "radius": 1
+        },
+        {
+          "frame": 408,
+          "label": "Page · 408"
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "final-1",
+          "description": "The four camera setups preserve the read of the transfer, surprise and change of mind. Contact and light sounds synchronize.",
+          "required": true,
+          "frames": [
+            0,
+            78,
+            93,
+            94,
+            128,
+            132,
+            165,
+            166,
+            218,
+            242
+          ]
+        },
+        {
+          "id": "final-2",
+          "description": "The descent leads to the landing. Follow the eye, smile, close, final hold and the decay of the last note.",
+          "required": true,
+          "frames": [
+            272,
+            291,
+            292,
+            311,
+            318,
+            336,
+            337,
+            397,
+            431
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Page · 0"
+        },
+        {
+          "frame": 78,
+          "label": "Page · 78"
+        },
+        {
+          "frame": 93,
+          "label": "Page · 93"
+        },
+        {
+          "frame": 94,
+          "label": "Page · 94"
+        },
+        {
+          "frame": 128,
+          "label": "Page · 128"
+        },
+        {
+          "frame": 132,
+          "label": "Page · 132"
+        },
+        {
+          "frame": 165,
+          "label": "Page · 165"
+        },
+        {
+          "frame": 166,
+          "label": "Page · 166"
+        },
+        {
+          "frame": 218,
+          "label": "Page · 218"
+        },
+        {
+          "frame": 242,
+          "label": "Page · 242"
+        },
+        {
+          "frame": 272,
+          "label": "Page · 272"
+        },
+        {
+          "frame": 291,
+          "label": "Page · 291"
+        },
+        {
+          "frame": 292,
+          "label": "Page · 292"
+        },
+        {
+          "frame": 311,
+          "label": "Page · 311"
+        },
+        {
+          "frame": 318,
+          "label": "Page · 318"
+        },
+        {
+          "frame": 336,
+          "label": "Page · 336"
+        },
+        {
+          "frame": 337,
+          "label": "Page · 337"
+        },
+        {
+          "frame": 397,
+          "label": "Page · 397"
+        },
+        {
+          "frame": 431,
+          "label": "Page · 431"
+        }
+      ]
+    }
+  }
+}

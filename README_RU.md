@@ -6,9 +6,9 @@
 
 **Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию. Remotion управляет кадрами, живым просмотром и экспортом MP4.
 
-**Curio Motion 2.4.0** · [Скачать исходники](https://github.com/vvvivaldy/curio-motion/releases/download/v2.4.0/curio-motion-2.4.0-macos.zip) · [Релиз и SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.4.0) · [Изменения версии](CHANGELOG.md) · [Выпуск и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
+**Curio Motion 2.5.0** · [Скачать исходники](https://github.com/vvvivaldy/curio-motion/releases/download/v2.5.0/curio-motion-2.5.0-macos.zip) · [Релиз и SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.5.0) · [Изменения версии](CHANGELOG.md) · [Выпуск и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
 
-**Новое в 2.4.0** · [Проверка готового фильма](docs/REVIEW_TOOLS_RU.md) на скачки, замер читаемости текста на телефоне и общие маркеры для движения, камеры, звука и титров.
+**Новое в 2.5.0** · [Ночная почта](docs/ACTING_RU.md) показывает три реакции совы и вторичное движение. [Камера](docs/CAMERA_RU.md) сравнивает наезд, смену объектива и орбиту. [За светляком](docs/PAGE_FOLLOW.md) сохраняет перехват книги из «Последней страницы» и переносит взгляд и камеру на новые функции.
 
 **Без установки** открой [тизер](docs/assets/v2-3/compare.html#film) из распакованного архива. Поставь на паузу и нажми **Inspect**. Можно сразу перейти к [сравнению 2.2 и 2.3](docs/assets/v2-3/compare.html#versions). На кадре 46 сравни позы и положение футляра. Затем переключай вкладки, чтобы сравнить [вес](docs/assets/v2-3/compare.html#weight), [ракурсы](docs/assets/v2-3/compare.html#depth), [задержку перехвата](docs/assets/v2-3/compare.html#timing) и [два варианта звука](docs/assets/v2-3/compare.html#sound). Под каждой парой в **Try this edit in Codex** есть запрос для чата и ссылка на исходник.
 
@@ -16,7 +16,7 @@
 
 Выпуск содержит редактируемые исходники проекта. Проверенная среда — **macOS arm64**, Node ≥22.12, npm и браузер с WebGL. Linux CI проверяет Node 22.12.0 и 26.13.0. Просмотр и экспорт на Windows/Linux пока не проверены.
 
-Скачай [ZIP релиза](https://github.com/vvvivaldy/curio-motion/releases/download/v2.4.0/curio-motion-2.4.0-macos.zip) или клонируй репозиторий. В папке проекта выполни:
+Скачай [ZIP релиза](https://github.com/vvvivaldy/curio-motion/releases/download/v2.5.0/curio-motion-2.5.0-macos.zip) или клонируй репозиторий. В папке проекта выполни:
 
 ```sh
 npm ci

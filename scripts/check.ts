@@ -1,3 +1,4 @@
+import './check-page-follow';
 import './check-camera';
 import './check-secondary';
 import './check-attention';

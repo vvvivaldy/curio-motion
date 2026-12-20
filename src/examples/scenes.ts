@@ -1,3 +1,5 @@
+import {pageFollowScene} from './page-follow/scene';
+import {pageFollowSound} from './page-follow/sound';
 import {signalKeeperScene} from './signal-keeper/scene';
 import {sharpScene,focusScene} from './signal-keeper/lens';
 import {sharpSound,focusSound,keeperSound} from './signal-keeper/sound';
@@ -95,6 +97,7 @@ export const scenes={
  'signal-keeper':{...entry('SignalKeeper',signalKeeperScene),...keeperSound},
  'harbor-sharp':{...entry('HarborSharp',sharpScene),...sharpSound},
  'harbor-focus':{...entry('HarborFocus',focusScene),...focusSound},
+ 'page-follow':{...entry('PageFollow',pageFollowScene),...pageFollowSound},
  'last-page':{...entry('LastPage',lastPageScene),...lastPageSound},
  'chime-bench':{...entry('ChimeBench',chimeBenchScene),...chimeSound},
  'window-turn':{...entry('WindowTurn',windowTurnScene),...frontSound},

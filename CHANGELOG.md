@@ -1,5 +1,11 @@
 # Changes
 
+## 2.5.0
+
+- Add experimental gaze and blink sampling, bounded turns, delayed secondary motion, anchored wind and damped settling. Night Mail is an original nine-second example.
+- Add experimental camera tracks, orbit and subject tracking, finite seeded shake and prospective framing checks. Compare HarborSharp with the optional rear-layer blur in HarborFocus.
+- Introduce PageFollow alongside LastPage, with the same book, contact timing, music and flight. Existing compositions and stable source imports stay available.
+
 ## 2.4.0
 
 - Scan encoded films for abrupt frame pairs, with explicit edit ranges, adjacent thumbnails and flash/fade evidence.
