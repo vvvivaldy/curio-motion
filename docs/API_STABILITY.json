@@ -11,6 +11,10 @@
       "default": "experimental",
       "stable": []
     },
+    "src/core/camera.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/constraints.ts": {
       "default": "experimental",
       "stable": []
@@ -41,6 +45,10 @@
       "stable": []
     },
     "src/core/frame3.ts": {
+      "default": "experimental",
+      "stable": []
+    },
+    "src/core/framing.ts": {
       "default": "experimental",
       "stable": []
     },

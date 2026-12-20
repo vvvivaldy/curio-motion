@@ -104,13 +104,16 @@ export function boards(g:Graphics,v:Paint){
 }
 
 const masts=[[854,117],[919,83],[1181,144],[1230,105]];
-export function beacon(g:Graphics,pose:KeeperPose,v:Paint){
-  const {index,flash,beam}=pose;
-  g.clear().ellipse(1011,577,104,14).fill(v.shade);
+export function pennants(g:Graphics,pose:KeeperPose){
+  g.clear();
   masts.forEach(([x,h],i)=>{
     const rise=pose.movement.pennants[i];
     g.poly([x+2,450-h,x-30,461-h+rise,x+2,470-h]).fill(0xc13e32);
   });
+}
+export function beacon(g:Graphics,pose:KeeperPose,v:Paint){
+  const {index,flash,beam}=pose;
+  g.clear().ellipse(1011,577,104,14).fill(v.shade);
   g.roundRect(962,556,94,24,4).fill(night).roundRect(978,534,62,28,4).fill(v.metal);
   g.roundRect(989,265,42,280,9).fill(night).rect(998,292,17,244).fill(0x336370)
     .rect(998,295,3,240).fill(0xb88a55);

@@ -1,0 +1,360 @@
+{
+  "version": 2,
+  "id": "harbor-sharp",
+  "composition": "HarborSharp",
+  "settings": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationInFrames": 216
+  },
+  "input": "authoring/signal-keeper.inputs.json",
+  "actionFiles": [
+    "authoring/signal-keeper.action.txt"
+  ],
+  "observations": [
+    "Whole study shows a round owl in a navy peaked postal cap and coral scarf. One wing covers a leather handle. Boots and case meet the timber pier.",
+    "The moon is above the water between the owl and the right-hand signal. The trailing ends of the scarf extend to the left."
+  ],
+  "assumptions": [
+    "Controlled camera variant of Night Mail. Use the same post owl, signal, original score and 216-frame action. The first take moves the camera, the second changes focal length. The third orbits with a brief follow and seeded bump.",
+    "The rear cards and lamp stay sharp."
+  ],
+  "actionBeats": [
+    "Dolly in, rest, pull back",
+    "Longer lens, hold at matched scale, return",
+    "Short orbit, catch the look, recover wide"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "model-1",
+          "description": "Preserve the crown and beak, two boots, grip, whole scarf and the lamp in the moving frame.",
+          "required": true,
+          "frames": [
+            0,
+            32,
+            104,
+            176
+          ]
+        },
+        {
+          "id": "model-2",
+          "description": "No exposed backing or gaps between hills, water, planks or posts.",
+          "required": true,
+          "frames": [
+            15,
+            88,
+            165
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Dolly · 0"
+        },
+        {
+          "frame": 15,
+          "label": "Dolly · 15"
+        },
+        {
+          "frame": 32,
+          "label": "Dolly · 32"
+        },
+        {
+          "frame": 88,
+          "label": "Lens · 16"
+        },
+        {
+          "frame": 104,
+          "label": "Lens · 32"
+        },
+        {
+          "frame": 165,
+          "label": "Orbit · 21"
+        },
+        {
+          "frame": 176,
+          "label": "Orbit · 32"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "blocking-1",
+          "description": "Keep subject sizes matched at the end of dolly and zoom. Compare diameter of the moon.",
+          "required": true,
+          "frames": [
+            0,
+            18,
+            38,
+            69,
+            72,
+            90,
+            110,
+            141
+          ]
+        },
+        {
+          "id": "blocking-2",
+          "description": "The orbit shifts the background without turning the actor into a cutout or losing contact with the floor.",
+          "required": true,
+          "frames": [
+            144,
+            160,
+            164,
+            171,
+            184,
+            206,
+            215
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "Dolly · 0"
+        },
+        {
+          "frame": 18,
+          "label": "Dolly · 18"
+        },
+        {
+          "frame": 38,
+          "label": "Dolly · 38"
+        },
+        {
+          "frame": 69,
+          "label": "Dolly · 69"
+        },
+        {
+          "frame": 72,
+          "label": "Lens · 0"
+        },
+        {
+          "frame": 90,
+          "label": "Lens · 18"
+        },
+        {
+          "frame": 110,
+          "label": "Lens · 38"
+        },
+        {
+          "frame": 141,
+          "label": "Lens · 69"
+        },
+        {
+          "frame": 144,
+          "label": "Orbit · 0"
+        },
+        {
+          "frame": 160,
+          "label": "Orbit · 16"
+        },
+        {
+          "frame": 164,
+          "label": "Orbit · 20"
+        },
+        {
+          "frame": 171,
+          "label": "Orbit · 27"
+        },
+        {
+          "frame": 184,
+          "label": "Orbit · 40"
+        },
+        {
+          "frame": 206,
+          "label": "Orbit · 62"
+        },
+        {
+          "frame": 215,
+          "label": "Orbit · 71"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "motion-1",
+          "description": "The traveling gust and turning cap lead into a deliberate hold and pullback. The flags remain on their masts.",
+          "required": true,
+          "frames": [
+            20,
+            32,
+            42,
+            57,
+            95,
+            104,
+            119
+          ]
+        },
+        {
+          "id": "motion-2",
+          "description": "A single restrained jolt follows the third chime. Keep the hat and both eyes clear of frame edges.",
+          "required": true,
+          "frames": [
+            159,
+            162,
+            165,
+            168,
+            172,
+            180,
+            185,
+            195,
+            211
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 20,
+          "label": "Dolly · 20"
+        },
+        {
+          "frame": 32,
+          "label": "Dolly · 32"
+        },
+        {
+          "frame": 42,
+          "label": "Dolly · 42"
+        },
+        {
+          "frame": 57,
+          "label": "Dolly · 57"
+        },
+        {
+          "frame": 95,
+          "label": "Lens · 23"
+        },
+        {
+          "frame": 104,
+          "label": "Lens · 32"
+        },
+        {
+          "frame": 119,
+          "label": "Lens · 47"
+        },
+        {
+          "frame": 159,
+          "label": "Orbit · 15"
+        },
+        {
+          "frame": 162,
+          "label": "Orbit · 18"
+        },
+        {
+          "frame": 165,
+          "label": "Orbit · 21"
+        },
+        {
+          "frame": 168,
+          "label": "Orbit · 24"
+        },
+        {
+          "frame": 172,
+          "label": "Orbit · 28"
+        },
+        {
+          "frame": 180,
+          "label": "Orbit · 36"
+        },
+        {
+          "frame": 185,
+          "label": "Orbit · 41"
+        },
+        {
+          "frame": 195,
+          "label": "Orbit · 51"
+        },
+        {
+          "frame": 211,
+          "label": "Orbit · 67"
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "final-1",
+          "description": "Compare all three signals in the encoded film. Chimes and the flashes line up and the cases settle.",
+          "required": true,
+          "frames": [
+            12,
+            32,
+            71,
+            84,
+            104,
+            143
+          ]
+        },
+        {
+          "id": "final-2",
+          "description": "Fine edges remain sharp on all layers. No clipping, solid seam or halo.",
+          "required": true,
+          "frames": [
+            148,
+            156,
+            169,
+            176,
+            187,
+            215
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 12,
+          "label": "Dolly · 12"
+        },
+        {
+          "frame": 32,
+          "label": "Dolly · 32"
+        },
+        {
+          "frame": 71,
+          "label": "Dolly · 71"
+        },
+        {
+          "frame": 84,
+          "label": "Lens · 12"
+        },
+        {
+          "frame": 104,
+          "label": "Lens · 32"
+        },
+        {
+          "frame": 143,
+          "label": "Lens · 71"
+        },
+        {
+          "frame": 148,
+          "label": "Orbit · 4"
+        },
+        {
+          "frame": 156,
+          "label": "Orbit · 12"
+        },
+        {
+          "frame": 169,
+          "label": "Orbit · 25"
+        },
+        {
+          "frame": 176,
+          "label": "Orbit · 32"
+        },
+        {
+          "frame": 187,
+          "label": "Orbit · 43"
+        },
+        {
+          "frame": 215,
+          "label": "Orbit · 71"
+        }
+      ]
+    }
+  }
+}

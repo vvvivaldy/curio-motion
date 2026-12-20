@@ -1,3 +1,4 @@
+import './check-camera';
 import './check-secondary';
 import './check-attention';
 import './check-markers';

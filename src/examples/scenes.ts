@@ -1,5 +1,6 @@
 import {signalKeeperScene} from './signal-keeper/scene';
-import {keeperSound} from './signal-keeper/sound';
+import {sharpScene,focusScene} from './signal-keeper/lens';
+import {sharpSound,focusSound,keeperSound} from './signal-keeper/sound';
 import {chimeBenchScene} from './chime-bench/scene';
 import {chimeSound} from './chime-bench/sound';
 import {lastPageSound} from './last-page/sound';
@@ -92,6 +93,8 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
  'signal-keeper':{...entry('SignalKeeper',signalKeeperScene),...keeperSound},
+ 'harbor-sharp':{...entry('HarborSharp',sharpScene),...sharpSound},
+ 'harbor-focus':{...entry('HarborFocus',focusScene),...focusSound},
  'last-page':{...entry('LastPage',lastPageScene),...lastPageSound},
  'chime-bench':{...entry('ChimeBench',chimeBenchScene),...chimeSound},
  'window-turn':{...entry('WindowTurn',windowTurnScene),...frontSound},
