@@ -9,7 +9,18 @@ import {findTool,verifyFfmpeg} from './tools.mjs';
 import {stages,digest,json,projectPath,loadPlan,sampleFrames,ffmpegFrameSelection,checkDelivery,criterionId,criterionText,needsIndependentReview} from './lib/authoring.mjs';
 import {captureDiagnostics} from './lib/diagnostics.mjs';
 import {resolveReferenceComparisons} from './lib/reference-timeline.mjs';
-const {values}=parseArgs({options:{plan:{type:'string'},stage:{type:'string'},film:{type:'string'},receipt:{type:'string'},check:{type:'boolean'}}});
+const {values}=parseArgs({options:{
+  scan:{type:'string'},cuts:{type:'string'},exclude:{type:'string'},top:{type:'string'},out:{type:'string'},
+  plan:{type:'string'},stage:{type:'string'},film:{type:'string'},receipt:{type:'string'},check:{type:'boolean'}}});
+if(values.scan!==undefined) {
+  if(!values.scan||values.plan||values.stage||values.film||values.receipt||values.check)throw Error('Use --scan MP4 independently of authoring passes');
+  const {scanFilm}=await import('./lib/scan-film.mjs');
+  const {folder,report}=await scanFilm(values);
+  console.log(JSON.stringify({report:join(folder,'report.json'),frames:report.frames,
+    inspect:report.inspect.map(p=>p.frame),flashes:report.flashes.length,fades:report.fades.length}));
+  process.exit(0);
+}
+if(['cuts','exclude','top','out'].some(k=>values[k]!==undefined))throw Error('Scan options require --scan MP4');
 if(!values.plan)throw Error('Use --plan authoring/<example>.json and --stage model|blocking|motion|final|drafts|all, or --check');
 const loaded=await loadPlan(values.plan),{plan}=loaded;
 const folder=`qa/authoring/${plan.id}`;
