@@ -149,7 +149,12 @@
         "createPixiStage"
       ],
       "experimentalMembers": [
-        "SceneDefinition.poseAtFrame"
+        "SceneDefinition.poseAtFrame",
+        "SceneDefinition.renderer",
+        "SceneDefinition.requiresWebGL",
+        "createPixiStage.options",
+        "createPixiStage.info",
+        "SceneDefinition.prepareRenderer"
       ]
     },
     "src/core/stair-solid.ts": {
@@ -211,7 +216,10 @@
       "check:objects",
       "review",
       "capture:controls",
-      "verify:package"
+      "verify:package",
+      "check:renderer",
+      "sound:check",
+      "sound:update"
     ],
     "unlisted": "internal convenience scripts; no stable output schema"
   },

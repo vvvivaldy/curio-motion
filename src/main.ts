@@ -1,8 +1,8 @@
 import {scenes} from './examples/scenes';
-import { exampleChoice,previewFrame } from './example-choice';
+import { exampleChoice,previewFrame,previewRenderer } from './example-choice';
 const entry=scenes[exampleChoice(location.search)];
 // Direct Pixi preview: a small baseline, not the delivery video pipeline.
-const stage = await entry.createStage(document.body);
+const stage = await entry.createStage(document.body,previewRenderer(location.search));
 function render(frame: number) {
   return { frame, pose: stage.draw(frame), graphicsOnly: true, textureAssetCount: 0 };
 }

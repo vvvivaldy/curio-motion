@@ -1,5 +1,5 @@
 import {files,load} from 'virtual:curio-example-code';
-import {exampleChoice,previewFrame} from './example-choice';
+import {exampleChoice,previewFrame,previewRenderer} from './example-choice';
 import {examples} from './examples/metadata';
 import {exercises} from './examples/exercises';
 
@@ -176,7 +176,7 @@ if(exercise&&paths.includes(exercise.file)){
 seekTo(previewFrame(location.search,duration));
 try{
  const {scenes}=await import('./examples/scenes');
- const stage=await scenes[key].createStage(host);
+ const stage=await scenes[key].createStage(host,previewRenderer(location.search));
  draw=stage.draw;
  seekTo(frame);play.disabled=false;status.hidden=true;
  window.addEventListener('pagehide',e=>{pause();if(!e.persisted)stage.destroy();});

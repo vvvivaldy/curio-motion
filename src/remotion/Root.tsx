@@ -1,4 +1,6 @@
 import {Composition, registerRoot} from 'remotion';
+import type {RendererInfo,RendererMode} from '../core/stage';
+import {StageContext} from './create-scene';
 import {scenes} from '../examples/scenes';
 import {CueChoiceContext} from '../audio/track';
 import {PreparedSpatialFiles} from '../audio/spatial-clip';
@@ -7,7 +9,9 @@ import type {AudioCue} from '../audio/timeline';
 import {mixedCue, selectedMix, type SavedSoundChoice} from '../audio/choice';
 
 type ExportCue = Omit<AudioCue, 'spatial'> & {plan?: SpatialPlan};
+const report = (info:RendererInfo) => console.log('CURIO_RENDERER '+JSON.stringify(info));
 type SoundProps = {
+  renderer?: RendererMode;
   soundChoice?: SavedSoundChoice | null;
   collectAudio?: boolean;
   exportCues?: ExportCue[];
@@ -17,13 +21,15 @@ type SoundProps = {
 
 const compositions = Object.values(scenes).map(entry => {
   const Scene = entry.Component;
+  const Picture = ({renderer}:SoundProps) =>
+    <StageContext.Provider value={{renderer,onReady:report}}><Scene/></StageContext.Provider>;
   const choices = 'soundChoices' in entry ? entry.soundChoices : null;
   const program = 'audioReview' in entry ? entry.audioReview : null;
-  if (!choices && !program) return <Composition key={entry.id} id={entry.id} component={Scene} {...entry.settings}/>;
-  const WithSound = ({soundChoice = null, spatialFiles = {}}:SoundProps) => {
+  if (!choices && !program) return <Composition key={entry.id} id={entry.id} component={Picture} {...entry.settings}/>;
+  const WithSound = ({soundChoice = null, spatialFiles = {},renderer}:SoundProps) => {
     const cue = choices && selectedMix(choices, soundChoice, entry.id);
     return <PreparedSpatialFiles.Provider value={spatialFiles}><CueChoiceContext.Provider value={cue ? {...cue,audition:null} : null}>
-      <Scene/></CueChoiceContext.Provider></PreparedSpatialFiles.Provider>;
+      <Picture renderer={renderer}/></CueChoiceContext.Provider></PreparedSpatialFiles.Provider>;
   };
   return <Composition key={entry.id} id={entry.id} component={WithSound} defaultProps={{soundChoice:null} as SoundProps}
     calculateMetadata={({props:input}) => {

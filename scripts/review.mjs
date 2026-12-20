@@ -4,6 +4,7 @@ import {resolve,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {bundle} from '@remotion/bundler';
+import {observeRenderer,rendererInput,environment} from './lib/render-environment.mjs';
 import {selectComposition,renderFrames,renderMedia} from '@remotion/renderer';
 import {findTool,verifyFfmpeg} from './tools.mjs';
 import {stages,digest,json,projectPath,loadPlan,sampleFrames,ffmpegFrameSelection,checkDelivery,criterionId,criterionText,needsIndependentReview} from './lib/authoring.mjs';
@@ -34,9 +35,13 @@ const selected=values.stage==='all'?stages:values.stage==='drafts'?stages.slice(
 if(selected.some(s=>!stages.includes(s)))throw Error('Unknown/missing stage');
 const comparisons=await resolveReferenceComparisons(plan,loaded.references);
 let receipt;
+const inputProps=rendererInput();
 if(selected.includes('final')) {
   if(!values.film||!values.receipt)throw Error('Final requires --film <official MP4> --receipt <render JSON>');
   receipt=await json(projectPath(values.receipt));
+  if(!receipt.renderer?.actual || (inputProps.renderer && inputProps.renderer!==receipt.renderer.actual))
+    throw Error('Final receipt needs the same observed renderer as the review');
+  inputProps.renderer=receipt.renderer.actual;
   if(receipt.method!=='official @remotion/renderer renderMedia'||receipt.composition!==plan.composition||
     receipt.sourceSha256!==loaded.source.sha256||receipt.outputSha256!==digest(await readFile(projectPath(values.film)))||receipt.pageErrors.length)
     throw Error('Film receipt is stale, mismatched or has browser errors; rerun npm run render');
@@ -87,11 +92,12 @@ async function pairedReferenceMarkup(dir,stageFrames) {
   return {markup:`<h2>Reference comparisons</h2>${markup}`,files};
 }
 let serveUrl,composition;
+const machine=environment(browserExecutable);
 try {
   await mkdir(folder,{recursive:true});
   if(selected.some(s=>s!=='final')) {
     serveUrl=await bundle({entryPoint:resolve('src/remotion/Root.tsx'),outDir:join(temporary,'bundle')});
-    composition=await selectComposition({serveUrl,browserExecutable,id:plan.composition,chromiumOptions:{gl:'swangle'},
+    composition=await selectComposition({serveUrl,browserExecutable,inputProps,id:plan.composition,chromiumOptions:{gl:'swangle'},
       onBrowserDownload:()=>{throw Error('Browser download disabled. Set CHROME_PATH.');}});
     for(const key of ['width','height','fps','durationInFrames'])if(composition[key]!==plan.settings[key])throw Error('Plan differs from real composition');
   }
@@ -99,9 +105,11 @@ try {
     const frames=sampleFrames(plan,stage),run=`${stage}-${new Date().toISOString().replace(/[^0-9]/g,'')}-${loaded.identity.slice(0,8)}`;
     const dir=`${folder}/${run}`;await mkdir(`${dir}/frames`,{recursive:true});
     const errors=[];
-    const options={serveUrl,browserExecutable,composition,chromiumOptions:{gl:'swangle'},concurrency:1,
+    const observed=observeRenderer(inputProps.renderer,errors);
+    let previewRenderer;
+    const options={serveUrl,browserExecutable,composition,inputProps,chromiumOptions:{gl:'swangle'},concurrency:1,
       onBrowserDownload:()=>{throw Error('Browser download disabled. Set CHROME_PATH.');},
-      onBrowserLog:log=>{if(log.type==='error')errors.push(log.text);}};
+      onBrowserLog:observed.onBrowserLog};
     if(stage==='final') {
       const ffmpeg=findTool('ffmpeg');verifyFfmpeg(ffmpeg);
       execFileSync(ffmpeg,['-v','error','-i',projectPath(values.film),'-vf',`select=${ffmpegFrameSelection(frames)}`,
@@ -110,10 +118,14 @@ try {
       await copyFile(projectPath(values.film),`${dir}/preview.mp4`);
       await copyFile(projectPath(values.receipt),`${dir}/render-receipt.json`);
     } else {
-      await renderFrames({...options,frames,inputProps:{},outputDir:null,imageFormat:'png',onStart:()=>{},onFrameUpdate:()=>{},
+      await renderFrames({...options,frames,outputDir:null,imageFormat:'png',onStart:()=>{},onFrameUpdate:()=>{},
         onFrameBuffer:async(buffer,frame)=>{await writeFile(`${dir}/frames/f${String(frame).padStart(6,'0')}.png`,buffer);}});
-      if(stage==='motion')await renderMedia({...options,codec:'h264',crf:20,pixelFormat:'yuv420p',imageFormat:'png',scale:.5,
-        outputLocation:resolve(`${dir}/preview.mp4`)});
+      if(stage==='motion') {
+        const preview=observeRenderer(observed.result().actual,errors);
+        await renderMedia({...options,onBrowserLog:preview.onBrowserLog,codec:'h264',crf:20,pixelFormat:'yuv420p',imageFormat:'png',scale:.5,
+          outputLocation:resolve(dir+'/preview.mp4')});
+        previewRenderer=preview.result();
+      }
     }
     if(errors.length)throw Error(`Browser errors: ${errors.join('; ')}`);
     if((await loadPlan(values.plan)).identity!==loaded.identity)throw Error('Source/input/plan changed during capture; discard this incomplete run and recapture');
@@ -128,7 +140,8 @@ try {
     const names=[...(plan.version===2?['diagnostics.json']:[]),...frames.map(f=>`frames/f${String(f).padStart(6,'0')}.png`),'report.html',...paired.files,...(['motion','final'].includes(stage)?['preview.mp4']:[]),...(stage==='final'?['render-receipt.json']:[])];
     const artifacts=await Promise.all(names.map(async path=>({path,sha256:digest(await readFile(`${dir}/${path}`))})));
     if((await loadPlan(values.plan)).identity!==loaded.identity)throw Error('Source/input/plan changed during diagnostics; recapture');
-    const capture={version:2,planVersion:plan.version,qa:loaded.qa,stage,identity:loaded.identity,source:loaded.source,plan:values.plan,input:plan.input,
+    const renderer=stage==='final' ? receipt.renderer : observed.result();
+    const capture={version:2,renderer,previewRenderer,environment:stage==='final'?receipt.environment:machine,planVersion:plan.version,qa:loaded.qa,stage,identity:loaded.identity,source:loaded.source,plan:values.plan,input:plan.input,
       createdAt:new Date().toISOString(),method:stage==='final'?'Decoded official renderMedia MP4':'Official @remotion/renderer renderFrames',
       settings:plan.settings,frames,criteria:plan.stages[stage].criteria,artifacts,pageErrors:errors,platform:process.platform};
     const captureBytes=JSON.stringify(capture,null,2);await writeFile(`${dir}/capture.json`,captureBytes);

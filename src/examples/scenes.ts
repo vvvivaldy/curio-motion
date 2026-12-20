@@ -77,7 +77,7 @@ import {motionFoundationsScene} from './motion-foundations/scene';
 import {carrierVariants} from './ivory-carrier/variants';
 import {ivoryCarrierScene,createCarrierScene} from './ivory-carrier/scene';
 import {carrierSurfaceSoundScene,CarrierSurfaceSound} from './ivory-carrier/surface-sound';
-import {createPixiStage,type SceneDefinition} from '../core/stage';
+import {createPixiStage,type SceneDefinition,type StageOptions} from '../core/stage';
 import {pinkMonkeyScene} from './pink-monkey/scene';
 import {amberRobotScene} from './amber-robot/scene';
 import {amberRobot25dScene} from './amber-robot-25d/scene';
@@ -91,7 +91,7 @@ import {stoneYardAudio,StoneYardSound} from './stone-yard/sound';
 import {SpaceCutSound,SpaceCutSoundFlat,spaceCutAudio,spaceCutScene} from './sound-trials/space-cut';
 import {VoiceMixSound,VoiceMixSoundFlat,voiceMixAudio} from './sound-trials/voice-mix';
 function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
- return {id,settings:scene.settings,pose:scene.pose,Component:createRemotionScene(scene),createStage:(host:HTMLElement)=>createPixiStage(host,scene)};
+ return {id,settings:scene.settings,pose:scene.pose,Component:createRemotionScene(scene),createStage:(host:HTMLElement,options?:StageOptions)=>createPixiStage(host,scene,options)};
 }
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.

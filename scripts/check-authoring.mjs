@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {observeRenderer,rendererInput} from './lib/render-environment.mjs';
 import {findTool} from './tools.mjs';
 import {mkdir,mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {stages,loadPlan,validatePlan,sampleFrames,ffmpegFrameSelection,validateReview,validateIndependentReview,checkDelivery,digest,sourceSnapshot,qaSnapshot,validateDiagnostics} from './lib/authoring.mjs';
@@ -130,6 +131,10 @@ test('delivery refuses pending review, stale sources, missing frames and altered
     }
     await writeFile(`${folder}/latest.json`,JSON.stringify(latest));
     assert.equal((await checkDelivery(loaded,folder)).results.length,4);
+    const renderFile=`${folder}/final/capture.json`, raw=await readFile(renderFile);
+    await writeFile(renderFile,JSON.stringify({...JSON.parse(raw),renderer:{actual:'canvas'}}));
+    await assert.rejects(checkDelivery(loaded,folder),/mix renderer modes/);
+    await writeFile(renderFile,raw);
     await assert.rejects(()=>checkDelivery({...loaded,identity:'changed-source'},folder),/stale/);
     const path=`${folder}/motion/review.json`,good=await readFile(path,'utf8'),bad=JSON.parse(good);
     bad.decision='pending';await writeFile(path,JSON.stringify(bad));await assert.rejects(()=>checkDelivery(loaded,folder),/pending/);
@@ -320,4 +325,23 @@ test('dense final review selects exact decoded frame timestamps beyond FFmpeg fl
     '-vf',`select=${ffmpegFrameSelection([...wanted].reverse().concat(0,239))}`,'-fps_mode','passthrough','-f','framemd5','-'],{encoding:'utf8',timeout:10000});
   const timestamps=output.split('\n').filter(line=>line&&!line.startsWith('#')).map(line=>Number(line.split(',')[2]));
   assert.deepEqual(timestamps,wanted,'selected decoded timestamps must match requested frames, including last frame and deduplication');
+});
+
+test('render receipts require an actual, consistent backend and reject skipped effects',()=>{
+  const row={requested:'canvas',actual:'canvas',context:'Canvas 2D',pixi:'fixture',browser:'fixture'};
+  const log=info=>({type:'log',text:'CURIO_RENDERER '+JSON.stringify(info)});
+  assert.throws(()=>rendererInput('auto'),/RENDER_BACKEND/);
+  const capture=observeRenderer('canvas',[]);
+  assert.throws(()=>capture.result(),/No Pixi/);
+  capture.onBrowserLog(log(row));
+  assert.deepEqual(capture.result(),row);
+  capture.onBrowserLog({type:'warning',text:'CanvasRenderer: blend mode "foo" is not supported'});
+  assert.throws(()=>capture.result(),/blend mode/);
+  const wrong=observeRenderer('webgl',[]);
+  wrong.onBrowserLog(log(row));
+  assert.throws(()=>wrong.result(),/Invalid renderer/);
+  const mixed=observeRenderer(undefined,[]);
+  mixed.onBrowserLog(log(row));
+  mixed.onBrowserLog(log({...row,requested:'webgl',actual:'webgl'}));
+  assert.throws(()=>mixed.result(),/changed/);
 });

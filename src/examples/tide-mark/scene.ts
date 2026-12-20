@@ -66,7 +66,7 @@ function water(g:Graphics,p:Tide,ink:ReturnType<typeof sea>) {
   }
 }
 function createDrawing(root:Container) {
-  cabin(root);
+  const wall=cabin(root);
   const through=root.addChild(new Container());
   through.mask=root.addChild(new Graphics().circle(480,254,204).fill(0xffffff));
   coast(through.addChild(new Graphics()));
@@ -79,11 +79,16 @@ function createDrawing(root:Container) {
   glint(lamp,0,-158,44,0xfffde4);
   const wave=through.addChild(new Graphics());
   glass(root);
-  return {float,lamp,wave,ink:sea()};
+  return {float,lamp,wave,wall,ink:sea()};
 }
 
 export const tideMarkScene:SceneDefinition<Tide,ReturnType<typeof createDrawing>>={
   settings,pose:tidePose,createDrawing,
+  prepareRenderer({wall},info) {
+    // Chromium can change the rounding of translucent strokes over a sequence
+    // of readbacks. Rasterize only the fixed vector wall once per Canvas stage.
+    if (info.actual==='canvas') wall.cacheAsTexture({resolution:1,antialias:true});
+  },
   draw({float,lamp,wave,ink},p) {
     float.position.set(480,p.surface);
     float.rotation=p.tilt;

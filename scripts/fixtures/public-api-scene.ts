@@ -38,5 +38,8 @@ if (false) {
   const invalidPoint: Point2 = [1, 2, 3];
   // @ts-expect-error SceneDefinition requires a draw callback.
   const incomplete: SceneDefinition<{}, Graphics> = { settings, pose: () => ({}), createDrawing: () => new Graphics() };
-  void invalidPoint; void incomplete;
+  const canvas:typeof publicApiScene = {...publicApiScene,renderer:'canvas'};
+  // @ts-expect-error Unsupported backends fail at the consumer boundary.
+  const invalidMode:typeof publicApiScene = {...publicApiScene,renderer:'fallback'};
+  void invalidPoint; void incomplete; void canvas; void invalidMode;
 }

@@ -17,7 +17,7 @@ export async function snapshotFiles(files,read=readFile) {
 }
 // Runtime inputs only. Review policy has its own snapshot and does not force a new film.
 export async function sourceSnapshot(read=readFile) {
-  const files=['package.json','package-lock.json','vite.config.ts','scripts/render.mjs','scripts/lib/spatial-export.mjs','scripts/tools.mjs','assets/sfx/foley/flight.json','assets/sfx/foley/stock.json','assets/sfx/courier/catalog-entries.json'];
+  const files=['package.json','package-lock.json','vite.config.ts','scripts/render.mjs','scripts/lib/render-environment.mjs','scripts/lib/spatial-export.mjs','scripts/tools.mjs','assets/sfx/foley/flight.json','assets/sfx/foley/stock.json','assets/sfx/courier/catalog-entries.json'];
   async function walk(dir, extension) {
     for(const entry of await readdir(dir,{withFileTypes:true})) {
       const path=dir+'/'+entry.name;
@@ -183,6 +183,7 @@ export function validateIndependentReview(review,authorReview,authorReviewHash,c
     throw Error('Independent playback requires specific observations at normal and slow speed');
 }
 export async function checkDelivery(loaded,folder) {
+  let previousRenderer;
   const latest=await json(`${folder}/latest.json`),results=[];
   for(const stage of stages) {
     const run=latest[stage];
@@ -190,6 +191,9 @@ export async function checkDelivery(loaded,folder) {
     const dir=`${folder}/${run}`,bytes=await readFile(`${dir}/capture.json`),capture=JSON.parse(bytes);
     if(capture.stage!==stage||capture.identity!==loaded.identity)throw Error(`${stage} captures are stale: source/input/plan changed`);
     if(loaded.plan.version===2&&(capture.version!==2||capture.planVersion!==2))throw Error('Version 2 plan requires version 2 evidence');
+    const mode=capture.renderer?.actual??'legacy';
+    if(previousRenderer && mode!==previousRenderer)throw Error('Cannot mix renderer modes in one review');
+    previousRenderer=mode;
     if(capture.pageErrors?.length)throw Error(`${stage} capture has browser errors`);
     if(JSON.stringify(capture.frames)!==JSON.stringify(sampleFrames(loaded.plan,stage))||JSON.stringify(capture.criteria)!==JSON.stringify(loaded.plan.stages[stage].criteria))throw Error('Capture plan mismatch');
     for(const artifact of capture.artifacts)if(digest(await readFile(projectPath(`${dir}/${artifact.path}`)))!==artifact.sha256)throw Error(`Altered/missing artifact: ${artifact.path}`);

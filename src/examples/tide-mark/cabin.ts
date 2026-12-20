@@ -58,6 +58,7 @@ export function cabin(root:Container) {
     fill:flax,fontFamily:'Georgia, serif',fontWeight:'bold',fontSize:23,letterSpacing:4,
   }}));
   text.anchor.set(.5);text.position.set(480,512);
+  return wall;
 }
 
 export function coast(g:Graphics) {

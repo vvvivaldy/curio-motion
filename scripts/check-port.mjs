@@ -1,3 +1,4 @@
+import {rendererInput,environment,unsupported} from './lib/render-environment.mjs';
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'vite';
 import { mkdir, writeFile,readFile } from 'node:fs/promises';
@@ -8,13 +9,19 @@ const gaitFrames = [3,4,6,7,12,15,16,22,23,26,28,31,32,33,37,38,39,42,44,47,49,5
 const gestureFrames = [184,185,186,187,194,195,196,197,198,199,200,201,208,209,211,212,213,214,215,216,220,221,222,225,226,227,228,229,230,231,232,233,234,235,237,238,239,240,241,242,243,244,245,246,253,254,255,256,257,258];
 const modelFrames = Array.from({length:51},(_,i)=>74+i);
 const monkeyFrames = [...modelFrames,...gestureFrames,...gaitFrames,0,8,17,18,19,20,21,48,50,51,52,67,72,84,96,104,106,108,109,110,111,112,114,122,123,124,136,147,168,188,189,190,191,192,193,202,203,204,205,206,207,236,247,248,249,250,251,252,287,210,0,96,210,48,0];
+const {renderer}=rendererInput();
+const allFrames=process.env.PORT_ALL_FRAMES==='1';
+if (allFrames && !process.env.EXAMPLE) throw Error('PORT_ALL_FRAMES=1 requires one EXAMPLE');
+const suffix=renderer?'&renderer='+renderer:'';
 const server = await createServer({ server: { host: '127.0.0.1', port: 0, open: false } });
 let browser;
 try {
   await mkdir('qa', { recursive: true });
   await server.listen();
   const port = server.httpServer.address().port;
-  browser = await puppeteer.launch({ executablePath: findTool('chrome'), headless: true,
+  const executablePath = findTool('chrome');
+  const machine = environment(executablePath);
+  browser = await puppeteer.launch({ executablePath, headless: true,
     args: ['--mute-audio', '--no-sandbox', '--enable-unsafe-swiftshader'] });
   const imageRequests = [], errors = [], results = [];
   const robotFrames = [...new Set([...Array.from({length:76},(_,i)=>Math.min(299,i*4)),43,44,45,54,55,56,62,63,64,65,103,104,105,110,115,118,120,124,128,130,136,140,141,142,145,146,150,155,160,164,169,170,175,183,184,185,187,188,190,194,195,198,205,209,212,213,214,215,216,220,221,224,225,226,230,253,261,263,299]),0,214,44,299,120,0];
@@ -109,18 +116,29 @@ try {
     for(const page of [direct,player]) {
       page.on('request',request=>{if(request.resourceType()==='image')imageRequests.push(request.url());});
       page.on('pageerror',error=>errors.push(error.message));
+      page.on('console',msg=>{if (unsupported(msg.text())) errors.push(msg.text());});
     }
-    await direct.goto(`http://127.0.0.1:${port}/?example=${spec.key}`);
+    await direct.goto(`http://127.0.0.1:${port}/?example=${spec.key}${suffix}`);
     // Polling must also advance when this is the inactive of two headless tabs.
     await direct.waitForFunction(()=>document.documentElement.dataset.ready==='1',{polling:100,timeout:120000});
     const settings=await direct.evaluate(()=>window.demo.settings);
     if(spec.expectedSettings&&Object.entries(spec.expectedSettings).some(([key,value])=>settings[key]!==value))throw Error(`${spec.key} authoring settings differ from the actual scene`);
     await direct.setViewport({width:settings.width,height:settings.height,deviceScaleFactor:1});
     await player.setViewport({width:settings.width+40,height:settings.height+280,deviceScaleFactor:1});
-    await player.goto(`http://127.0.0.1:${port}/player.html?example=${spec.key}`);
+    await player.goto(`http://127.0.0.1:${port}/player.html?example=${spec.key}${suffix}`);
     await player.waitForFunction(()=>window.curioPlayer&&document.querySelector('[data-testid="code-scene"]').dataset.frame==='0',{polling:100,timeout:120000});
+    const actual = async page=>page.evaluate(()=>{
+      const canvas=document.querySelector('canvas');
+      const mode=canvas.getContext('2d')?'canvas':canvas.getContext('webgl2')||canvas.getContext('webgl')?'webgl':'unknown';
+      if (mode!==canvas.parentElement.dataset.curioRenderer) throw Error('Context and renderer disagree');
+      return mode;
+    });
+    const [directMode,playerMode]=await Promise.all([actual(direct),actual(player)]);
+    if (directMode!==playerMode || renderer && directMode!==renderer) throw Error('Direct and Player renderer mismatch');
     const baseline={},records=[];
-    for(const frame of spec.frames) {
+    const timeline=allFrames ? Array.from({length:settings.durationInFrames},(_,f)=>f) : null;
+    const checks=timeline ? [...timeline,...timeline.slice().reverse(),...spec.frames] : spec.frames;
+    for(const frame of checks) {
       await direct.evaluate(n=>window.demo.render(n),frame);
       await player.evaluate(n=>window.curioPlayer.seekTo(n),frame);
       try {
@@ -136,18 +154,26 @@ try {
       const [a,b]=await Promise.all([extract(direct),extract(player)]);
       const first=Buffer.from(a,'base64'),second=Buffer.from(b,'base64');
       const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-      if(hash(first)!==hash(second))throw Error(`${spec.key} Pixi/Player mismatch at ${frame}`);
-      if(baseline[frame]&&baseline[frame]!==hash(second))throw Error(`${spec.key} reverse seek mismatch at ${frame}`);
+      if (hash(first)!==hash(second) || baseline[frame] && baseline[frame]!==hash(second)) {
+        const reason=hash(first)!==hash(second)?'Pixi/Player mismatch':'reverse seek mismatch';
+        const info={example:spec.key,frame,reason,mode:directMode,baseline:baseline[frame],direct:hash(first),player:hash(second),records};
+        await Promise.all([
+          writeFile('qa/port-failure-direct.png',first),
+          writeFile('qa/port-failure-player.png',second),
+          writeFile('qa/port-failure.json',JSON.stringify(info,null,2)),
+        ]);
+        throw Error(`${spec.key} ${reason} at ${frame}, see qa/port-failure.json`);
+      }
       baseline[frame]=hash(second);records.push({frame,sha256:hash(second),match:true});
       if(spec.keys.includes(frame))await writeFile(`qa/${spec.key}-key-${frame}.png`,second);
     }
-    results.push({example:spec.key,settings,records});
+    results.push({example:spec.key,settings,renderer:{requested:renderer??null,direct:directMode,player:playerMode},records});
     await direct.close();await player.close();
   }
   if(!results.length)throw Error('Unknown EXAMPLE');
   if (errors.length || imageRequests.length) throw Error(JSON.stringify({ errors, imageRequests }));
-  await writeFile('qa/port-check.json',JSON.stringify({examples:results,imageRequests,pageErrors:errors,
-    directPixiVsRemotionPlayer:'exact native PNG match',backwardRandomSeek:'PASS',platform:process.platform},null,2));
+  await writeFile('qa/port-check.json',JSON.stringify({examples:results,imageRequests,pageErrors:errors,allFrames,
+    directPixiVsRemotionPlayer:'exact native PNG match',backwardRandomSeek:'PASS',platform:process.platform,environment:machine},null,2));
   console.log('PASS',results.map(r=>`${r.example}: ${r.records.length}`).join('; '),'native Pixi/Player comparisons; random/reverse seek; zero images/errors');
 
 } finally { await browser?.close(); await server.close(); }

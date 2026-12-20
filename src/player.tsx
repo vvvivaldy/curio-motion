@@ -1,10 +1,11 @@
+import {StageContext} from './remotion/create-scene';
 import {takeGroups} from './audio/choice';
 import {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player, type PlayerRef} from '@remotion/player';
 import {scenes} from './examples/scenes';
 import {examples} from './examples/metadata';
-import {exampleChoice,previewFrame} from './example-choice';
+import {exampleChoice,previewFrame,previewRenderer} from './example-choice';
 import {FrameReview} from './player/frame-review';
 import {SoundReview} from './player/sound-review';
 import {ChartTransport, chartPlaybackRates} from './player/chart-transport';
@@ -127,4 +128,4 @@ function Preview() {
     </main>
   </>;
 }
-createRoot(document.querySelector('#player')!).render(<Preview/>);
+createRoot(document.querySelector('#player')!).render(<StageContext.Provider value={previewRenderer(location.search)}><Preview/></StageContext.Provider>);
