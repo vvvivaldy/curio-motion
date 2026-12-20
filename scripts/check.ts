@@ -1,3 +1,4 @@
+import './check-secondary';
 import './check-attention';
 import './check-markers';
 import './check-readability';

@@ -1,6 +1,7 @@
 import type {Graphics} from 'pixi.js';
 import {withGraphicsFrame} from '../../core/graphics-frame';
 import type {KeeperPose} from './reaction';
+import {caseFoot} from './secondary';
 import type {Paint} from './harbor';
 
 const ink=0x142638,cream=0xffdfa1,gold=0xe6a24c;
@@ -50,16 +51,17 @@ export function coat(g:Graphics,p:KeeperPose,v:Paint){
 }
 export function ribbon(g:Graphics,p:KeeperPose,v:Paint){
   const [x,y]=p.collar;
+  const [,a,b,c]=p.movement.cloth;
   g.clear();
-  g.moveTo(x-62,y+29).bezierCurveTo(242,280,239,502,74,411)
-    .lineTo(82,385).bezierCurveTo(217,474,241,244,x-65,y-20).closePath()
+  g.moveTo(x-62,y+29).bezierCurveTo(242,280+a,239,502+b,74,411+c)
+    .lineTo(82,385+c).bezierCurveTo(217,474+b,241,244+a,x-65,y-20).closePath()
     .fill(0xb4333d).stroke(edge);
-  g.moveTo(x-87,y-24).bezierCurveTo(236,242,211,458,42,341)
-    .lineTo(64,386).lineTo(35,406)
-    .bezierCurveTo(181,516,252,294,x-83,y+32).closePath().fill(v.scarf).stroke(edge);
-  g.moveTo(x-98,y-20).bezierCurveTo(252,257,191,453,66,365)
+  g.moveTo(x-87,y-24).bezierCurveTo(236,242+a,211,458+b,42,341+c)
+    .lineTo(64,386+c).lineTo(35,406+c)
+    .bezierCurveTo(181,516+b,252,294+a,x-83,y+32).closePath().fill(v.scarf).stroke(edge);
+  g.moveTo(x-98,y-20).bezierCurveTo(252,257+a,191,453+b,66,365+c)
     .stroke({color:0xffb951,width:4});
-  for(const i of [0,1])g.moveTo(78+i*13,369+i*6).lineTo(68+i*13,423+i*5).stroke({color:cream,width:5});
+  for(const i of [0,1])g.moveTo(78+i*13,369+i*6+c).lineTo(68+i*13,423+i*5+c).stroke({color:cream,width:5});
 }
 export function collar(g:Graphics,p:KeeperPose,v:Paint){
   const [x,y]=p.collar;
@@ -89,7 +91,7 @@ export function trunk(g:Graphics,v:Paint){
     g.roundRect(x-9,44,18,158,4).fill(0x553039).stroke({color:ink,width:3});
     g.roundRect(x-13,71,26,27,4).fill(gold).stroke({color:ink,width:4});
     g.circle(x,84,4).fill(ink);
-    g.roundRect(x-18,194,36,12,4).fill(ink);
+    g.rect(sign*(-caseFoot[0]-15)-15,194,30,caseFoot[1]-194).fill(ink);
     for(const y of [60,111,176])g.circle(x,y,2.6).fill(cream);
   }
   g.roundRect(-31,60,62,28,4).fill(gold).stroke({color:ink,width:4});

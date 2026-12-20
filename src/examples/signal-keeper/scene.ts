@@ -23,7 +23,8 @@ export const signalKeeperScene:SceneDefinition<KeeperPose,ReturnType<typeof crea
   coat(d.jacket,p,v);
   portrait(d.head,p,v);
   collar(d.scarf,p,v);
-  d.bag.position.set(736,413);
-  glove(d.arm,p,[736,413],v);
+  d.bag.position.set(...p.movement.grip);
+  d.bag.rotation=p.movement.angle;
+  glove(d.arm,p,p.movement.grip,v);
  },
 };

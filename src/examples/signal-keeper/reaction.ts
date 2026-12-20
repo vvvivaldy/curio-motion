@@ -1,3 +1,4 @@
+import {pierResponse} from './secondary';
 import {createLook,eyelidOpen,type LookCue} from '../../core/attention';
 import {tween} from '../../core/time';
 import {createTrajectory} from '../../core/trajectory';
@@ -34,11 +35,12 @@ export function keeperReaction(time:number){
   const focus=cautious?s(.76,1.24)-s(1.8,2.28):0;
   const open=blink*(.88+.12*interest-.32*focus);
   const tilt=look.head[1]+look.head[0]*(cautious?.32:-.16)-.075*shock;
-  const lean=69*look.body[0]-13*shock;
-  const lift=-7*interest-16*shock+8*focus;
+  const movement=pierResponse(t,index);
+  const lean=69*look.body[0]-13*shock+movement.shift;
+  const lift=-7*interest-16*shock+8*focus+movement.chest;
   const head:Point2=[477+lean+24*look.head[0],260+lift+23*look.head[1]];
   const collar:Point2=[477+lean,385+lift*.58];
-  return {time,t,take,index,look,blink,open,flash,shock,focus,tilt,lean,lift,interest,head,collar,
+  return {time,t,take,index,movement,look,blink,open,flash,shock,focus,tilt,lean,lift,interest,head,collar,
     beam:flashTarget.sample(t).position[1],feet:[[419,619],[553,619]] as const};
 }
 export type KeeperPose=ReturnType<typeof keeperReaction>;

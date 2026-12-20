@@ -58,10 +58,9 @@ export function harbor(g:Graphics,v:Paint){
   for(const x of [104,171])g.rect(x,208,3,16).fill(night);
   g.rect(103,208,71,3).fill(night);
   g.rect(135,314,13,32).fill(night);
-  for(const [x,h] of [[854,117],[919,83],[1181,144],[1230,105]]){
+  for(const [x,h] of masts){
     g.rect(x,449-h,4,h).fill(night);
     g.moveTo(x,452-h).lineTo(x-36,450).lineTo(x+43,451).closePath().stroke({color:night,width:1.5});
-    g.poly([x,450-h,x+32,461-h,x,470-h]).fill(0xc13e32);
   }
   for(let i=0;i<3;i++){
     const x=245+27*i,y=162-22*grain(64+i);
@@ -104,9 +103,14 @@ export function boards(g:Graphics,v:Paint){
   g.ellipse(493,618,271,31).fill(v.shade).ellipse(723,622,197,24).fill(v.shade);
 }
 
+const masts=[[854,117],[919,83],[1181,144],[1230,105]];
 export function beacon(g:Graphics,pose:KeeperPose,v:Paint){
   const {index,flash,beam}=pose;
   g.clear().ellipse(1011,577,104,14).fill(v.shade);
+  masts.forEach(([x,h],i)=>{
+    const rise=pose.movement.pennants[i];
+    g.poly([x+2,450-h,x-30,461-h+rise,x+2,470-h]).fill(0xc13e32);
+  });
   g.roundRect(962,556,94,24,4).fill(night).roundRect(978,534,62,28,4).fill(v.metal);
   g.roundRect(989,265,42,280,9).fill(night).rect(998,292,17,244).fill(0x336370)
     .rect(998,295,3,240).fill(0xb88a55);

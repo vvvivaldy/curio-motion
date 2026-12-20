@@ -72,7 +72,7 @@ export function portrait(g:Graphics,p:KeeperPose,v:Paint){
     .lineTo(pivot+31,38).lineTo(pivot+6+11*yaw,61)
     .quadraticCurveTo(pivot-15,44,pivot-22,36).closePath().fill(honey).stroke({color:ink,width:4});
   g.moveTo(pivot+5,32).lineTo(pivot+18,34).lineTo(pivot+23,37).stroke({color:cream,width:3});
-  withGraphicsFrame(g,{origin:[-9+9*yaw,-101],angle:-.095,scale:1},()=>{
+  withGraphicsFrame(g,{origin:[-9+9*yaw,-101],angle:-.095+p.movement.brim,scale:1},()=>{
     g.moveTo(-119,15).bezierCurveTo(-196,-77,20,-82,90,-66)
       .quadraticCurveTo(156,-52,125,13).closePath().fill(v.cap).stroke(edge);
     g.moveTo(-131,-30).bezierCurveTo(-82,-77,57,-67,106,-52).stroke({color:0x78b9b0,width:4,cap:'round'});

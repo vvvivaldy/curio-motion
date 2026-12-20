@@ -116,6 +116,10 @@
       "default": "experimental",
       "stable": []
     },
+    "src/core/secondary.ts": {
+      "default": "experimental",
+      "stable": []
+    },
     "src/core/spatial.ts": {
       "default": "experimental",
       "stable": [
