@@ -1,5 +1,11 @@
 # Changes
 
+## 2.4.0
+
+- Scan encoded films for abrupt frame pairs, with explicit edit ranges, adjacent thumbnails and flash/fade evidence.
+- Inspect tracked objects, camera compensation, support constraints and continuous screen-space reading time. Visual judgment stays with the author.
+- Resolve linked, zero-based frame markers and export mixer timing. The Last Page uses independent camera cues and a retimable handover. Existing event imports continue to work.
+
 ## 2.3.1
 
 - A short recording with a late attack stays audible. Contacts at frame zero keep the complete frame containing the attack, which can add one frame to the retained source. Authored fades still take priority.

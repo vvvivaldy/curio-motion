@@ -24,20 +24,26 @@ export function scanOptions({cuts='',exclude='',top='8'}={}) {
 }
 
 function measure(a,b,frame) {
-  const tiles=new Uint32Array(8*6);
+  const tiles=new Uint32Array(8*6),signedTiles=new Int32Array(8*6);
   let sum=0,signed=0;
   for(let y=0;y<height;y++) {
     const row=Math.floor(y/30)*8;
     for(let x=0,i=y*width;x<width;x++,i++) {
       const d=b[i]-a[i],v=Math.abs(d);
-      sum+=v;signed+=d;tiles[row+Math.floor(x/40)]+=v;
+      const k=row+Math.floor(x/40);
+      sum+=v;signed+=d;tiles[k]+=v;signedTiles[k]+=d;
     }
   }
   const peak=Math.max(...tiles),tile=tiles.indexOf(peak);
-  return {frame,change:sum/size,delta:signed/size,peak:peak/1200,tile:[tile%8,Math.floor(tile/8)]};
+  const delta=signed/size;
+  // Broad, coherent changes can coexist with a moving pattern. A local
+  // light becoming brighter for several frames is not a global fade.
+  const threshold=Math.max(.25,Math.abs(delta)*.08)*1200;
+  const agreement=signedTiles.filter(value=>value*Math.sign(signed)>threshold).length/tiles.length;
+  return {frame,change:sum/size,delta,agreement,peak:peak/1200,tile:[tile%8,Math.floor(tile/8)]};
 }
 function directional(d) {
-  return d && d.change>.25 && Math.abs(d.delta)>.97*d.change;
+  return d && d.change>.25 && d.agreement>=.9 && Math.abs(d.delta)>.4*d.change;
 }
 function flash(a,b) {
   return directional(a) && directional(b) && a.change>=15 && a.delta*b.delta<0 &&
@@ -59,7 +65,7 @@ export function createLumaInspector(fps,{cuts,ranges,limit}=scanOptions()) {
     const {frame,change,peak,delta,tile}=current;
     if(change===0)return;
     const row={frame,previous:frame-1,seconds:round(frame/fps),meanAbsoluteLumaChange:round(change),
-      meanSignedChange:round(delta),peakTile:tile,peakTileChange:round(peak)};
+      meanSignedChange:round(delta),directionalTileFraction:round(current.agreement),peakTile:tile,peakTileChange:round(peak)};
     if(flash(prior,current)||flash(current,next)) {
       ranked(flashes,{...row,reason:'flash-reversal',score:round(change)});
     }else if(directional(current)&&[prior,next].some(d=>directional(d)&&d.delta*delta>0)) {

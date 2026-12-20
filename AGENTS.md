@@ -1,6 +1,6 @@
 # Curio Motion — instructions for coding agents
 
-This is Curio Motion 2.3.1. Keep the 1.x source contract. Read the [README](README.md) and see [release status](docs/RELEASE_RU.md) for verified distribution details.
+This is Curio Motion 2.4.0. Keep the 1.x source contract. Read the [README](README.md) and see [release status](docs/RELEASE_RU.md) for verified distribution details.
 
 For animation authoring, edits or visual review, use the local [curio-authoring skill](.agents/skills/curio-authoring/SKILL.md) and [start guide](AGENT_START_HERE_RU.md). Work as one author unless the user explicitly requests delegation for this task. Leave Codex settings alone. Respect existing independent review requirements. A separate human inspection can remain pending while you complete the author's work.
 

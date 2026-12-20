@@ -39,3 +39,18 @@ test('bad parameters and incomplete frames fail',()=>{
   assert.throws(()=>createLumaInspector(25).push(Buffer.alloc(1)),RangeError);
   assert.throws(()=>scan([]),/No decoded/);
 });
+test('moving texture during a global fade and an independent patch of light',()=>{
+  const moving=createLumaInspector(24),local=createLumaInspector(24);
+  const bytes=new Uint8Array(320*180);
+  for(let n=0;n<4;n++){
+    for(let i=0;i<bytes.length;i++)bytes[i]=30+12*n+((n+i)%2)*18;
+    moving.push(bytes);
+    bytes.fill(10);bytes.fill(10+40*n,0,320*20);
+    local.push(bytes);
+  }
+  const global=moving.finish(),lamp=local.finish();
+  assert.equal(global.fades.length,3);
+  assert.equal(global.inspect.length,0);
+  assert.equal(lamp.inspect.length,3);
+  assert.equal(lamp.fades.length,0);
+});
