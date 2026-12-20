@@ -6,7 +6,9 @@
 
 **Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию. Remotion управляет кадрами, живым просмотром и экспортом MP4.
 
-**Curio Motion 2.3.0** · [Скачать исходники](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/curio-motion-2.3.0-macos.zip) · [Релиз и SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.0) · [Изменения версии](CHANGELOG.md) · [Выпуск и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
+**Curio Motion 2.3.1** · [Скачать исходники](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.1/curio-motion-2.3.1-macos.zip) · [Релиз и SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.1) · [Изменения версии](CHANGELOG.md) · [Выпуск и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
+
+**Новое в 2.3.1** · Посмотрите [семь ударов](src/examples/chime-bench/scene.ts), [проверьте звук MP4](docs/CONTACTS_RU.md) и [сравните номер кадра со временем](docs/API.md#exact-frame-numbers).
 
 **Без установки** открой [тизер](docs/assets/v2-3/compare.html#film) из распакованного архива. Поставь на паузу и нажми **Inspect**. Можно сразу перейти к [сравнению 2.2 и 2.3](docs/assets/v2-3/compare.html#versions). На кадре 46 сравни позы и положение футляра. Затем переключай вкладки, чтобы сравнить [вес](docs/assets/v2-3/compare.html#weight), [ракурсы](docs/assets/v2-3/compare.html#depth), [задержку перехвата](docs/assets/v2-3/compare.html#timing) и [два варианта звука](docs/assets/v2-3/compare.html#sound). Под каждой парой в **Try this edit in Codex** есть запрос для чата и ссылка на исходник.
 
@@ -14,7 +16,7 @@
 
 Выпуск содержит редактируемые исходники проекта. Проверенная среда — **macOS arm64**, Node ≥22.12, npm и браузер с WebGL. Linux CI проверяет Node 22.12.0 и 26.13.0. Просмотр и экспорт на Windows/Linux пока не проверены.
 
-Скачай [ZIP релиза](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/curio-motion-2.3.0-macos.zip) или клонируй репозиторий. В папке проекта выполни:
+Скачай [ZIP релиза](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.1/curio-motion-2.3.1-macos.zip) или клонируй репозиторий. В папке проекта выполни:
 
 ```sh
 npm ci

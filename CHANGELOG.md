@@ -1,5 +1,11 @@
 # Changes
 
+## 2.3.1
+
+- A short recording with a late attack stays audible. Contacts at frame zero keep the complete frame containing the attack, which can add one frame to the retained source. Authored fades still take priority.
+- [The Chime Bench](docs/CONTACTS_RU.md) includes seven original PCM files and a decoder check for the rendered MP4.
+- Experimental [frame-aware poses](docs/API.md#exact-frame-numbers) can branch at the exact frame while using continuous seconds for movement. The existing 1.x source API keeps its call signatures.
+
 ## [2.3.0](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.0) · 2026-12-13
 
 - [Four Frames Later](docs/TEASER.md) pairs original exports with the new studies. Jump from a shot to its source frames, switch soundtracks or try the edit in Codex.

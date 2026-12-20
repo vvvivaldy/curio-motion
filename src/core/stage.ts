@@ -1,5 +1,5 @@
 import { Application, type Container } from 'pixi.js';
-import { evaluateFrame, validateTimeline, type FrameContext, type Timeline } from './time';
+import { evaluateFrame, evaluateFramePose, validateTimeline, type FrameContext, type Timeline } from './time';
 
 export interface SceneSettings extends Timeline {
   readonly width: number;
@@ -11,6 +11,8 @@ export interface SceneSettings extends Timeline {
 export interface SceneDefinition<Pose, Drawing> {
   readonly settings: SceneSettings;
   readonly pose: (time: number) => Pose;
+  /** Experimental opt-in. Legacy pose functions still receive precisely one argument. */
+  readonly poseAtFrame?: (context: FrameContext) => Pose;
   readonly createDrawing: (root: Container) => Drawing;
   readonly draw: (drawing: Drawing, pose: Pose, context: FrameContext) => void;
 }
@@ -39,7 +41,9 @@ export async function createPixiStage<Pose, Drawing>(host: HTMLElement, scene: S
   }
   return {
     draw(frame: number) {
-      const sample = evaluateFrame(settings, scene.pose, frame);
+      const sample = scene.poseAtFrame
+        ? evaluateFramePose(settings, scene.poseAtFrame, frame)
+        : evaluateFrame(settings, scene.pose, frame);
       scene.draw(drawing, sample.pose, sample);
       app.render();
       host.dataset.frame = String(frame);

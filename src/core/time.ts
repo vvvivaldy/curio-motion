@@ -28,11 +28,16 @@ export function validateTimeline(timeline: Timeline): void {
 
 /** No clock or accumulated state: seeking evaluates the requested pose directly. */
 export function evaluateFrame<Pose>(timeline: Timeline, pose: (time: number) => Pose, frame: number) {
+  return evaluateFramePose(timeline, ({time}) => pose(time), frame);
+}
+
+/** Experimental. Branch on frame for markers and sample continuous motion at time. */
+export function evaluateFramePose<Pose>(timeline: Timeline, poseAtFrame: (context: FrameContext) => Pose, frame: number) {
   validateTimeline(timeline);
   if (!Number.isInteger(frame) || frame < 0 || frame >= timeline.durationInFrames)
     throw new RangeError(`Frame must be an integer in 0..${timeline.durationInFrames - 1}`);
   const context: FrameContext = { frame, time: frame / timeline.fps };
-  return { ...context, pose: pose(context.time) };
+  return { ...context, pose: poseAtFrame(context) };
 }
 
 export interface TravelInterval {

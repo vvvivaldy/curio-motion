@@ -19,7 +19,8 @@ function createDrawing(root:Container) {
 }
 export const chimeBenchScene: SceneDefinition<ReturnType<typeof chimePose>,ReturnType<typeof createDrawing>> = {
   settings, createDrawing,
-  pose: time=>chimePose(Math.round(time*settings.fps)),
+  pose: time=>chimePose(time*settings.fps),
+  poseAtFrame: ({frame})=>chimePose(frame),
   draw({g,readout},{frame,key,age,hit,x,y,lift}) {
     readout.text='F '+String(frame).padStart(2,'0')+' / 71';
     g.clear();

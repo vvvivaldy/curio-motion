@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "1.x stable source contract carried forward in the 2.0 candidate; archive verification recorded externally",
+  "scope": "Stable 1.x source contract carried forward. Optional scene extensions and unlisted core exports are experimental unless marked internal.",
   "unlistedSourcePaths": "internal; editable examples are templates, not stable export contracts",
   "modules": {
     "src/core/grip.ts": {
@@ -123,6 +123,9 @@
         "SceneSettings",
         "SceneDefinition",
         "createPixiStage"
+      ],
+      "experimentalMembers": [
+        "SceneDefinition.poseAtFrame"
       ]
     },
     "src/core/stair-solid.ts": {

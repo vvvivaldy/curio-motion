@@ -341,3 +341,20 @@ The radius and successive delays above are seconds, tuned for this step duration
 The elbow and wrist are offsets from the same shoulder. The hand direction is a unit vector. Mirror the outward axis for the other shoulder, rotate with the body, then project all three joints and the hand into the view used for drawing. Supply each arm's anatomical drive from the route. A held object or a reach uses its own wrist target.
 
 Check a full fixed-camera stride on each side. At opposite heel strike the body has passed the old supporting ankle; follow that thigh, toe release, leading knee and next heel strike through consecutive frames. Check the shoulder or crown against the background through the handover. Where the head inherits too much of the pelvis rise, distribute a small part of it through the torso. Move the shoulders, free arms and head together and keep the hips and planted contacts fixed. Check both elbows and wrists at rest, in profile and in a second view. The visible result at the chosen drawing scale determines the calibration. [Gait phase reference](https://www.ouhsc.edu/bserdac/dthompso/web/gait/terms.htm)
+
+## Exact frame numbers
+
+The experimental `evaluateFramePose` and the optional `SceneDefinition.poseAtFrame` receive the original zero-based frame and its time in seconds. Integer comparisons survive fractional rates and reverse seeks. The stage uses the opt-in callback when present. The required `pose(time)` remains available for continuous previews and old callers, including functions whose second argument is a delay.
+
+```ts
+import {evaluateFramePose, type FrameContext} from '../src/core/time';
+
+const poseAtFrame = ({frame, time}:FrameContext) => ({
+  lamp: frame >= 29 && frame < 32,
+  height: 140 * time,
+});
+const sample = evaluateFramePose({fps:25,durationInFrames:60}, poseAtFrame, 29);
+// sample.pose.lamp is true even though (29 / 25) * 25 is just below 29.
+```
+
+Compare the [scene](../src/examples/chime-bench/scene.ts) with its [score](../src/examples/chime-bench/score.ts). Prefer the integer frame for editing decisions. Motion along the arc still uses the continuous phase of the flight.

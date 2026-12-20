@@ -4,6 +4,7 @@
 
 | Задача | Документ |
 | --- | --- |
+| Сверить удар в готовом MP4 | [The Chime Bench](CONTACTS_RU.md) |
 | Сравнить 2.2 и 2.3 в тизере | [Тизер и переход к кадру](assets/v2-3/compare.html#film), [главы и исходники](TEASER.md) |
 | Настроить окружение и решить проблемы запуска | [DEVELOPMENT](DEVELOPMENT.md) |
 | Поставить задачу автору | [USAGE_RU](USAGE_RU.md), [вход агента](../AGENT_START_HERE_RU.md) |

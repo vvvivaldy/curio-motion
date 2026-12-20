@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { clamp, mix, smooth, tween, evaluateFrame } from '../src/core/time';
+import { clamp, mix, smooth, tween, evaluateFrame, evaluateFramePose } from '../src/core/time';
 
 assert.equal(clamp(-1), 0);
 assert.equal(clamp(2), 1);
@@ -30,3 +30,22 @@ assert.equal(evaluateFrame({ fps: Number.MIN_VALUE, durationInFrames: 1 }, t => 
 assert(Number.isFinite(evaluateFrame({ fps: 1e-300, durationInFrames: 2 }, t => t, 1).time));
 assert.equal(evaluateFrame({ fps: 23.976, durationInFrames: 1 }, sample, 0).time, 0);
 console.log('PASS time helpers, configurable frame bounds and deterministic reverse seek');
+// Event boundaries are integers even where the corresponding seconds do not round-trip.
+for (const fps of [24,25,30,60,24000/1001,30000/1001]) {
+  const clock = {fps,durationInFrames:91};
+  const sample = (n:number) => evaluateFramePose(clock, ({frame,time}) =>
+    ({index:frame,active:frame>=29 && frame<32,position:time*Math.PI}), n);
+  const forward = Array.from({length:91},(_,n)=>sample(n));
+  for (const n of [...forward.keys()].reverse().concat([0,90,29,28,31,32,58,1,29])) {
+    assert.deepEqual(sample(n), forward[n]);
+    assert.equal(forward[n].pose.index,n);
+    assert.equal(forward[n].pose.active,[29,30,31].includes(n));
+    assert.equal(forward[n].pose.position,n/fps*Math.PI);
+  }
+  for (const n of [-1,.01,NaN,Infinity,91])
+    assert.throws(()=>evaluateFramePose(clock,()=>assert.fail('invalid frame evaluated'),n),RangeError);
+}
+const optional = (time:number,delay=.23)=>time-delay;
+assert.equal(evaluateFrame({fps:25,durationInFrames:30},optional,29).pose,29/25-.23);
+assert.equal((29/25)*25<29,true);
+console.log('PASS exact frame 29/25, six rates, half-open intervals, reverse and random access');

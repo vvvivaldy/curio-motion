@@ -6,7 +6,9 @@
 
 **Editable 2.5D animation in TypeScript.** PixiJS draws vector geometry. Remotion controls frames, live preview and MP4 export.
 
-**2.3.0** · [Download source ZIP](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/curio-motion-2.3.0-macos.zip) · [Release and SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.0) · [Changes](CHANGELOG.md) · [Release and installation](docs/RELEASE_RU.md) · [Choose sounds in Player and render locally](docs/SOUND_CHOICES_RU.md) · [Migration from 1.x](docs/MIGRATION_2_RU.md) · [Русский](README_RU.md) · [Documentation](docs/README.md)
+**2.3.1** · [Download source ZIP](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.1/curio-motion-2.3.1-macos.zip) · [Release and SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.1) · [Changes](CHANGELOG.md) · [Release and installation](docs/RELEASE_RU.md) · [Choose sounds in Player and render locally](docs/SOUND_CHOICES_RU.md) · [Migration from 1.x](docs/MIGRATION_2_RU.md) · [Русский](README_RU.md) · [Documentation](docs/README.md)
+
+**New in 2.3.1** · [The Chime Bench](src/examples/chime-bench/scene.ts) plays seven notes, including the very first and last frames. [Check the MP4](docs/CONTACTS_RU.md) or [use exact frame numbers](docs/API.md#exact-frame-numbers).
 
 **Compare offline** in the extracted ZIP. In [the teaser](docs/assets/v2-3/compare.html#film), pause on a shot and choose **Inspect**. Or open [2.2 vs 2.3](docs/assets/v2-3/compare.html#versions) at frame 46. Then switch between [two loads](docs/assets/v2-3/compare.html#weight), [two camera positions](docs/assets/v2-3/compare.html#depth), [two handovers](docs/assets/v2-3/compare.html#timing) and [two soundtracks](docs/assets/v2-3/compare.html#sound). Open **Try this edit in Codex** below any pair for the prompt and the source. No installation needed.
 
@@ -14,7 +16,7 @@
 
 The release contains the editable source project. The verified environment is **macOS arm64** with Node ≥22.12, npm and a WebGL browser. Linux CI runs Node 22.12.0 and 26.13.0. Windows/Linux browser playback and export are unverified.
 
-Download the [release ZIP](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/curio-motion-2.3.0-macos.zip) or clone the repository, then run:
+Download the [release ZIP](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.1/curio-motion-2.3.1-macos.zip) or clone the repository, then run:
 
 ```sh
 npm ci

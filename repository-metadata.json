@@ -1,7 +1,7 @@
 {
   "name": "curio-motion",
   "displayName": "Curio Motion",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Code-authored 2.5D animation in TypeScript with PixiJS, frame review, per-action sound choices and local MP4 export with Remotion.",
   "topics": [
     "2d-animation",
@@ -25,13 +25,13 @@
   "originalCodeLicense": "MIT",
   "remotionLicense": "SEE LICENSE IN LICENSE.md",
   "release": {
-    "version": "2.3.0",
-    "tag": "v2.3.0",
-    "url": "https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.0",
+    "version": "2.3.1",
+    "tag": "v2.3.1",
+    "url": "https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.1",
     "previous": {
-      "tag": "v2.2.0",
-      "url": "https://github.com/vvvivaldy/curio-motion/releases/tag/v2.2.0"
+      "tag": "v2.3.0",
+      "url": "https://github.com/vvvivaldy/curio-motion/releases/tag/v2.3.0"
     },
-    "verification": "The release ZIP identifies the source commit. Verify the archive using the accompanying SHA-256 file."
+    "verification": "Release coordinates. Verify publication on GitHub and compare the SHA-256 file and source commit in the ZIP receipt."
   }
 }
