@@ -1,5 +1,13 @@
 # Changes
 
+## [3.0.0](https://github.com/vvvivaldy/curio-motion/releases/tag/v3.0.0)
+
+- Deliver an installable ESM tarball with explicit entry points and declarations. Time, trajectories, geometry, camera, cue data and diagnostics work without DOM types. PixiJS, React, React DOM and Remotion remain optional peers. No registry publication.
+- Keep the 20 stable source names and add five compatibility paths with extension aliases. Add dependency checks for JavaScript and TypeScript declarations. The full checkout remains the home of the gallery, CLI, stock effects and optional Three.js study.
+- Build two isolated consumers with npm lockfiles. Exercise an unchanged legacy consumer, the original North Star study and migrations of Tide Mark and Port Ticket. Check packaged frames and master bytes against the source project. [Migration, known type conflicts and rollback](docs/MIGRATION_3_RU.md).
+
+- Prebundle the React JSX development runtime to avoid a reload on the first visit to Player.
+
 ## 2.6.0
 
 - Preview a registration patch, add the scene and its metadata together, and declare original sound inputs. TideMark uses a two-note buoy.

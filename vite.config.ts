@@ -8,6 +8,7 @@ export default defineConfig(async () => ({
   define: { __CURIO_REVIEW_REVISION__: JSON.stringify((await sourceSnapshot()).sha256) },
   plugins: [localSoundChoices,viewerSources()],
   cacheDir: '.vite-cache',
+  optimizeDeps: { include: ['react/jsx-dev-runtime'] },
   server: { watch: { ignored: buildFolders } },
   build: { target: 'es2022', rollupOptions: { input: {
     scene: resolve('index.html'), player: resolve('player.html'), viewer: resolve('viewer.html'),

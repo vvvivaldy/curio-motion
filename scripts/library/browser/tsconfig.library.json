@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": false
+  },
+  "include": [
+    "node_modules/curio-motion/lib/**/*.d.ts"
+  ],
+  "exclude": []
+}

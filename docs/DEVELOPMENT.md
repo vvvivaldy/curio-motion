@@ -4,9 +4,9 @@
 
 ## Requirements and first run
 
-The verified scope is macOS arm64 with the recorded Chrome/WebGL environment; Linux/Windows are unverified. Node 22.12.0 / npm 10.9.0 is the compatibility minimum; the recommended control runtime is Node 26.13.0 LTS / npm 11.20.0. For this candidate see [release status](RELEASE_RU.md). A local source archive has a separate SHA-256 file and receipt.
+The verified scope is macOS arm64 with the recorded Chrome/WebGL environment; Linux/Windows are unverified. Node 22.12.0 / npm 10.9.0 is the compatibility minimum; the recommended control runtime is Node 26.13.0 LTS / npm 11.20.0. For this release see [release status](RELEASE_RU.md). A local source archive has a separate SHA-256 file and receipt.
 
-Use **Node ≥22.12**, npm and a WebGL-capable browser. This is the 2.3.0 source project (`private: true`), not an npm-distributed library package. Unpack the matching archive into a writable project folder. Installation needs npm registry access; included scene preview/export needs no account, API key or remote AI service.
+Use **Node ≥22.12**, npm and a WebGL-capable browser. The full source project and the [local ESM package](MIGRATION_3_RU.md) both keep `private: true`. Unpack the matching archive into a writable project folder. An empty npm cache needs registry access. Included scene preview and export require no account, API key or remote AI service.
 
 ```sh
 npm ci
@@ -90,7 +90,7 @@ System FFmpeg is only required by the optional tools that use it, including fina
 
 ## A small clean-install trial
 
-Use an unpacked candidate copy, not the maintainer's working checkout. Verify the package before changes, install, run checks and open both new live examples. Then change one drawing detail of the raccoon without altering its action, and change only the three values in `src/examples/delivery-infographic/data.ts` (for example, 9/21/30). Totals and percentages are derived. This example supports exactly three categories, integer values 0…30 and a positive total; a different layout/range needs an explicit design change. Export both through the official commands above and inspect that the visible results match the edits.
+Use an unpacked release copy, not the maintainer's working checkout. Verify the package before changes, install, run checks and open both new live examples. Then change one drawing detail of the raccoon without altering its action, and change only the three values in `src/examples/delivery-infographic/data.ts` (for example, 9/21/30). Totals and percentages are derived. This example supports exactly three categories, integer values 0…30 and a positive total; a different layout/range needs an explicit design change. Export both through the official commands above and inspect that the visible results match the edits.
 
 For a scaffold smoke, save a short UTF-8 action file outside existing source files and use the distributable `reference/amber-robot/design.svg` as the whole reference. Run the documented `create:example` command with a fresh ID; inspect the generated blank files/instructions. This trial does not require inventing another large film. Generated starter files are a preparation check, not a finished animation.
 

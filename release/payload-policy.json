@@ -84,7 +84,20 @@
     "scripts/lib/package-zip.mjs",
     "scripts/lib/package-release.mjs",
     "scripts/lib/package-checksums.mjs",
-    "docs/PACKAGING_RU.md"
+    "docs/PACKAGING_RU.md",
+    "docs/MIGRATION_3_RU.md",
+    "docs/API_STABILITY.json",
+    "scripts/library/README.md",
+    "scripts/library/imports.mjs",
+    "scripts/library/build.mjs",
+    "scripts/library/check.mjs",
+    "scripts/library/cli.mjs",
+    "scripts/library/archive.mjs",
+    "scripts/library/examples.mjs",
+    "scripts/library/compare.mjs",
+    "scripts/library/CONSUMERS.md",
+    "scripts/library/browser/src/films.ts",
+    "src/examples/north-star/scene.ts"
   ],
   "zip": {
     "method": "STORE",

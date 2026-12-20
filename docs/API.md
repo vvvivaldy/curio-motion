@@ -1,8 +1,8 @@
 # TypeScript authoring API
 
-Stability is defined by the [20-name stable boundary](API_STABILITY.md) and [machine-readable registry](API_STABILITY.json). Other documented helpers remain experimental (diagnostics internal). [Environment limits](SUPPORT_RU.md) and [compatibility/migration](COMPATIBILITY_RU.md) are explicit.
+Stability is defined by the [20-name stable boundary](API_STABILITY.md) and [machine-readable registry](API_STABILITY.json). Other authoring helpers and packaged diagnostics are experimental. The source debug overlay remains internal. [Environment limits](SUPPORT_RU.md) and [compatibility/migration](COMPATIBILITY_RU.md) are explicit.
 
-This is a local source API, not an npm package or an automatic scene generator. The registered character examples share the scene/stage/Remotion contracts; each keeps its own anatomy, staging and action timing.
+Use local source paths or the [ESM package entries](API_STABILITY.md). The [migration guide](MIGRATION_3_RU.md) covers installation and rollback. The registered examples share the scene, stage and Remotion contracts. Each keeps its own anatomy, staging and action timing.
 
 | Import | Contract |
 | --- | --- |

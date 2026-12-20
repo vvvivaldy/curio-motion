@@ -1,5 +1,26 @@
 # Установка и проверка
 
+## Curio Motion 3.0.0
+
+[Выпуск](https://github.com/vvvivaldy/curio-motion/releases/tag/v3.0.0) · [Проект и галерея](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/curio-motion-3.0.0-macos.zip) · [SHA-256 проекта](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/curio-motion-3.0.0-macos.zip.sha256) · [Библиотека](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/curio-motion-3.0.0.tgz) · [Два приложения](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/curio-consumers-3.0.0.zip) · [Все суммы](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/SHA256SUMS.txt)
+
+Для проекта скачайте ZIP с исходниками и его `.sha256`. В каталоге загрузки выполните следующие команды.
+
+```sh
+shasum -a 256 -c curio-motion-3.0.0-macos.zip.sha256
+unzip -q curio-motion-3.0.0-macos.zip
+cd curio-motion-3.0.0-macos
+node scripts/verify-package.mjs
+npm ci
+npm run check
+npm run check:api
+npm run dev
+```
+
+Откройте `/viewer.html?example=north-star` на локальном сервере. Для установки в своё приложение скачайте `curio-motion-3.0.0.tgz` и сверьте его SHA-256. Выполните `npm install --save-exact /путь/к/curio-motion-3.0.0.tgz`. Доступны [установка, две миграции и откат](MIGRATION_3_RU.md), [ограничения](SUPPORT_RU.md) и [предыдущий выпуск 2.6.0](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.6.0). Для получения кода из Git указывайте тег `v3.0.0`.
+
+## Публичные версии 2.x
+
 Скачайте [исходники выбранной версии](https://github.com/vvvivaldy/curio-motion/releases) вместе с файлом контрольной суммы. Сверьте его через `shasum -a 256 -c ИМЯ.zip.sha256`. В чистой папке распакованного архива выполните `node scripts/verify-package.mjs`, `npm ci`, `npm run check`, `npm run check:api` и `npm run dev`. Укажите `CHROME_PATH` для локального экспорта. Откройте [описание версий](../CHANGELOG.md) и [руководства](README.md).
 
 ## Ветка 2.6

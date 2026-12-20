@@ -1,22 +1,16 @@
-[![Переплётчица замечает свет под обложкой. Смотреть тизер Curio Motion 2.3.](docs/assets/v2-3/curio-motion-2.3.webp)](docs/assets/v2-3/curio-motion-2.3.mp4)
+# Curio Motion 3.0.0
 
-**[▶ Смотреть Four Frames Later · 54 с](docs/assets/v2-3/curio-motion-2.3.mp4)** · [Full HD](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/Curio-Motion-2.3-Teaser.mp4) · [Разобрать кадр офлайн](docs/assets/v2-3/compare.html#film) · [Главы, субтитры и авторы](docs/TEASER.md)
+**Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторные контуры. Remotion управляет кадрами, предпросмотром и экспортом MP4.
 
-# Curio Motion
+**[Выпуск 3.0.0](https://github.com/vvvivaldy/curio-motion/releases/tag/v3.0.0)** · [Установка, перенос и откат](docs/MIGRATION_3_RU.md) · [Примеры](docs/EXAMPLES.md) · [Изменения](CHANGELOG.md) · [Документация](docs/README.md) · [English](README.md)
 
-**Редактируемая 2,5D-анимация на TypeScript.** PixiJS рисует векторную геометрию. Remotion управляет кадрами, живым просмотром и экспортом MP4.
+Для работы над сценами откройте полный проект. Для своего приложения после установки выполните `npm run pack:local`. Локальный ESM-пакет включает декларации TypeScript и отдельные адаптеры для браузера. Время, траектории, расчёты движения и диагностика работают в Node без графических зависимостей. Для установки используйте [архив с GitHub](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/curio-motion-3.0.0.tgz). Публикации в реестре npm нет.
 
-**Curio Motion 2.6.0** · [Скачать исходники](https://github.com/vvvivaldy/curio-motion/releases/download/v2.6.0/curio-motion-2.6.0-macos.zip) · [Релиз и SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.6.0) · [Изменения версии](CHANGELOG.md) · [Выпуск и установка](docs/RELEASE_RU.md) · [Выбор звука в Player и сборка MP4](docs/SOUND_CHOICES_RU.md) · [Переход с 1.x](docs/MIGRATION_2_RU.md) · [English](README.md) · [Документация](docs/README.md)
-
-**Новое в 2.6.0** · [Создание проекта со звуком](docs/PROJECT_RU.md), [сравнение Canvas и WebGL](docs/RENDERERS_RU.md) и [монтаж «До маяка»](docs/MIXED_RU.md) с рисованным билетом и объёмным волчком.
-
-**Без установки** открой [тизер](docs/assets/v2-3/compare.html#film) из распакованного архива. Поставь на паузу и нажми **Inspect**. Можно сразу перейти к [сравнению 2.2 и 2.3](docs/assets/v2-3/compare.html#versions). На кадре 46 сравни позы и положение футляра. Затем переключай вкладки, чтобы сравнить [вес](docs/assets/v2-3/compare.html#weight), [ракурсы](docs/assets/v2-3/compare.html#depth), [задержку перехвата](docs/assets/v2-3/compare.html#timing) и [два варианта звука](docs/assets/v2-3/compare.html#sound). Под каждой парой в **Try this edit in Codex** есть запрос для чата и ссылка на исходник.
+[Два готовых проекта](scripts/library/CONSUMERS.md) показывают расчёт траектории, поворот стрелки в «Полярной звезде» и перенос «Прилива» и «До маяка» из 2.6. В полной версии доступны [создание проекта со звуком](docs/PROJECT_RU.md), [Canvas и WebGL](docs/RENDERERS_RU.md) и [смешанный монтаж](docs/MIXED_RU.md).
 
 ## Запуск
 
-Выпуск содержит редактируемые исходники проекта. Проверенная среда — **macOS arm64**, Node ≥22.12, npm и браузер с WebGL. Linux CI проверяет Node 22.12.0 и 26.13.0. Просмотр и экспорт на Windows/Linux пока не проверены.
-
-Скачай [ZIP релиза](https://github.com/vvvivaldy/curio-motion/releases/download/v2.6.0/curio-motion-2.6.0-macos.zip) или клонируй репозиторий. В папке проекта выполни:
+Выпуск проверен на macOS arm64. Нужны Node от 22.12, npm, tar и установленный браузер для рисунка. Распакуйте [ZIP с исходниками](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/curio-motion-3.0.0-macos.zip) в новую папку и выполните в ней следующие команды.
 
 ```sh
 npm ci
@@ -31,6 +25,14 @@ npm run dev
 > Пусть первая рука задержится на книге ещё на четыре кадра. Сохрани первый свет, полёт и последний аккорд. Покажи, на каком кадре перешёл вес, и проверь звук в готовом фильме.
 
 [Первый опыт](docs/RELEASE_RU.md) · [Исходник позы](src/examples/last-page/motion.ts) · [Новые сцены](docs/EXAMPLES.md)
+
+## Галерея 2.3
+
+[![Переплётчица замечает свет под обложкой. Смотреть тизер Curio Motion 2.3.](docs/assets/v2-3/curio-motion-2.3.webp)](docs/assets/v2-3/curio-motion-2.3.mp4)
+
+**[▶ Смотреть Four Frames Later · 54 с](docs/assets/v2-3/curio-motion-2.3.mp4)** · [Full HD](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/Curio-Motion-2.3-Teaser.mp4) · [Разобрать кадр офлайн](docs/assets/v2-3/compare.html#film) · [Главы, субтитры и авторы](docs/TEASER.md)
+
+**Без установки** открой [тизер](docs/assets/v2-3/compare.html#film) из распакованного архива. Поставь на паузу и нажми **Inspect**. Можно сразу перейти к [сравнению 2.2 и 2.3](docs/assets/v2-3/compare.html#versions). На кадре 46 сравни позы и положение футляра. Затем переключай вкладки, чтобы сравнить [вес](docs/assets/v2-3/compare.html#weight), [ракурсы](docs/assets/v2-3/compare.html#depth), [задержку перехвата](docs/assets/v2-3/compare.html#timing) и [два варианта звука](docs/assets/v2-3/compare.html#sound). Под каждой парой в **Try this edit in Codex** есть запрос для чата и ссылка на исходник.
 
 ## Примеры
 

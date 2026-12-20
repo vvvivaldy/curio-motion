@@ -1,0 +1,436 @@
+{
+  "version": 2,
+  "id": "north-star",
+  "composition": "NorthStar",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "fps": 24,
+    "durationInFrames": 120
+  },
+  "input": "authoring/north-star.inputs.json",
+  "actionFiles": [
+    "authoring/north-star.action.txt"
+  ],
+  "observations": [
+    "A round brass instrument lies on a tilted folded chart, teal water at the left. An engraved wind rose and pale inlaid star mark north.",
+    "The enamel pointer has a long vermilion tip and an ivory tail. It points down and left, pivot hidden by a brass cap."
+  ],
+  "assumptions": [
+    "Original silent study for an independent browser consumer. The whole layout was drawn for this shot. No reference textures or sampled assets.",
+    "Overhead, locked exposure. A released needle crosses north with diminishing corrections, followed by one glint. The chart, scale and hub stay fixed."
+  ],
+  "actionBeats": [
+    "Rest on a southwest bearing",
+    "Release and travel clockwise across the star",
+    "Return through north with diminishing arcs",
+    "Catch light at alignment",
+    "Hold the final bearing"
+  ],
+  "stages": {
+    "model": {
+      "criteria": [
+        {
+          "id": "model-1",
+          "description": "A continuous brass rim and minute ticks enclose one dark dial. The four main points and north star are legible against the teal face.",
+          "required": true,
+          "frames": [
+            0,
+            22,
+            39,
+            105
+          ]
+        },
+        {
+          "id": "model-2",
+          "description": "Two faces of red enamel and the ivory tail share one fixed metal cap. They clear the inlay and dial ticks.",
+          "required": true,
+          "frames": [
+            0,
+            19,
+            30,
+            39,
+            62,
+            94
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "North · 0"
+        },
+        {
+          "frame": 19,
+          "label": "North · 19"
+        },
+        {
+          "frame": 22,
+          "label": "North · 22"
+        },
+        {
+          "frame": 30,
+          "label": "North · 30"
+        },
+        {
+          "frame": 39,
+          "label": "North · 39"
+        },
+        {
+          "frame": 62,
+          "label": "North · 62"
+        },
+        {
+          "frame": 94,
+          "label": "North · 94"
+        },
+        {
+          "frame": 105,
+          "label": "North · 105"
+        }
+      ]
+    },
+    "blocking": {
+      "criteria": [
+        {
+          "id": "blocking-1",
+          "description": "Southwest hold, release, first overshoot on the right, smaller correction to the left and an upright finish.",
+          "required": true,
+          "frames": [
+            0,
+            12,
+            21,
+            30,
+            31,
+            39,
+            55,
+            62,
+            81,
+            94,
+            119
+          ]
+        },
+        {
+          "id": "blocking-2",
+          "description": "Chart folds, screws and hub stay locked. The needle remains in front of the engraved rose and below the cap.",
+          "required": true,
+          "frames": [
+            0,
+            20,
+            30,
+            39,
+            51,
+            74,
+            102
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "North · 0"
+        },
+        {
+          "frame": 12,
+          "label": "North · 12"
+        },
+        {
+          "frame": 20,
+          "label": "North · 20"
+        },
+        {
+          "frame": 21,
+          "label": "North · 21"
+        },
+        {
+          "frame": 30,
+          "label": "North · 30"
+        },
+        {
+          "frame": 31,
+          "label": "North · 31"
+        },
+        {
+          "frame": 39,
+          "label": "North · 39"
+        },
+        {
+          "frame": 51,
+          "label": "North · 51"
+        },
+        {
+          "frame": 55,
+          "label": "North · 55"
+        },
+        {
+          "frame": 62,
+          "label": "North · 62"
+        },
+        {
+          "frame": 74,
+          "label": "North · 74"
+        },
+        {
+          "frame": 81,
+          "label": "North · 81"
+        },
+        {
+          "frame": 94,
+          "label": "North · 94"
+        },
+        {
+          "frame": 102,
+          "label": "North · 102"
+        },
+        {
+          "frame": 119,
+          "label": "North · 119"
+        }
+      ]
+    },
+    "motion": {
+      "criteria": [
+        {
+          "id": "motion-1",
+          "description": "A continuous pivot, no full-turn shortcut. The red end passes north between 30 and 31 then makes progressively smaller arcs.",
+          "required": true,
+          "frames": [
+            12,
+            19,
+            22,
+            30,
+            31,
+            39,
+            54,
+            55,
+            62,
+            76,
+            81,
+            94
+          ]
+        },
+        {
+          "id": "motion-2",
+          "description": "A single reflection builds at alignment without obscuring the tip, then the shot holds.",
+          "required": true,
+          "frames": [
+            84,
+            92,
+            97,
+            101,
+            107,
+            111,
+            118
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 12,
+          "label": "North · 12",
+          "radius": 1
+        },
+        {
+          "frame": 19,
+          "label": "North · 19",
+          "radius": 1
+        },
+        {
+          "frame": 22,
+          "label": "North · 22",
+          "radius": 1
+        },
+        {
+          "frame": 30,
+          "label": "North · 30",
+          "radius": 1
+        },
+        {
+          "frame": 31,
+          "label": "North · 31",
+          "radius": 1
+        },
+        {
+          "frame": 39,
+          "label": "North · 39",
+          "radius": 1
+        },
+        {
+          "frame": 54,
+          "label": "North · 54",
+          "radius": 1
+        },
+        {
+          "frame": 55,
+          "label": "North · 55",
+          "radius": 1
+        },
+        {
+          "frame": 62,
+          "label": "North · 62",
+          "radius": 1
+        },
+        {
+          "frame": 76,
+          "label": "North · 76",
+          "radius": 1
+        },
+        {
+          "frame": 81,
+          "label": "North · 81",
+          "radius": 1
+        },
+        {
+          "frame": 84,
+          "label": "North · 84",
+          "radius": 1
+        },
+        {
+          "frame": 92,
+          "label": "North · 92",
+          "radius": 1
+        },
+        {
+          "frame": 94,
+          "label": "North · 94",
+          "radius": 1
+        },
+        {
+          "frame": 97,
+          "label": "North · 97",
+          "radius": 1
+        },
+        {
+          "frame": 101,
+          "label": "North · 101",
+          "radius": 1
+        },
+        {
+          "frame": 107,
+          "label": "North · 107",
+          "radius": 1
+        },
+        {
+          "frame": 111,
+          "label": "North · 111",
+          "radius": 1
+        },
+        {
+          "frame": 118,
+          "label": "North · 118",
+          "radius": 1
+        }
+      ]
+    },
+    "final": {
+      "criteria": [
+        {
+          "id": "final-1",
+          "description": "In H.264 the red end stays distinct during the fast swing. Scale, cap and paper retain fixed edges.",
+          "required": true,
+          "frames": [
+            0,
+            18,
+            21,
+            24,
+            30,
+            31,
+            39,
+            55,
+            62,
+            81
+          ]
+        },
+        {
+          "id": "final-2",
+          "description": "The inlay catches the light once, the point agrees with the star and the last frames are deliberately still. Silent by design.",
+          "required": true,
+          "frames": [
+            87,
+            94,
+            97,
+            102,
+            107,
+            110,
+            114,
+            119
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "label": "North · 0"
+        },
+        {
+          "frame": 18,
+          "label": "North · 18"
+        },
+        {
+          "frame": 21,
+          "label": "North · 21"
+        },
+        {
+          "frame": 24,
+          "label": "North · 24"
+        },
+        {
+          "frame": 30,
+          "label": "North · 30"
+        },
+        {
+          "frame": 31,
+          "label": "North · 31"
+        },
+        {
+          "frame": 39,
+          "label": "North · 39"
+        },
+        {
+          "frame": 55,
+          "label": "North · 55"
+        },
+        {
+          "frame": 62,
+          "label": "North · 62"
+        },
+        {
+          "frame": 81,
+          "label": "North · 81"
+        },
+        {
+          "frame": 87,
+          "label": "North · 87"
+        },
+        {
+          "frame": 94,
+          "label": "North · 94"
+        },
+        {
+          "frame": 97,
+          "label": "North · 97"
+        },
+        {
+          "frame": 102,
+          "label": "North · 102"
+        },
+        {
+          "frame": 107,
+          "label": "North · 107"
+        },
+        {
+          "frame": 110,
+          "label": "North · 110"
+        },
+        {
+          "frame": 114,
+          "label": "North · 114"
+        },
+        {
+          "frame": 119,
+          "label": "North · 119"
+        }
+      ]
+    }
+  }
+}

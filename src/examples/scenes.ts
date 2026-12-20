@@ -1,3 +1,4 @@
+import {northStarScene} from './north-star/scene';
 import {portTicketScene} from './port-ticket/scene';
 import {tideMarkScene} from './tide-mark/scene';
 import {tideMarkSound} from './tide-mark/sound';
@@ -97,6 +98,7 @@ function entry<P,D>(id:string,scene:SceneDefinition<P,D>){
 // Demo registration stays outside core. All preview/export entry points select
 // the same typed scene; a third example needs no new renderer branch.
 export const scenes={
+ 'north-star': entry('NorthStar', northStarScene),
  'port-ticket': entry('PortTicket', portTicketScene),
  'tide-mark': {...entry('TideMark', tideMarkScene), ...tideMarkSound},
  'signal-keeper':{...entry('SignalKeeper',signalKeeperScene),...keeperSound},

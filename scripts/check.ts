@@ -1,3 +1,4 @@
+import './check-north';
 import './check-mixed';
 import './check-tide';
 import './check-page-follow';

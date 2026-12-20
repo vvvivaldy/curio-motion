@@ -72,3 +72,7 @@ The cabin, buoy illustration, motion and [synthesized bell](public/audio/project
 ### To the lighthouse
 
 PortTicket, the lettering, scenery, spinning top, lighthouse seal, camera and music in [the mixed study](docs/MIXED_RU.md) are original code-authored work. The synthetic plate, proxy, stems, generated layers and resulting study may be used and redistributed with the project's MIT notice. No live-action source is bundled or needed. The whole layout sketch is a local-only authoring input. Keep the third-party notices for the tools and dependencies.
+
+### North Star
+
+The [brass compass, engraved dial and folded chart](src/examples/north-star/scene.ts) are original code and illustration by the example author, MIT. The browser consumer reuses the same vector source. The whole original staging sketch is local only and does not enter playback or the tarball. The study is silent.

@@ -1,11 +1,12 @@
 # Примеры и история беты
 
-## Примеры 2.3.1–2.6
+## Примеры 2.3.1–3.0
 
 Выполните `npm run dev`. Откройте `/viewer.html?example=` с нужным идентификатором или укажите имя композиции в `COMPOSITION_ID` для `npm run render`. Для всех примеров со звуком задайте `RENDER_AUDIO_CODEC=aac`.
 
 | Композиция | Идентификатор | Контроль |
 | --- | --- | --- |
+| `NorthStar` | `north-star` | [Сравнение с установленным пакетом](MIGRATION_3_RU.md) на кадрах 30, 31, 39, 62, 97 и 119 |
 | `ChimeBench` | `chime-bench` | [Семь нот](CONTACTS_RU.md) и семь моментов касания |
 | `SignalKeeper` | `signal-keeper` | [Три реакции совы](ACTING_RU.md) на один сигнал |
 | `HarborSharp`, `HarborFocus` | `harbor-sharp`, `harbor-focus` | [Крупность и глубина](CAMERA_RU.md) на 32-м и 104-м кадрах |

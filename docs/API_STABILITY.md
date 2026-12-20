@@ -22,6 +22,30 @@ The machine-readable [registry](API_STABILITY.json) classifies every export of t
 
 Other exports in these same files keep their module's experimental default. All exports of the other core modules are experimental, except `core/debug.ts` (internal). For instance, `retimeTimeline`, `sampleTravel`, `Frame3`, `solveHingeLimb` and `createRunPlan` remain usable without becoming part of this small stable boundary. [API.md](API.md) describes these helpers, not their stability.
 
+## Library boundaries in 3.0
+
+The full source checkout and the ESM tarball serve different uses. Source consumers keep the same paths, 20 stable names, units, errors, draw ownership and time semantics. The tarball exports the same definitions under explicit entry points. The checks use the source registry above and TypeScript to verify their declarations. Install the tarball from GitHub Releases with npm. Both manifests retain `private: true`.
+
+| Entry under `curio-motion` | Stable contract | Other exports and dependencies |
+| --- | --- | --- |
+| `/time`, `/spatial` and `/contacts` | The 16 names in their three rows above | Experimental helpers. Node with ES2022 only |
+| root, `/math` | Re-exports those 16 names | Experimental geometry, attention, camera and motion. No rendering or DOM |
+| `/trajectory` | — | Experimental seekable paths, no peers |
+| `/diagnostics` | — | Experimental framing, motion and reading tests over data, no peers |
+| `/pixi` | `SceneSettings`, `SceneDefinition`, `createPixiStage` | Experimental objects, fills and stage options. DOM and PixiJS |
+| `/remotion` | `createRemotionScene` | Experimental renderer context. DOM, PixiJS, React, React DOM and Remotion |
+| `/audio` | — | Experimental time, listener, choice and cue helpers, no peers |
+| `/audio/remotion` | — | Experimental tracks and prepared files. DOM, React, React DOM and Remotion |
+| `/src/core/{time,spatial,contacts,stage}` and `/src/remotion/create-scene` | The same 20 names, grouped by original file | Explicit compatibility aliases accept no extension, the original `.ts` or `.tsx`, and `.js`. Same module identity and peers |
+| Internal | — | Debug overlay, examples, stock sound catalogs, build scripts, review UI, CLI, Three.js experiment and file paths inside `lib` have no package entry |
+
+### Intentional changes
+
+- Distribution adds an opt-in local ESM archive with explicit subpaths and declarations. No CommonJS build, registry publish, implicit deep imports, app entry, asset loader or install script. The source package's CLI and pinned demo installation remain available from the full checkout.
+- Peers are optional at install time. The caller installs the pinned versions needed for the chosen browser entries. Media, fonts and external render tools stay under the application's control.
+- The package adds no stable API names. For instance, `poseAtFrame`, renderer choice and background alpha are optional and experimental. Keep default seconds, WebGL and opaque background for old scenes. The corrections to sound timing and the explicit frame model since 2.3 are described in the changelog.
+- `npm run check:library` compiles only allowed modules, checks their actual dependency graph in JS and declarations, tests old paths, rejects private subpaths and exercises a Node consumer without DOM types. It runs under `npm run check`. The [layer list](../scripts/library/imports.mjs) is the delivery policy.
+
 ## Inputs, units and failure behavior
 
 All supported numeric arithmetic must stay representable in JavaScript numbers. Coordinates are logical drawing units, usually pixels before transforms; +X is right and +Y is down in the 2D drawing. Values/tuples are caller-owned: treat passed scene configuration and pose data as immutable. TypeScript types do not validate arbitrary JSON. A successful numeric check does not accept anatomy or a physical simulation.

@@ -1,22 +1,16 @@
-[![A bookbinder stops the cover over a tiny light. Watch Four Frames Later, the Curio Motion 2.3 teaser.](docs/assets/v2-3/curio-motion-2.3.webp)](docs/assets/v2-3/curio-motion-2.3.mp4)
-
-**[▶ Watch Four Frames Later · 54s](docs/assets/v2-3/curio-motion-2.3.mp4)** · [Full HD](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/Curio-Motion-2.3-Teaser.mp4) · [Inspect a shot offline](docs/assets/v2-3/compare.html#film) · [Chapters, captions and credits](docs/TEASER.md)
-
-# Curio Motion
+# Curio Motion 3.0.0
 
 **Editable 2.5D animation in TypeScript.** PixiJS draws vector geometry. Remotion controls frames, live preview and MP4 export.
 
-**2.6.0** · [Download source ZIP](https://github.com/vvvivaldy/curio-motion/releases/download/v2.6.0/curio-motion-2.6.0-macos.zip) · [Release and SHA-256](https://github.com/vvvivaldy/curio-motion/releases/tag/v2.6.0) · [Changes](CHANGELOG.md) · [Release and installation](docs/RELEASE_RU.md) · [Choose sounds in Player and render locally](docs/SOUND_CHOICES_RU.md) · [Migration from 1.x](docs/MIGRATION_2_RU.md) · [Русский](README_RU.md) · [Documentation](docs/README.md)
+**[Release 3.0.0](https://github.com/vvvivaldy/curio-motion/releases/tag/v3.0.0)** · [Русский](README_RU.md) · [Stable API](docs/API_STABILITY.md) · [Migration, install and rollback](docs/MIGRATION_3_RU.md) · [Examples](docs/EXAMPLES.md) · [Changes](CHANGELOG.md)
 
-**New in 2.6.0** · [Register a project and its sound](docs/PROJECT_RU.md), [compare Canvas and WebGL](docs/RENDERERS_RU.md) and [edit a mixed film](docs/MIXED_RU.md) with an original paper ticket and an optional spinning top.
+Use the full project for illustration and shot review. For your own application, build the private ESM tarball with `npm run pack:local` after installing the project. Pure math, timing, trajectories and diagnostics run in Node without browser dependencies. The package ships TypeScript declarations and opt-in browser adapters. Install the [ESM tarball](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/curio-motion-3.0.0.tgz) from GitHub Releases. The package stays private in npm.
 
-**Compare offline** in the extracted ZIP. In [the teaser](docs/assets/v2-3/compare.html#film), pause on a shot and choose **Inspect**. Or open [2.2 vs 2.3](docs/assets/v2-3/compare.html#versions) at frame 46. Then switch between [two loads](docs/assets/v2-3/compare.html#weight), [two camera positions](docs/assets/v2-3/compare.html#depth), [two handovers](docs/assets/v2-3/compare.html#timing) and [two soundtracks](docs/assets/v2-3/compare.html#sound). Open **Try this edit in Codex** below any pair for the prompt and the source. No installation needed.
+See the [two consumer projects](scripts/library/CONSUMERS.md). North Star is an original compass study. Tide Mark and Port Ticket demonstrate migration with and without sound. The [2.6 workflow](docs/PROJECT_RU.md) also covers [Canvas and WebGL](docs/RENDERERS_RU.md) and [a mixed film](docs/MIXED_RU.md) with an optional spinning top.
 
 ## Start
 
-The release contains the editable source project. The verified environment is **macOS arm64** with Node ≥22.12, npm and a WebGL browser. Linux CI runs Node 22.12.0 and 26.13.0. Windows/Linux browser playback and export are unverified.
-
-Download the [release ZIP](https://github.com/vvvivaldy/curio-motion/releases/download/v2.6.0/curio-motion-2.6.0-macos.zip) or clone the repository, then run:
+The local build targets macOS arm64. Use Node 22.12 or newer, npm, tar and an installed browser for drawing. Extract the [source ZIP](https://github.com/vvvivaldy/curio-motion/releases/download/v3.0.0/curio-motion-3.0.0-macos.zip) into a new directory, enter the folder and run the following commands.
 
 ```sh
 npm ci
@@ -31,6 +25,14 @@ Open `/viewer.html?example=last-page` on the local server. **Inspect frame 78** 
 > Let the first hand hold the book for four extra frames. Keep the flash, the flight and the final chord on time. Show me where the weight changes hands, then check the tap in the exported movie.
 
 [Follow the edit frame by frame](docs/LAST_PAGE.md) · [Open the motion source](src/examples/last-page/motion.ts) · [See the six new entries](docs/EXAMPLES.md)
+
+## Gallery from 2.3
+
+[![A bookbinder stops the cover over a tiny light. Watch Four Frames Later, the Curio Motion 2.3 teaser.](docs/assets/v2-3/curio-motion-2.3.webp)](docs/assets/v2-3/curio-motion-2.3.mp4)
+
+**[▶ Watch Four Frames Later · 54s](docs/assets/v2-3/curio-motion-2.3.mp4)** · [Full HD](https://github.com/vvvivaldy/curio-motion/releases/download/v2.3.0/Curio-Motion-2.3-Teaser.mp4) · [Inspect a shot offline](docs/assets/v2-3/compare.html#film) · [Chapters, captions and credits](docs/TEASER.md)
+
+**Compare offline** in the extracted ZIP. In [the teaser](docs/assets/v2-3/compare.html#film), pause on a shot and choose **Inspect**. Or open [2.2 vs 2.3](docs/assets/v2-3/compare.html#versions) at frame 46. Then switch between [two loads](docs/assets/v2-3/compare.html#weight), [two camera positions](docs/assets/v2-3/compare.html#depth), [two handovers](docs/assets/v2-3/compare.html#timing) and [two soundtracks](docs/assets/v2-3/compare.html#sound). Open **Try this edit in Codex** below any pair for the prompt and the source. No installation needed.
 
 ## Examples
 

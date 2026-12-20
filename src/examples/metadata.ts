@@ -1,3 +1,4 @@
+import {northStarSettings} from './north-star/settings';
 import {portTicketSettings} from './port-ticket/settings';
 import {tideMarkSettings} from './tide-mark/settings';
 import {pageFollowSettings} from './page-follow/settings';
@@ -51,6 +52,7 @@ import { seriousBoarSettings } from './serious-boar/settings';
 import {spaceCutSettings} from './sound-trials/settings';
 // Demo navigation only. The reusable stage and Remotion bridge know no example IDs.
 export const examples={
+ 'north-star': {title: "Полярная звезда", settings: northStarSettings, reference: null, film: '', description: 'The red needle crosses north, corrects and settles under the star. Also available in the standalone browser project.'},
  'port-ticket': {title: "До маяка", settings: portTicketSettings, reference: null, film: '', description: 'A paper pass turns from a compass to the lighthouse seal. Pause on frame 27 to read the destination.'},
  'tide-mark': {title: "Tide · 09", settings: tideMarkSettings, audio: true, reference: null, film: '', description: 'Two waves lift a buoy. Watch the lamp and listen for the high points through a brass porthole.'},
  'signal-keeper':{title:'Night Mail',settings:signalKeeperSettings,audio:true,film:'',reference:null,description:'A post owl watches the harbor signal. Three short takes compare the timing of eyes, head and body, with the same view and supports.'},

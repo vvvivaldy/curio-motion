@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "path": "reference/north-star/whole.svg",
+    "sha256": "a093f3d3042e38baddaac80f222c006407028d09b0746c97f468c087348d8c16",
+    "provenance": "Original whole layout by the Curio Motion example author. MIT.",
+    "mediaType": "image/svg+xml",
+    "whole": true,
+    "runtimeUsage": false,
+    "distribution": "local-only"
+  },
+  "action": {
+    "path": "authoring/north-star.action.txt",
+    "sha256": "58a339522b347e068e595f7c5a40fe856660476821915399d6cb7f89553cf6f6",
+    "unchanged": true
+  },
+  "method": "Local source scaffold only. The supplied whole reference and ACTION remain authoring inputs, never runtime textures or generated scene instructions."
+}

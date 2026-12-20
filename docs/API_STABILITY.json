@@ -210,6 +210,9 @@
       "create:example"
     ],
     "experimental": [
+      "pack:local",
+      "verify:local",
+      "check:library",
       "check:api",
       "check:api:browser",
       "check:port",

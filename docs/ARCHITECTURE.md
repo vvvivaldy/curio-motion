@@ -1,5 +1,13 @@
 # Architecture: what exists
 
+## Local delivery
+
+The full source checkout provides the authoring environment. [The package builder](../scripts/library/build.mjs) compiles a separate private ESM payload from an explicit [layer list](../scripts/library/imports.mjs). The root imports only math. Time, trajectories, contacts and 2D transforms also have focused entry points. Data-only diagnostics may depend on math. The Pixi layer can refer to geometry and diagnostics. The Remotion scene adapter imports the Pixi stage. Cue calculation and the audio UI have their own paths.
+
+Relative imports in compiled JavaScript and declarations resolve explicitly to `.js`. Browser libraries are optional peers. The build rejects unexpected module paths. A temporary clean directory receives exactly the emission, LICENSE, a short guide and package metadata. npm packs this directory offline. [Verification](../scripts/library/archive.mjs) checks the inventory and reads regular files into memory for byte-level comparison with a fresh build. It never unpacks the supplied archive onto the filesystem.
+
+The source tree retains all CLI, examples, tests, renderer integration and offline review tools. [The consumer generator](../scripts/library/examples.mjs) puts original illustration, the bell and browser tooling into a separate application. It reads scene code and remaps known imports, preserving the source registry. Legacy fixtures use five path shims. See [compatibility](API_STABILITY.md) and the [migration guide](MIGRATION_3_RU.md).
+
 The [2.3 scene walkthrough](LAST_PAGE.md) follows the book from pose to projected drawing, sound and export. The event helpers live in `src/examples`. They add no state or new entry point to the stable source API.
 
 Each authored example is a pure pose function plus procedural illustration/environment functions. Scene settings define its dimensions, fps and duration; the shared stage validates frames in `0..durationInFrames-1`, evaluates `t=frame/fps` or supplies the same time and the integer frame to [poseAtFrame](API.md#exact-frame-numbers), updates Graphics paths and renders once. `createStage(host)` remains the compatible pink-monkey entry point and delegates to `createPixiStage(host, pinkMonkeyScene)`. Ticker and accumulated playback state are absent.
