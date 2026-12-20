@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {inspectReadability, type LabelProjection} from '../src/core/readability';
+const scene={width:1280,height:720,fps:24,durationInFrames:60};
+const rules={from:1,to:7,targetWidth:360,minHeight:10,maxAngleDeg:3,maxSpeed:80,minFrames:3};
+const text=(s=1,x=100):LabelProjection=>({corners:[[x,150],[x+200*s,150],[x+200*s,150+48*s],[x,150+48*s]]});
+assert(inspectReadability(scene,rules,()=>text()).pass);
+assert(!inspectReadability(scene,rules,()=>text(.25)).pass);
+const split=inspectReadability(scene,rules,n=>n===3?null:text());
+assert.deepEqual(split.longest,{from:4,to:7,frames:3,seconds:.125});
+assert.equal(split.fraction,5/6);
+assert.equal(inspectReadability(scene,rules,n=>text(1,20*n)).passing,1);
+assert.deepEqual(inspectReadability(scene,rules,()=>text(1,-1)).frames[0].reasons,['edge']);
+assert.equal(inspectReadability(scene,rules,()=>({...text(),avoid:[{x:120,y:170,width:20,height:12}]})).passing,0);
+assert.equal(inspectReadability(scene,rules,()=>({...text(),avoid:[{x:120,y:198,width:20,height:12}]})).passing,6);
+assert.deepEqual(inspectReadability(scene,rules,()=>({corners:[[40,50],[240,70],[240,118],[40,98]]})).frames[0].reasons,['tilt']);
+assert.equal(inspectReadability(scene,rules,()=>text(0)).passing,0);
+assert(inspectReadability(scene,rules,()=>({corners:[[12,7],[212,7],[12,100],[212,100]]}))
+  .frames[0].reasons.includes('projection'));
+assert.throws(()=>inspectReadability(scene,{...rules,from:7},()=>text()),RangeError);
+assert.throws(()=>inspectReadability(scene,{...rules,maxSpeed:-5},()=>text()),RangeError);
+assert.throws(()=>inspectReadability(scene,rules,()=>text(NaN)),RangeError);
+console.log('PASS legibility: scaled text, angle, hidden interval, speed, edge, subtitle overlap and continuous holds');

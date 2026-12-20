@@ -1,3 +1,4 @@
+import './check-readability';
 import './check-motion-inspection';
 import './check-audio-contact';
 import './check-23';

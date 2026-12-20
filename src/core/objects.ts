@@ -1,3 +1,4 @@
+import type {ScreenQuad} from './readability';
 import {Container,Graphics,Text,type TextStyleOptions} from 'pixi.js';
 import {localPoint,type LocalFrame2D,type Point2} from './spatial';
 import {checkContainment,checkOwnership,rectCorners,type GeometryCheck,type ObjectGeometry,type Rect2} from './relations';
@@ -52,7 +53,7 @@ export function createIllustratedObject(root:Container,initial:ObjectGeometry){
       // Text.bounds is the intrinsic glyph rectangle. getLocalBounds includes mask
       // effects and cached parent-relative mask bounds, so it cannot measure overflow.
       // toGlobal includes the Text's rotation, scale, pivot, skew and actual ancestry.
-      const vertices:Point2[]=rectCorners({x:b.x,y:b.y,width:b.width,height:b.height}).map(([x,y])=>{const p=text.toGlobal({x,y});return [p.x,p.y];});
+      const vertices=projectedTextCorners(text);
       const region:Point2[]=rectCorners(area).map(([x,y])=>{const p=container.toGlobal({x,y});return [p.x,p.y];});
       const fit=checkContainment(`${geometry.id}/${id}/fit`,vertices,region);
       return [checkOwnership(`${geometry.id}/${id}/owner`,geometry.id,text.parent===container?container.label:null),
@@ -61,4 +62,14 @@ export function createIllustratedObject(root:Container,initial:ObjectGeometry){
     });
   }
   return {container,art,addLabel,setFrame,inspectLabels,get geometry(){return geometry;}};
+}
+
+/** Unmasked glyph bounds in composition pixels, including the complete parent transform. */
+export function projectedTextCorners(text:Text):ScreenQuad {
+  const b=text.bounds;
+  const point=(x:number,y:number):Point2=>{
+    const p=text.toGlobal({x,y});
+    return [p.x,p.y];
+  };
+  return [point(b.x,b.y),point(b.x+b.width,b.y),point(b.x+b.width,b.y+b.height),point(b.x,b.y+b.height)];
 }
